@@ -1,0 +1,410 @@
+openapi: 3.1.0
+info:
+  title: Rick & Morty Multiverse Card Game API
+  version: 1.0.0
+  description: >-
+    Authoritative REST API built with Express, TypeScript, Drizzle ORM, and PostgreSQL.
+    Domain rules and types are shared via `@rick-and-morty/shared`.
+servers:
+  - url: http://localhost:3000/api
+    description: Local development server
+
+tags:
+  - name: Health
+  - name: Characters
+  - name: Favorites
+  - name: Progression
+  - name: Battle
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /characters:
+    get:
+      tags: [Characters]
+      summary: Get paginated list of Rick & Morty characters
+      responses:
+        '200':
+          description: Paginated character response from upstream API
+
+  /character/{id}:
+    get:
+      tags: [Characters]
+      summary: Get character summary by ID (1–826)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 826
+      responses:
+        '200':
+          description: Character summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Character'
+        '400':
+          description: Invalid character ID
+
+  /detail/{id}:
+    get:
+      tags: [Characters]
+      summary: Get detailed character info by ID (1–826)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 826
+      responses:
+        '200':
+          description: Detailed character info
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CharacterDetail'
+        '400':
+          description: Invalid character ID
+
+  /favorites:
+    get:
+      tags: [Favorites]
+      summary: List saved favorites with optional filters and ordering
+      parameters:
+        - name: gender
+          in: query
+          schema: { type: string }
+        - name: species
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [Oldest, Newest, Ascending, Descending]
+      responses:
+        '200':
+          description: Filtered list of favorites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Favorite'
+    post:
+      tags: [Favorites]
+      summary: Add a character to favorites
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Favorite'
+      responses:
+        '201':
+          description: Favorite created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Favorite'
+        '400':
+          description: Invalid favorite payload (`INVALID_FAVORITE`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Character already in favorites
+
+  /favorites/{id}:
+    delete:
+      tags: [Favorites]
+      summary: Remove a character from favorites
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Removed favorite
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Favorite'
+        '400':
+          description: Invalid favorite ID
+        '404':
+          description: Favorite not found
+
+  /progression/profile:
+    get:
+      tags: [Progression]
+      summary: Get current player profile (auto-initialized with starter deck and 100 Portal Fluid)
+      responses:
+        '200':
+          description: Player profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlayerProfile'
+
+  /progression/presets:
+    get:
+      tags: [Progression]
+      summary: List themed opponent preset decks
+      responses:
+        '200':
+          description: Opponent presets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OpponentPreset'
+
+  /progression/packs/open:
+    post:
+      tags: [Progression]
+      summary: Open a 5-card Portal Pack (costs 100 Portal Fluid)
+      responses:
+        '200':
+          description: Pack opening result and updated profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenPackResult'
+        '400':
+          description: Not enough Portal Fluid (`INSUFFICIENT_PORTAL_FLUID`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /progression/deck:
+    put:
+      tags: [Progression]
+      summary: Save active 8-card deck (max cost 20, must own all cards)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cardIds]
+              properties:
+                cardIds:
+                  type: array
+                  items: { type: integer }
+                  minItems: 8
+                  maxItems: 8
+      responses:
+        '200':
+          description: Updated player profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlayerProfile'
+        '400':
+          description: Invalid deck or unowned cards (`INVALID_DECK` / `DECK_OWNERSHIP_ERROR`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /battle/matches:
+    post:
+      tags: [Battle]
+      summary: Start a new 20 HP / 8-turn battle match
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                opponentPresetId:
+                  type: string
+                  example: smith-family
+      responses:
+        '201':
+          description: Created match state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchState'
+        '404':
+          description: Opponent preset not found
+
+  /battle/matches/{id}:
+    get:
+      tags: [Battle]
+      summary: Get match state by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Match state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchState'
+        '404':
+          description: Match not found
+
+  /battle/matches/{id}/turn:
+    post:
+      tags: [Battle]
+      summary: Play a card for the current turn (auto-awards Portal Fluid when match finishes)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cardId]
+              properties:
+                cardId:
+                  type: integer
+                  minimum: 1
+      responses:
+        '200':
+          description: Turn resolution, updated match state, and optional match reward
+        '400':
+          description: Invalid cardId or card not in deck (`CARD_NOT_IN_DECK`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Match not found
+        '409':
+          description: Match already finished or card already played (`MATCH_FINISHED` / `CARD_ALREADY_PLAYED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error: { type: string }
+        code: { type: string }
+    Character:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        image: { type: string }
+        gender: { type: string }
+        species: { type: string }
+        status: { type: string }
+    CharacterDetail:
+      allOf:
+        - $ref: '#/components/schemas/Character'
+        - type: object
+          properties:
+            type: { type: string }
+            origin:
+              type: object
+              properties:
+                name: { type: string }
+            location:
+              type: object
+              properties:
+                name: { type: string }
+    Favorite:
+      $ref: '#/components/schemas/Character'
+    PlayerProfile:
+      type: object
+      properties:
+        portalFluid: { type: integer }
+        ownedCardIds:
+          type: array
+          items: { type: integer }
+        activeDeckIds:
+          type: array
+          items: { type: integer }
+        stats:
+          type: object
+          properties:
+            wins: { type: integer }
+            losses: { type: integer }
+            draws: { type: integer }
+            currentStreak: { type: integer }
+            bestStreak: { type: integer }
+    OpponentPreset:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        cardIds:
+          type: array
+          items: { type: integer }
+    OpenPackResult:
+      type: object
+      properties:
+        profile:
+          $ref: '#/components/schemas/PlayerProfile'
+        pulledCardIds:
+          type: array
+          items: { type: integer }
+        newCardIds:
+          type: array
+          items: { type: integer }
+        duplicateCardIds:
+          type: array
+          items: { type: integer }
+        duplicateRefund: { type: integer }
+    MatchState:
+      type: object
+      properties:
+        id: { type: string }
+        opponentName: { type: string }
+        status:
+          type: string
+          enum: [in_progress, finished]
+        endReason:
+          type: [string, 'null']
+          enum: [ko, deck_exhausted, null]
+        currentTurn: { type: integer }
+        playerHp: { type: integer }
+        opponentHp: { type: integer }
+        winner:
+          type: [string, 'null']
+          enum: [player, opponent, draw, null]
