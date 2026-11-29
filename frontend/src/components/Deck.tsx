@@ -1,13 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import SearchIcon from '@mui/icons-material/Search'
-import type { Favorite } from '@rick-and-morty/shared'
+import { MAX_CHARACTER_ID, type Character } from '@rick-and-morty/shared'
 import Cards from './Cards'
 import Portal from './Portal'
 
-const MAX_CHARACTER_ID = 826
-
 export interface DeckProps {
-    characters: Favorite[]
+    characters: Character[]
     close: (id: number) => void
     onSearch: (character: number | string) => Promise<boolean>
 }

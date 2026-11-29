@@ -3,7 +3,8 @@ import { useDispatch } from 'react-redux'
 import { Route, Routes, useLocation, useNavigate } from 'react-router'
 import { createTheme, ThemeProvider } from '@mui/material'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
-import type { Favorite } from '@rick-and-morty/shared'
+import type { Character } from '@rick-and-morty/shared'
+import { charactersAdapter } from './adapters'
 import { fetchFavorites } from './redux/actions'
 import type { AppDispatch } from './redux/store'
 import About from './components/About'
@@ -15,13 +16,8 @@ import SignIn from './components/SignIn'
 import Error from './components/Error'
 import Deck from './components/Deck'
 
-const API_BASE_URL =
-    import.meta.env.VITE_DATA_SOURCE === 'api'
-        ? import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
-        : import.meta.env.VITE_RICK_AND_MORTY_API_URL || 'https://rickandmortyapi.com'
-
 export default function App() {
-    const [characters, setCharacters] = useState<Favorite[]>([])
+    const [characters, setCharacters] = useState<Character[]>([])
     const dispatch = useDispatch<AppDispatch>()
     const navigate = useNavigate()
     const location = useLocation()
@@ -42,18 +38,18 @@ export default function App() {
     }
 
     const onSearch = async (character: number | string): Promise<boolean> => {
-        const data = (await fetch(`${API_BASE_URL}/api/character/${character}`)
-            .then((response) => response.json())) as Partial<Favorite>
-        if (!data.id) {
+        try {
+            const data = await charactersAdapter.getById(character)
+            if (characters.some((c) => c.id === data.id)) {
+                window.alert('Ya tienes a ese personaje')
+                return false
+            }
+            setCharacters((oldChars) => [...oldChars, data])
+            return true
+        } catch {
             window.alert('No hay personajes con ese ID')
             return false
         }
-        if (characters.some((c) => c.id === data.id)) {
-            window.alert('Ya tienes a ese personaje')
-            return false
-        }
-        setCharacters((oldChars) => [...oldChars, data as Favorite])
-        return true
     }
 
     const onClose = (characterId: number): void => {

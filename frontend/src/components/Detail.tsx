@@ -1,24 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-
-interface CharacterDetail {
-    id: number
-    name: string
-    image: string
-    gender: string
-    species: string
-    status: string
-    type?: string
-    location?: { name?: string }
-    origin?: { name?: string }
-}
-
-const API_BASE_URL =
-    import.meta.env.VITE_DATA_SOURCE === 'api'
-        ? import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
-        : import.meta.env.VITE_RICK_AND_MORTY_API_URL || 'https://rickandmortyapi.com'
-const MAX_CHARACTER_ID = 826
-const DETAIL_ENDPOINT = API_BASE_URL.includes('rickandmortyapi.com') ? 'character' : 'detail'
+import { MAX_CHARACTER_ID, type CharacterDetail } from '@rick-and-morty/shared'
+import { charactersAdapter } from '../adapters'
 
 export default function Detail() {
     const { id } = useParams<{ id: string }>()
@@ -29,23 +12,29 @@ export default function Detail() {
     const nextId = characterId >= MAX_CHARACTER_ID ? 1 : characterId + 1
 
     useEffect(() => {
-        const controller = new AbortController()
+        if (!id) return
+        let cancelled = false
         setCharacter(null)
         setError('')
 
-        fetch(`${API_BASE_URL}/api/${DETAIL_ENDPOINT}/${id}`, { signal: controller.signal })
-            .then((response) => {
-                if (!response.ok) throw new Error('Unable to load character details.')
-                return response.json() as Promise<CharacterDetail>
+        charactersAdapter
+            .getDetail(id)
+            .then((data) => {
+                if (!cancelled) setCharacter(data)
             })
-            .then((data) => setCharacter(data))
             .catch((fetchError: unknown) => {
-                if (fetchError instanceof Error && fetchError.name !== 'AbortError') {
-                    setError(fetchError.message)
+                if (!cancelled) {
+                    setError(
+                        fetchError instanceof Error
+                            ? fetchError.message
+                            : 'Unable to load character details.'
+                    )
                 }
             })
 
-        return () => controller.abort()
+        return () => {
+            cancelled = true
+        }
     }, [id])
 
     return (

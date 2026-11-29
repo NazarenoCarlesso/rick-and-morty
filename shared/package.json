@@ -13,6 +13,10 @@
     "./favorites": {
       "types": "./dist/favorites.d.ts",
       "default": "./dist/favorites.js"
+    },
+    "./characters": {
+      "types": "./dist/characters.d.ts",
+      "default": "./dist/characters.js"
     }
   },
   "scripts": {
