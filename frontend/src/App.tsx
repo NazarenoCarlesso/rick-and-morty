@@ -15,7 +15,10 @@ import SignIn from './components/SignIn'
 import Error from './components/Error'
 import Deck from './components/Deck'
 
-const BACK = import.meta.env.VITE_BACK || 'https://rickandmortyapi.com'
+const API_BASE_URL =
+    import.meta.env.VITE_DATA_SOURCE === 'api'
+        ? import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
+        : import.meta.env.VITE_RICK_AND_MORTY_API_URL || 'https://rickandmortyapi.com'
 
 export default function App() {
     const [characters, setCharacters] = useState<Favorite[]>([])
@@ -39,7 +42,7 @@ export default function App() {
     }
 
     const onSearch = async (character: number | string): Promise<boolean> => {
-        const data = (await fetch(`${BACK}/api/character/${character}`)
+        const data = (await fetch(`${API_BASE_URL}/api/character/${character}`)
             .then((response) => response.json())) as Partial<Favorite>
         if (!data.id) {
             window.alert('No hay personajes con ese ID')

@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express'
+import { env } from '../config/env.js'
 
 interface RickAndMortyCharacterApi {
     id: number
@@ -14,8 +15,8 @@ interface RickAndMortyCharacterApi {
 
 const getAllCharacters = async (_req: Request, res: Response): Promise<void> => {
     try {
-        const characters = await fetch('https://rickandmortyapi.com/api/character')
-            .then((response) => response.json())
+        const url = new URL('/api/character', env.rickAndMortyApiUrl)
+        const characters = await fetch(url).then((response) => response.json())
         res.status(200).json(characters)
     } catch {
         res.status(500).send('Internal Server Error')
@@ -29,9 +30,17 @@ const getCharacterById = async (req: Request, res: Response): Promise<void> => {
         return
     }
     try {
-        const data = await fetch(`https://rickandmortyapi.com/api/character/${id}`)
+        const url = new URL(`/api/character/${id}`, env.rickAndMortyApiUrl)
+        const data = await fetch(url)
             .then((response) => response.json() as Promise<RickAndMortyCharacterApi>)
-        res.status(200).json({ id: data.id, name: data.name, image: data.image })
+        res.status(200).json({
+            id: data.id,
+            name: data.name,
+            image: data.image,
+            gender: data.gender,
+            species: data.species,
+            status: data.status
+        })
     } catch {
         res.status(500).send('Internal Server Error')
     }
@@ -44,7 +53,8 @@ const getCharacterDetail = async (req: Request, res: Response): Promise<void> =>
         return
     }
     try {
-        const data = await fetch(`https://rickandmortyapi.com/api/character/${id}`)
+        const url = new URL(`/api/character/${id}`, env.rickAndMortyApiUrl)
+        const data = await fetch(url)
             .then((response) => response.json() as Promise<RickAndMortyCharacterApi>)
         res.status(200).json({
             id: data.id,

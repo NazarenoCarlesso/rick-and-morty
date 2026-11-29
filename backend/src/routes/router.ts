@@ -4,6 +4,10 @@ import { deleteFavorite, getFavorites, setFavorites } from '../controllers/favor
 
 const router = Router()
 
+router.get('/health', (_req, res) => {
+    res.status(200).json({ status: 'ok' })
+})
+
 router.get('/characters', getAllCharacters)
 router.get('/character/:id', getCharacterById)
 router.get('/detail/:id', getCharacterDetail)

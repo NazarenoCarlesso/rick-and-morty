@@ -11,11 +11,11 @@ export interface AppAdapters {
 }
 
 const DATA_SOURCE: DataSourceMode = import.meta.env.VITE_DATA_SOURCE === 'api' ? 'api' : 'static'
-const BACK_URL = import.meta.env.VITE_BACK || 'http://localhost:3000'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
 
 export function createAdapters({
     dataSource = DATA_SOURCE,
-    baseUrl = BACK_URL
+    baseUrl = API_BASE_URL
 }: { dataSource?: DataSourceMode; baseUrl?: string } = {}): AppAdapters {
     if (dataSource === 'api') {
         const httpClient = createHttpClient(baseUrl)

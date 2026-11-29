@@ -13,9 +13,12 @@ interface CharacterDetail {
     origin?: { name?: string }
 }
 
-const BACK = import.meta.env.VITE_BACK || 'https://rickandmortyapi.com'
+const API_BASE_URL =
+    import.meta.env.VITE_DATA_SOURCE === 'api'
+        ? import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
+        : import.meta.env.VITE_RICK_AND_MORTY_API_URL || 'https://rickandmortyapi.com'
 const MAX_CHARACTER_ID = 826
-const DETAIL_ENDPOINT = BACK.includes('rickandmortyapi.com') ? 'character' : 'detail'
+const DETAIL_ENDPOINT = API_BASE_URL.includes('rickandmortyapi.com') ? 'character' : 'detail'
 
 export default function Detail() {
     const { id } = useParams<{ id: string }>()
@@ -30,7 +33,7 @@ export default function Detail() {
         setCharacter(null)
         setError('')
 
-        fetch(`${BACK}/api/${DETAIL_ENDPOINT}/${id}`, { signal: controller.signal })
+        fetch(`${API_BASE_URL}/api/${DETAIL_ENDPOINT}/${id}`, { signal: controller.signal })
             .then((response) => {
                 if (!response.ok) throw new Error('Unable to load character details.')
                 return response.json() as Promise<CharacterDetail>
