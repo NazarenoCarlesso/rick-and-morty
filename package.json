@@ -1,0 +1,23 @@
+{
+  "name": "rick-and-morty-monorepo",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "build:shared": "npm run build -w shared",
+    "build:backend": "npm run build -w backend",
+    "build:frontend": "npm run build -w shared && npm run build -w frontend",
+    "typecheck": "npm run build -w shared && npm run typecheck -w backend && npm run typecheck -w frontend",
+    "test": "npm test -w shared && npm test -w backend && npm test -w frontend",
+    "test:shared": "npm test -w shared",
+    "test:backend": "npm test -w backend",
+    "test:frontend": "npm test -w frontend",
+    "lint:frontend": "npm run lint -w frontend"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}

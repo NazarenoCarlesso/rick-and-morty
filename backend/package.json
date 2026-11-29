@@ -1,24 +1,32 @@
 {
   "name": "rick-and-morty-api",
   "version": "0.1.0",
-  "main": "app.js",
+  "main": "dist/index.js",
   "type": "module",
   "engines": {
     "node": ">=18.11.0"
   },
   "scripts": {
-    "start": "node index.js",
-    "test": "node --test",
-    "dev": "node --watch index.js"
+    "start": "node dist/index.js",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test",
+    "dev": "tsx watch index.ts"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@rick-and-morty/shared": "*",
     "cors": "^2.8.6",
     "express": "^4.22.3"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.10",
+    "@types/supertest": "^6.0.2",
     "dotenv": "^16.6.1",
-    "supertest": "^7.3.1"
+    "supertest": "^7.3.1",
+    "tsx": "^4.19.3"
   }
 }
