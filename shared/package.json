@@ -10,18 +10,35 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./favorites": {
-      "types": "./dist/favorites.d.ts",
-      "default": "./dist/favorites.js"
-    },
     "./characters": {
-      "types": "./dist/characters.d.ts",
-      "default": "./dist/characters.js"
+      "types": "./dist/characters/index.d.ts",
+      "default": "./dist/characters/index.js"
+    },
+    "./favorites": {
+      "types": "./dist/favorites/index.d.ts",
+      "default": "./dist/favorites/index.js"
+    },
+    "./cards": {
+      "types": "./dist/cards/index.d.ts",
+      "default": "./dist/cards/index.js"
+    },
+    "./decks": {
+      "types": "./dist/decks/index.d.ts",
+      "default": "./dist/decks/index.js"
+    },
+    "./battle": {
+      "types": "./dist/battle/index.d.ts",
+      "default": "./dist/battle/index.js"
+    },
+    "./progression": {
+      "types": "./dist/progression/index.d.ts",
+      "default": "./dist/progression/index.js"
     }
   },
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "test": "npm run build && tsx --test test/*.test.ts"
+    "test": "npm run build && tsx --test test/**/*.test.ts",
+    "test:coverage": "npm run build && tsx --test --experimental-test-coverage test/**/*.test.ts"
   }
 }

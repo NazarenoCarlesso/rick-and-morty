@@ -6,7 +6,7 @@ import {
     hasFavorite,
     normalizeFavorite,
     type Favorite
-} from '../dist/index.js'
+} from '../../dist/index.js'
 
 const sampleCharacters: Favorite[] = [
     { id: 2, name: 'Morty Smith', image: 'morty.png', gender: 'Male', species: 'Human', status: 'Alive' },
@@ -17,14 +17,31 @@ const sampleCharacters: Favorite[] = [
 
 describe('shared/favorites', () => {
     it('normalizes valid favorite payloads and fills optional metadata defaults', () => {
-        const result = normalizeFavorite({ id: '1', name: '  Rick Sanchez  ', image: 'rick.png' })
-        assert.deepEqual(result, {
+        const withDefaults = normalizeFavorite({ id: '1', name: '  Rick Sanchez  ' })
+        assert.deepEqual(withDefaults, {
             id: 1,
             name: 'Rick Sanchez',
-            image: 'rick.png',
+            image: '',
             species: 'unknown',
             gender: 'unknown',
             status: 'unknown'
+        })
+
+        const full = normalizeFavorite({
+            id: 47,
+            name: 'Birdperson',
+            image: 'bird.png',
+            species: 'Alien',
+            gender: 'Male',
+            status: 'Dead'
+        })
+        assert.deepEqual(full, {
+            id: 47,
+            name: 'Birdperson',
+            image: 'bird.png',
+            species: 'Alien',
+            gender: 'Male',
+            status: 'Dead'
         })
     })
 
@@ -34,10 +51,19 @@ describe('shared/favorites', () => {
         assert.throws(() => normalizeFavorite({ id: 1, name: '   ' }), /non-empty name/)
     })
 
-    it('detects duplicate favorites by numeric id', () => {
+    it('detects duplicate favorites by numeric id and handles invalid ids', () => {
         assert.equal(hasFavorite(sampleCharacters, 47), true)
         assert.equal(hasFavorite(sampleCharacters, '47'), true)
         assert.equal(hasFavorite(sampleCharacters, 999), false)
+        assert.equal(hasFavorite(sampleCharacters, 'not-a-number'), false)
+    })
+
+    it('returns empty array for non-array input and defaults filters when omitted', () => {
+        assert.deepEqual(filterAndSortFavorites(null as unknown as Favorite[]), [])
+        assert.deepEqual(
+            filterAndSortFavorites(sampleCharacters).map((c) => c.id),
+            [2, 1, 47, 3]
+        )
     })
 
     it('filters by gender, species, and status', () => {

@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
     MAX_CHARACTER_ID,
+    isDomainError,
     isValidCharacterId,
     toCharacter,
     toCharacterDetail
-} from '../dist/index.js'
+} from '../../dist/index.js'
 
 describe('shared/characters', () => {
     it('validates character IDs within bounds', () => {
@@ -15,6 +16,7 @@ describe('shared/characters', () => {
         assert.equal(isValidCharacterId(0), false)
         assert.equal(isValidCharacterId(MAX_CHARACTER_ID + 1), false)
         assert.equal(isValidCharacterId('abc'), false)
+        assert.equal(isValidCharacterId(1.5), false)
     })
 
     it('maps raw API data to Character and CharacterDetail', () => {
@@ -51,5 +53,23 @@ describe('shared/characters', () => {
             origin: { name: 'Earth (C-137)', url: 'https://example.com/1' },
             location: { name: 'Citadel of Ricks', url: 'https://example.com/3' }
         })
+    })
+
+    it('fills safe defaults for missing optional fields and rejects invalid payloads', () => {
+        assert.deepEqual(toCharacterDetail({ id: 5 }), {
+            id: 5,
+            name: '',
+            image: '',
+            gender: 'unknown',
+            species: 'unknown',
+            status: 'unknown',
+            type: '',
+            origin: { name: 'unknown', url: undefined },
+            location: { name: 'unknown', url: undefined }
+        })
+
+        assert.throws(() => toCharacter(null), /Invalid character payload/)
+        assert.throws(() => toCharacter({ id: 0 }), /valid id/)
+        assert.equal(isDomainError(new Error('plain')), false)
     })
 })

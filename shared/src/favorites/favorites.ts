@@ -1,57 +1,21 @@
-export type FavoritesOrder = 'Oldest' | 'Newest' | 'Ascending' | 'Descending'
-
-export interface Favorite {
-    id: number
-    name: string
-    image: string
-    species: string
-    gender: string
-    status: string
-}
-
-export interface FavoriteInput {
-    id: number | string
-    name: string
-    image?: string
-    species?: string
-    gender?: string
-    status?: string
-}
-
-export interface FavoritesFilter {
-    gender: string
-    species: string
-    status: string
-    order: FavoritesOrder
-}
-
-export interface FavoritesAdapter {
-    getAll(): Promise<Favorite[]>
-    add(character: FavoriteInput): Promise<Favorite>
-    remove(id: number): Promise<number>
-}
-
-export const DEFAULT_FAVORITES_FILTER: Readonly<FavoritesFilter> = Object.freeze({
-    gender: 'All',
-    species: 'All',
-    status: 'All',
-    order: 'Oldest'
-})
+import { DomainError } from '../errors.js'
+import { DEFAULT_FAVORITES_FILTER } from './constants.js'
+import type { Favorite, FavoritesFilter } from './types.js'
 
 export function normalizeFavorite(character: unknown): Favorite {
     if (!character || typeof character !== 'object') {
-        throw new Error('Favorite character must be an object')
+        throw new DomainError('INVALID_FAVORITE', 'Favorite character must be an object')
     }
 
     const input = character as Record<string, unknown>
     const id = Number(input.id)
     if (!Number.isInteger(id) || id < 1) {
-        throw new Error('Favorite character requires a valid positive integer id')
+        throw new DomainError('INVALID_FAVORITE', 'Favorite character requires a valid positive integer id')
     }
 
     const name = typeof input.name === 'string' ? input.name.trim() : ''
     if (!name) {
-        throw new Error('Favorite character requires a non-empty name')
+        throw new DomainError('INVALID_FAVORITE', 'Favorite character requires a non-empty name')
     }
 
     return {

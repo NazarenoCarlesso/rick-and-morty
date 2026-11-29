@@ -1,29 +1,5 @@
-export const MAX_CHARACTER_ID = 826
-
-export interface CharacterLocationRef {
-    name: string
-    url?: string
-}
-
-export interface Character {
-    id: number
-    name: string
-    image: string
-    gender: string
-    species: string
-    status: string
-}
-
-export interface CharacterDetail extends Character {
-    type: string
-    location: CharacterLocationRef
-    origin: CharacterLocationRef
-}
-
-export interface CharactersAdapter {
-    getById(id: number | string): Promise<Character>
-    getDetail(id: number | string): Promise<CharacterDetail>
-}
+import { MAX_CHARACTER_ID } from './constants.js'
+import type { Character, CharacterDetail, CharacterLocationRef } from './types.js'
 
 export function isValidCharacterId(id: unknown): boolean {
     const parsed = Number(id)
