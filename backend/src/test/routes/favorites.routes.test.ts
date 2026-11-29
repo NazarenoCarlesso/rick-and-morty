@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { beforeEach, describe, it } from 'node:test'
 import request from 'supertest'
 import type { Favorite } from '@rick-and-morty/shared'
-import Server from '../server.js'
-import { resetFavoritesStore } from '../controllers/favoritecontroller.js'
+import Server from '../../server.js'
+import { favoritesRepository } from '../../repositories/favorites.repository.js'
 
 const server = new Server()
 const agent = request(server.app)
@@ -26,9 +26,9 @@ const birdperson: Favorite = {
     status: 'Dead'
 }
 
-describe('Favorites API', () => {
+describe('Favorites routes', () => {
     beforeEach(() => {
-        resetFavoritesStore()
+        favoritesRepository.reset()
     })
 
     it('returns an empty list initially', async () => {
@@ -46,9 +46,10 @@ describe('Favorites API', () => {
         assert.equal(duplicate.status, 409)
     })
 
-    it('returns 400 for invalid favorite payloads', async () => {
+    it('returns 400 with DomainError code for invalid favorite payloads', async () => {
         const res = await agent.post('/api/favorites').send({ id: -1, name: '' })
         assert.equal(res.status, 400)
+        assert.equal(res.body.code, 'INVALID_FAVORITE')
         assert.ok(res.body.error)
     })
 

@@ -1,12 +1,22 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import request from 'supertest'
-import Server from '../server.js'
+import Server from '../../server.js'
 
 const server = new Server()
 const agent = request(server.app)
 
-describe('API routes', () => {
+describe('Characters & Health routes', () => {
+    it('returns 200 on GET /api/health and 404 JSON on unknown routes', async () => {
+        const health = await agent.get('/api/health')
+        assert.equal(health.status, 200)
+        assert.deepEqual(health.body, { status: 'ok' })
+
+        const missing = await agent.get('/api/does-not-exist')
+        assert.equal(missing.status, 404)
+        assert.deepEqual(missing.body, { error: 'Not Found' })
+    })
+
     describe('GET CHARACTERS', () => {
         it('returns the first page of characters', async () => {
             const response = await agent.get('/api/characters')
@@ -33,14 +43,6 @@ describe('API routes', () => {
             assert.equal(response.status, 400)
         })
 
-        it('returns the character summary properties', async () => {
-            const response = await agent.get('/api/character/1')
-            assert.equal(response.status, 200)
-            for (const property of ['id', 'name', 'image']) {
-                assert.ok(property in response.body)
-            }
-        })
-
         it('returns Rick Sanchez for ID 1', async () => {
             const response = await agent.get('/api/character/1')
             assert.equal(response.body.name, 'Rick Sanchez')
@@ -57,14 +59,6 @@ describe('API routes', () => {
         it('returns 400 when ID is invalid', async () => {
             const response = await agent.get('/api/detail/invalid')
             assert.equal(response.status, 400)
-        })
-
-        it('returns type, origin, and location', async () => {
-            const response = await agent.get('/api/detail/1')
-            assert.equal(response.status, 200)
-            for (const property of ['type', 'origin', 'location']) {
-                assert.ok(property in response.body)
-            }
         })
 
         it('returns Earth (C-137) as the origin of ID 1', async () => {

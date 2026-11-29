@@ -1,0 +1,69 @@
+import crypto from 'node:crypto'
+import {
+    OPPONENT_PRESETS,
+    createMatch,
+    playTurn,
+    type MatchRewardBreakdown,
+    type MatchState,
+    type OpponentPreset,
+    type TurnResult
+} from '@rick-and-morty/shared'
+import { battleRepository } from '../repositories/battle.repository.js'
+import { getGameCardsByIds } from './characters.service.js'
+import { progressionService } from './progression.service.js'
+
+export interface PlayMatchTurnResponse {
+    match: MatchState
+    turnResult: TurnResult
+    reward?: MatchRewardBreakdown
+}
+
+function resolveOpponentPreset(presetId?: string): OpponentPreset | undefined {
+    if (!presetId) {
+        const index = Math.floor(Math.random() * OPPONENT_PRESETS.length)
+        return OPPONENT_PRESETS[index]
+    }
+    return OPPONENT_PRESETS.find((preset) => preset.id === presetId)
+}
+
+export const battleService = {
+    async startMatch(opponentPresetId?: string): Promise<MatchState | null> {
+        const preset = resolveOpponentPreset(opponentPresetId)
+        if (!preset) return null
+
+        const profile = progressionService.getProfile()
+        const [playerDeck, opponentDeck] = await Promise.all([
+            getGameCardsByIds(profile.activeDeckIds),
+            getGameCardsByIds(preset.cardIds)
+        ])
+
+        const match = createMatch({
+            id: crypto.randomUUID(),
+            playerDeck,
+            opponentDeck,
+            opponentName: preset.name
+        })
+
+        return battleRepository.save(match)
+    },
+
+    getMatchById(id: string): MatchState | undefined {
+        return battleRepository.findById(id)
+    },
+
+    playMatchTurn(matchId: string, cardId: number): PlayMatchTurnResponse | null {
+        const current = battleRepository.findById(matchId)
+        if (!current) return null
+
+        const { match, turnResult } = playTurn(current, cardId)
+        battleRepository.save(match)
+
+        let reward: MatchRewardBreakdown | undefined
+        if (match.status === 'finished' && match.winner) {
+            const rewardResult = progressionService.recordMatchResult(match.winner)
+            reward = rewardResult.reward
+        }
+
+        return { match, turnResult, reward }
+    }
+}

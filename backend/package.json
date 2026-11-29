@@ -10,7 +10,8 @@
     "start": "node dist/index.js",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test",
+    "test": "tsx --test src/test/**/*.test.ts",
+    "test:coverage": "tsx --test --experimental-test-coverage src/test/**/*.test.ts",
     "dev": "tsx watch index.ts"
   },
   "author": "",
