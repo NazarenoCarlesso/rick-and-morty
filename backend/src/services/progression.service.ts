@@ -13,7 +13,7 @@ import { progressionRepository } from '../repositories/progression.repository.js
 import { getGameCardsByIds } from './characters.service.js'
 
 export const progressionService = {
-    getProfile(): PlayerProfile {
+    async getProfile(): Promise<PlayerProfile> {
         return progressionRepository.get()
     },
 
@@ -21,24 +21,24 @@ export const progressionService = {
         return OPPONENT_PRESETS
     },
 
-    openPack(): OpenPackResult {
-        const current = progressionRepository.get()
+    async openPack(): Promise<OpenPackResult> {
+        const current = await progressionRepository.get()
         const result = openPortalPack(current)
-        progressionRepository.save(result.profile)
+        await progressionRepository.save(result.profile)
         return result
     },
 
     async saveDeck(cardIds: readonly number[]): Promise<PlayerProfile> {
-        const current = progressionRepository.get()
+        const current = await progressionRepository.get()
         const cards = await getGameCardsByIds(cardIds)
         const updated = updateActiveDeck(current, cards)
         return progressionRepository.save(updated)
     },
 
-    recordMatchResult(winner: MatchWinner): MatchRewardResult {
-        const current = progressionRepository.get()
+    async recordMatchResult(winner: MatchWinner): Promise<MatchRewardResult> {
+        const current = await progressionRepository.get()
         const result = applyMatchResult(current, winner)
-        progressionRepository.save(result.profile)
+        await progressionRepository.save(result.profile)
         return result
     }
 }

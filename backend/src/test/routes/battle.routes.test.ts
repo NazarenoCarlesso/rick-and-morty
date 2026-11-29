@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { beforeEach, describe, it } from 'node:test'
+import { after, beforeEach, describe, it } from 'node:test'
 import request from 'supertest'
 import {
     INITIAL_PORTAL_FLUID,
@@ -7,6 +7,7 @@ import {
     STARTING_HP,
     STARTER_DECK_IDS
 } from '@rick-and-morty/shared'
+import { closeDb } from '../../db/client.js'
 import Server from '../../server.js'
 import { battleRepository } from '../../repositories/battle.repository.js'
 import { progressionRepository } from '../../repositories/progression.repository.js'
@@ -35,15 +36,19 @@ function buildSeedCharacters(ids: readonly number[]): RawRickAndMortyCharacter[]
 }
 
 describe('Battle routes', () => {
-    beforeEach(() => {
-        battleRepository.reset()
-        progressionRepository.reset()
+    beforeEach(async () => {
+        await battleRepository.reset()
+        await progressionRepository.reset()
         clearCharacterCache()
         const allIds = [
             ...STARTER_DECK_IDS,
             ...OPPONENT_PRESETS.flatMap((preset) => preset.cardIds)
         ]
         seedCharacterCache(buildSeedCharacters(allIds))
+    })
+
+    after(async () => {
+        await closeDb()
     })
 
     it('creates a match against a preset opponent and fetches it by ID', async () => {

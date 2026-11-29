@@ -31,7 +31,7 @@ export const battleService = {
         const preset = resolveOpponentPreset(opponentPresetId)
         if (!preset) return null
 
-        const profile = progressionService.getProfile()
+        const profile = await progressionService.getProfile()
         const [playerDeck, opponentDeck] = await Promise.all([
             getGameCardsByIds(profile.activeDeckIds),
             getGameCardsByIds(preset.cardIds)
@@ -47,20 +47,20 @@ export const battleService = {
         return battleRepository.save(match)
     },
 
-    getMatchById(id: string): MatchState | undefined {
+    async getMatchById(id: string): Promise<MatchState | undefined> {
         return battleRepository.findById(id)
     },
 
-    playMatchTurn(matchId: string, cardId: number): PlayMatchTurnResponse | null {
-        const current = battleRepository.findById(matchId)
+    async playMatchTurn(matchId: string, cardId: number): Promise<PlayMatchTurnResponse | null> {
+        const current = await battleRepository.findById(matchId)
         if (!current) return null
 
         const { match, turnResult } = playTurn(current, cardId)
-        battleRepository.save(match)
+        await battleRepository.save(match)
 
         let reward: MatchRewardBreakdown | undefined
         if (match.status === 'finished' && match.winner) {
-            const rewardResult = progressionService.recordMatchResult(match.winner)
+            const rewardResult = await progressionService.recordMatchResult(match.winner)
             reward = rewardResult.reward
         }
 

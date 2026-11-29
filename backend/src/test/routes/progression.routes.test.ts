@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { beforeEach, describe, it } from 'node:test'
+import { after, beforeEach, describe, it } from 'node:test'
 import request from 'supertest'
 import {
     INITIAL_PORTAL_FLUID,
@@ -7,6 +7,7 @@ import {
     PORTAL_PACK_SIZE,
     STARTER_DECK_IDS
 } from '@rick-and-morty/shared'
+import { closeDb } from '../../db/client.js'
 import Server from '../../server.js'
 import { progressionRepository } from '../../repositories/progression.repository.js'
 import {
@@ -34,10 +35,14 @@ function buildSeedCharacters(ids: readonly number[]): RawRickAndMortyCharacter[]
 }
 
 describe('Progression routes', () => {
-    beforeEach(() => {
-        progressionRepository.reset()
+    beforeEach(async () => {
+        await progressionRepository.reset()
         clearCharacterCache()
         seedCharacterCache(buildSeedCharacters([...STARTER_DECK_IDS, 99]))
+    })
+
+    after(async () => {
+        await closeDb()
     })
 
     it('returns the initial player profile and opponent presets', async () => {

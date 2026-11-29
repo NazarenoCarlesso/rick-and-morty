@@ -1,17 +1,30 @@
 import type { NextFunction, Request, Response } from 'express'
 import { progressionService } from '../services/progression.service.js'
 
-export const getProfile = (_req: Request, res: Response): void => {
-    res.status(200).json(progressionService.getProfile())
+export const getProfile = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction
+): Promise<void> => {
+    try {
+        const profile = await progressionService.getProfile()
+        res.status(200).json(profile)
+    } catch (error) {
+        next(error)
+    }
 }
 
 export const getPresets = (_req: Request, res: Response): void => {
     res.status(200).json(progressionService.getOpponentPresets())
 }
 
-export const openPack = (_req: Request, res: Response, next: NextFunction): void => {
+export const openPack = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction
+): Promise<void> => {
     try {
-        const result = progressionService.openPack()
+        const result = await progressionService.openPack()
         res.status(200).json(result)
     } catch (error) {
         next(error)

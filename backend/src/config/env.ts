@@ -20,6 +20,19 @@ function parseUrl(rawUrl: string | undefined, fallback: string, name: string): s
     }
 }
 
+function parseDatabaseUrl(rawUrl: string | undefined, fallback: string): string {
+    const value = rawUrl || fallback
+    try {
+        const parsed = new URL(value)
+        if (!parsed.protocol.startsWith('postgres')) {
+            throw new Error('Must use postgresql:// protocol')
+        }
+        return value
+    } catch {
+        throw new Error(`Invalid DATABASE_URL environment variable: "${value}"`)
+    }
+}
+
 export const env = Object.freeze({
     port: parsePort(process.env.PORT, 3000),
     rickAndMortyApiUrl: parseUrl(
@@ -27,5 +40,9 @@ export const env = Object.freeze({
         'https://rickandmortyapi.com',
         'RICK_AND_MORTY_API_URL'
     ),
-    corsOrigin: process.env.CORS_ORIGIN || '*'
+    corsOrigin: process.env.CORS_ORIGIN || '*',
+    databaseUrl: parseDatabaseUrl(
+        process.env.DATABASE_URL,
+        'postgresql://rick:morty@localhost:5432/rick_and_morty'
+    )
 })

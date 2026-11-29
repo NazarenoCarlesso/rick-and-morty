@@ -1,18 +1,44 @@
+import { eq } from 'drizzle-orm'
 import type { MatchState } from '@rick-and-morty/shared'
-
-const matches = new Map<string, MatchState>()
+import { db } from '../db/client.js'
+import { matchesTable } from '../db/schema.js'
 
 export const battleRepository = {
-    findById(id: string): MatchState | undefined {
-        return matches.get(id)
+    async findById(id: string): Promise<MatchState | undefined> {
+        const [row] = await db
+            .select()
+            .from(matchesTable)
+            .where(eq(matchesTable.id, id))
+            .limit(1)
+        return row?.state
     },
 
-    save(match: MatchState): MatchState {
-        matches.set(match.id, match)
-        return match
+    async save(match: MatchState): Promise<MatchState> {
+        const values = {
+            id: match.id,
+            opponentName: match.opponentName,
+            status: match.status,
+            endReason: match.endReason,
+            winner: match.winner,
+            playerHp: match.playerHp,
+            opponentHp: match.opponentHp,
+            state: match,
+            updatedAt: new Date()
+        }
+
+        const [saved] = await db
+            .insert(matchesTable)
+            .values(values)
+            .onConflictDoUpdate({
+                target: matchesTable.id,
+                set: values
+            })
+            .returning()
+
+        return saved.state
     },
 
-    reset(): void {
-        matches.clear()
+    async reset(): Promise<void> {
+        await db.delete(matchesTable)
     }
 }

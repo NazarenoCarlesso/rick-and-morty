@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
-import { beforeEach, describe, it } from 'node:test'
+import { after, beforeEach, describe, it } from 'node:test'
 import request from 'supertest'
 import type { Favorite } from '@rick-and-morty/shared'
+import { closeDb } from '../../db/client.js'
 import Server from '../../server.js'
 import { favoritesRepository } from '../../repositories/favorites.repository.js'
 
@@ -27,8 +28,12 @@ const birdperson: Favorite = {
 }
 
 describe('Favorites routes', () => {
-    beforeEach(() => {
-        favoritesRepository.reset()
+    beforeEach(async () => {
+        await favoritesRepository.reset()
+    })
+
+    after(async () => {
+        await closeDb()
     })
 
     it('returns an empty list initially', async () => {
