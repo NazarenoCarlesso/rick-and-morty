@@ -534,7 +534,7 @@ body {
   z-index: 0;
   inset: 0;
   overflow: hidden;
-  background: linear-gradient(90deg, rgba(3, 13, 8, .96) 0%, rgba(3, 13, 8, .82) 36%, rgba(3, 13, 8, .16) 100%), linear-gradient(0deg, rgba(3, 13, 8, .26), rgba(3, 13, 8, .08)), url('/img/hero.png') center/cover no-repeat
+  background: linear-gradient(90deg, rgba(3, 13, 8, .96) 0%, rgba(3, 13, 8, .82) 36%, rgba(3, 13, 8, .16) 100%), linear-gradient(0deg, rgba(3, 13, 8, .26), rgba(3, 13, 8, .08)), url('/img/hero-banner.png') center/cover no-repeat
 }
 
 .home-orbit {

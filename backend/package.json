@@ -23,7 +23,7 @@
     "@rick-and-morty/shared": "*",
     "cors": "^2.8.6",
     "dotenv": "^16.6.1",
-    "drizzle-orm": "^0.41.0",
+    "drizzle-orm": "^0.45.4",
     "express": "^4.22.3",
     "pg": "^8.14.1"
   },
@@ -33,7 +33,7 @@
     "@types/node": "^22.13.10",
     "@types/pg": "^8.11.11",
     "@types/supertest": "^6.0.2",
-    "drizzle-kit": "^0.30.6",
+    "drizzle-kit": "^0.31.11",
     "supertest": "^7.3.1",
     "tsx": "^4.19.3"
   }

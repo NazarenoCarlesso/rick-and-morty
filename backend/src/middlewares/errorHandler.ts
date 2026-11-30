@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express'
 import { isDomainError, type DomainErrorCode } from '@rick-and-morty/shared'
+import { logger } from '../config/logger.js'
 
 const DOMAIN_ERROR_STATUS: Record<DomainErrorCode, number> = {
     INVALID_CHARACTER: 400,
@@ -29,6 +30,6 @@ export function errorHandler(
         return
     }
 
-    console.error(err)
+    logger.error('Unhandled error', err)
     res.status(500).json({ error: 'Internal Server Error' })
 }

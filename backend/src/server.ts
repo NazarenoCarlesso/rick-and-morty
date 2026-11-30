@@ -1,6 +1,7 @@
 import express, { type Express } from 'express'
 import cors from 'cors'
 import { env } from './config/env.js'
+import { httpLogger, logger } from './config/logger.js'
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js'
 import router from './routes/index.js'
 
@@ -18,6 +19,7 @@ class Server {
     }
 
     middlewares(): void {
+        this.app.use(httpLogger)
         this.app.use(express.urlencoded({ extended: true, limit: '1mb' }))
         this.app.use(express.json({ limit: '1mb' }))
         this.app.use(cors({ origin: env.corsOrigin }))
@@ -34,7 +36,7 @@ class Server {
 
     listen() {
         return this.app.listen(this.port, () => {
-            console.log('Server running on port', this.port)
+            logger.info(`Server running on http://localhost:${this.port}`)
         })
     }
 }

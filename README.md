@@ -78,16 +78,23 @@ npm run build:shared
    ```bash
    docker compose up -d --wait
    ```
-2. Copy `backend/.env.example` to `backend/.env` and push the Drizzle schema:
+2. Copy `backend/.env.example` to `backend/.env`:
+   ```env
+   PORT=3000
+   RICK_AND_MORTY_API_URL=https://rickandmortyapi.com
+   CORS_ORIGIN=http://localhost:5173
+   DATABASE_URL=postgresql://rick:morty@localhost:5432/rick_and_morty
+   ```
+3. Push the Drizzle schema to PostgreSQL:
    ```bash
    npm run db:push -w backend
    ```
-3. Copy `frontend/.env.example` to `frontend/.env` and set API mode:
+4. Copy `frontend/.env.example` to `frontend/.env` and set API mode:
    ```env
    VITE_DATA_SOURCE=api
    VITE_API_BASE_URL=http://localhost:3000
    ```
-4. Start backend and frontend in separate terminals:
+5. Start backend and frontend in separate terminals:
    ```bash
    npm run dev -w backend
    npm run dev -w frontend
