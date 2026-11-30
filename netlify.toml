@@ -1,5 +1,5 @@
 [build]
-  command = "npm run build:frontend"
+  command = "npm install --no-save @rollup/rollup-linux-x64-gnu && npm run build:frontend"
   publish = "frontend/dist"
 
 [build.environment]
