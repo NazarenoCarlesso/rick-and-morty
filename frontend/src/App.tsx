@@ -1,24 +1,16 @@
 import { useState, useEffect } from 'react'
-import { useDispatch } from 'react-redux'
 import { Route, Routes, useLocation, useNavigate } from 'react-router'
 import { createTheme, ThemeProvider } from '@mui/material'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
 import type { Character } from '@rick-and-morty/shared'
 import { charactersAdapter } from './adapters'
-import { fetchFavorites } from './redux/actions'
-import type { AppDispatch } from './redux/store'
-import About from './components/About'
-import Detail from './components/Detail'
-import Favorites from './components/Favorites'
-import NavBar from './components/NavBar'
-import Home from './components/Home'
-import SignIn from './components/SignIn'
-import Error from './components/Error'
-import Deck from './components/Deck'
+import { fetchFavorites, fetchProfile, useAppDispatch } from './redux'
+import { NavBar } from './components'
+import { About, Deck, Detail, Error, Favorites, Home, SignIn } from './pages'
 
 export default function App() {
     const [characters, setCharacters] = useState<Character[]>([])
-    const dispatch = useDispatch<AppDispatch>()
+    const dispatch = useAppDispatch()
     const navigate = useNavigate()
     const location = useLocation()
     const { pathname } = location
@@ -26,6 +18,7 @@ export default function App() {
 
     useEffect(() => {
         dispatch(fetchFavorites())
+        dispatch(fetchProfile())
         const initialDeck = [127, 156, 163, 372, 472, 473, 580, 618, 619, 624, 625, 667, 809]
         initialDeck.forEach((c) => {
             void onSearch(c)

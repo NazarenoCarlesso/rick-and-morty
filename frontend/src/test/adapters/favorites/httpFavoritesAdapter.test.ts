@@ -30,6 +30,7 @@ function createFakeHttpClient(): HttpClient {
     return {
         get: get as unknown as HttpClient['get'],
         post: post as unknown as HttpClient['post'],
+        put: vi.fn() as unknown as HttpClient['put'],
         delete: del as unknown as HttpClient['delete']
     }
 }

@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { motion, useReducedMotion, type Variants } from 'motion/react'
-import Search from './Search'
+import { Search } from '../components'
 
 const cardListVariants: Variants = {
     hidden: {},

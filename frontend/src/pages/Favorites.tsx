@@ -1,16 +1,14 @@
 import { useMemo, useState, type ChangeEvent } from 'react'
-import { useSelector } from 'react-redux'
 import {
     DEFAULT_FAVORITES_FILTER,
     filterAndSortFavorites,
     type FavoritesFilter
 } from '@rick-and-morty/shared'
-import type { RootState } from '../redux/store'
-import Cards from './Cards'
-import Portal from './Portal'
+import { useAppSelector } from '../redux'
+import { Cards, Portal } from '../components'
 
 export default function Favorites() {
-    const items = useSelector((state: RootState) => state.items)
+    const items = useAppSelector((state) => state.favorites.items)
     const [filter, setFilter] = useState<FavoritesFilter>({ ...DEFAULT_FAVORITES_FILTER })
 
     const filteredFavorites = useMemo(

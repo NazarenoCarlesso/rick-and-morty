@@ -1,8 +1,6 @@
 import { Link } from 'react-router'
-import { useDispatch, useSelector } from 'react-redux'
 import styles from './Card.module.css'
-import { addFav, deleteFav } from '../redux/actions'
-import type { AppDispatch, RootState } from '../redux/store'
+import { addFav, deleteFav, useAppDispatch, useAppSelector } from '../redux'
 
 export interface CardProps {
     id: number
@@ -17,8 +15,8 @@ export interface CardProps {
 }
 
 export default function Card(props: CardProps) {
-    const dispatch = useDispatch<AppDispatch>()
-    const isFav = useSelector((state: RootState) => state.items.some((fav) => fav.id === props.id))
+    const dispatch = useAppDispatch()
+    const isFav = useAppSelector((state) => state.favorites.items.some((fav) => fav.id === props.id))
 
     const handleFavorite = (): void => {
         if (isFav) {

@@ -1,6 +1,7 @@
 export interface HttpClient {
     get<T>(path: string): Promise<T>
-    post<T>(path: string, body: unknown): Promise<T>
+    post<T>(path: string, body?: unknown): Promise<T>
+    put<T>(path: string, body: unknown): Promise<T>
     delete<T>(path: string): Promise<T>
 }
 
@@ -31,7 +32,13 @@ export function createHttpClient(baseUrl: string): HttpClient {
 
     return {
         get: <T>(path: string) => request<T>(path, { method: 'GET' }),
-        post: <T>(path: string, body: unknown) => request<T>(path, { method: 'POST', body: JSON.stringify(body) }),
+        post: <T>(path: string, body?: unknown) =>
+            request<T>(path, {
+                method: 'POST',
+                ...(body !== undefined ? { body: JSON.stringify(body) } : {})
+            }),
+        put: <T>(path: string, body: unknown) =>
+            request<T>(path, { method: 'PUT', body: JSON.stringify(body) }),
         delete: <T>(path: string) => request<T>(path, { method: 'DELETE' })
     }
 }

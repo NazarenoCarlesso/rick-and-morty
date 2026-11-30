@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import SearchIcon from '@mui/icons-material/Search'
 import { MAX_CHARACTER_ID, type Character } from '@rick-and-morty/shared'
-import Cards from './Cards'
-import Portal from './Portal'
+import { Cards, Portal } from '../components'
 
 export interface DeckProps {
     characters: Character[]

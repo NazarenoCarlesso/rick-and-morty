@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { filterAndSortFavorites, type Favorite } from '@rick-and-morty/shared'
-import reducer, { addFav, deleteFav, fetchFavorites } from '../../redux/reducer'
+import reducer, { addFav, deleteFav, fetchFavorites } from '../../redux/slices/favoritesSlice'
 
 const characters: Favorite[] = [
     { id: 2, name: 'Morty Smith', image: 'morty.png', gender: 'Female', species: 'Human', status: 'Alive' },
     { id: 1, name: 'Rick Sanchez', image: 'rick.png', gender: 'Male', species: 'Alien', status: 'Dead' }
 ]
 
-describe('favorites reducer (async thunks)', () => {
+describe('favoritesSlice (async thunks)', () => {
     it('loads favorites via fetchFavorites', () => {
         let state = reducer(undefined, fetchFavorites.pending('req-1'))
         expect(state.status).toBe('loading')

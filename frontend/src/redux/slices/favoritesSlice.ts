@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { hasFavorite, type Favorite, type FavoriteInput } from '@rick-and-morty/shared'
-import { favoritesAdapter } from '../adapters'
+import { favoritesAdapter } from '../../adapters'
 
 export interface FavoritesState {
     items: Favorite[]
