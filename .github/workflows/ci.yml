@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shared:
+    name: Shared & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run shared tests
+        run: npm test -w shared
+
+      - name: Typecheck monorepo
+        run: npm run typecheck
+
+  backend:
+    name: Backend (PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: rick
+          POSTGRES_PASSWORD: morty
+          POSTGRES_DB: rick_and_morty
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rick -d rick_and_morty"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://rick:morty@localhost:5432/rick_and_morty
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared package
+        run: npm run build -w shared
+
+      - name: Push Drizzle schema to PostgreSQL
+        run: npm run db:push -w backend
+
+      - name: Run backend integration tests
+        run: >-
+          npx tsx --test --test-concurrency=1
+          backend/src/test/routes/favorites.routes.test.ts
+          backend/src/test/routes/progression.routes.test.ts
+          backend/src/test/routes/battle.routes.test.ts
+
+      - name: Build backend
+        run: npm run build -w backend
+
+  frontend:
+    name: Frontend (Test, Lint & Build)
+    runs-on: ubuntu-latest
+    env:
+      VITE_DATA_SOURCE: static
+      VITE_RICK_AND_MORTY_API_URL: https://rickandmortyapi.com
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci && npm install --no-save @rollup/rollup-linux-x64-gnu
+
+      - name: Build shared package
+        run: npm run build -w shared
+
+      - name: Run frontend tests
+        run: npm test -w frontend
+
+      - name: Lint frontend
+        run: npm run lint -w frontend
+
+      - name: Build static frontend
+        run: npm run build -w frontend

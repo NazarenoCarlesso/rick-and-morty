@@ -2,25 +2,23 @@ import js from '@eslint/js'
 import globals from 'globals'
 import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
+import tseslint from 'typescript-eslint'
 
 export default [
     {
-        ignores: ['dist/**', 'node_modules/**']
+        ignores: ['dist/**', 'node_modules/**', 'coverage/**']
     },
+    js.configs.recommended,
+    ...tseslint.configs.recommended,
     {
-        files: ['**/*.{js,jsx}'],
+        files: ['**/*.{ts,tsx}'],
         languageOptions: {
             ecmaVersion: 'latest',
             sourceType: 'module',
-            parserOptions: {
-                ecmaFeatures: {
-                    jsx: true
-                }
-            },
             globals: globals.browser
         },
         plugins: {
-            react: react,
+            react,
             'react-hooks': reactHooks
         },
         settings: {
@@ -29,10 +27,9 @@ export default [
             }
         },
         rules: {
-            ...js.configs.recommended.rules,
             ...react.configs.flat.recommended.rules,
             ...react.configs.flat['jsx-runtime'].rules,
-            'no-unused-vars': 'warn',
+            '@typescript-eslint/no-unused-vars': 'warn',
             'react/prop-types': 'off',
             'react/no-unescaped-entities': 'warn',
             'react-hooks/rules-of-hooks': 'error',

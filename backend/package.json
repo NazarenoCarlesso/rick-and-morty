@@ -1,24 +1,40 @@
 {
   "name": "rick-and-morty-api",
   "version": "0.1.0",
-  "main": "app.js",
+  "main": "dist/index.js",
   "type": "module",
   "engines": {
     "node": ">=18.11.0"
   },
   "scripts": {
-    "start": "node index.js",
-    "test": "node --test",
-    "dev": "node --watch index.js"
+    "start": "node dist/index.js",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test --test-concurrency=1 src/test/**/*.test.ts",
+    "test:coverage": "tsx --test --test-concurrency=1 --experimental-test-coverage src/test/**/*.test.ts",
+    "dev": "tsx watch index.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@rick-and-morty/shared": "*",
     "cors": "^2.8.6",
-    "express": "^4.22.3"
+    "dotenv": "^16.6.1",
+    "drizzle-orm": "^0.45.4",
+    "express": "^4.22.3",
+    "pg": "^8.14.1"
   },
   "devDependencies": {
-    "dotenv": "^16.6.1",
-    "supertest": "^7.3.1"
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.10",
+    "@types/pg": "^8.11.11",
+    "@types/supertest": "^6.0.2",
+    "drizzle-kit": "^0.31.11",
+    "supertest": "^7.3.1",
+    "tsx": "^4.19.3"
   }
 }

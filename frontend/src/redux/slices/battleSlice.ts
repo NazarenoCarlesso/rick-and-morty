@@ -1,0 +1,75 @@
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import type { MatchState, PlayTurnOutput, TurnResult } from '@rick-and-morty/shared'
+import { battleAdapter } from '../../adapters'
+
+export interface BattleState {
+    match: MatchState | null
+    lastTurnResult: TurnResult | null
+    status: 'idle' | 'loading' | 'succeeded' | 'failed'
+    error: string | null
+}
+
+const initialState: BattleState = {
+    match: null,
+    lastTurnResult: null,
+    status: 'idle',
+    error: null
+}
+
+export const startBattleMatch = createAsyncThunk<MatchState, string | undefined>(
+    'battle/startMatch',
+    async (opponentPresetId) => battleAdapter.createMatch(opponentPresetId)
+)
+
+export const playBattleTurn = createAsyncThunk<
+    PlayTurnOutput,
+    { matchId: string; cardId: number }
+>(
+    'battle/playTurn',
+    async ({ matchId, cardId }) => battleAdapter.playTurn(matchId, cardId)
+)
+
+const battleSlice = createSlice({
+    name: 'battle',
+    initialState,
+    reducers: {
+        resetBattle(state) {
+            state.match = null
+            state.lastTurnResult = null
+            state.status = 'idle'
+            state.error = null
+        }
+    },
+    extraReducers: (builder) => {
+        builder
+            .addCase(startBattleMatch.pending, (state) => {
+                state.status = 'loading'
+                state.error = null
+            })
+            .addCase(startBattleMatch.fulfilled, (state, { payload }) => {
+                state.status = 'succeeded'
+                state.match = payload
+                state.lastTurnResult = null
+            })
+            .addCase(startBattleMatch.rejected, (state, action) => {
+                state.status = 'failed'
+                state.error = action.error.message ?? 'Failed to start match'
+            })
+            .addCase(playBattleTurn.pending, (state) => {
+                state.status = 'loading'
+                state.error = null
+            })
+            .addCase(playBattleTurn.fulfilled, (state, { payload }) => {
+                state.status = 'succeeded'
+                state.match = payload.match
+                state.lastTurnResult = payload.turnResult
+            })
+            .addCase(playBattleTurn.rejected, (state, action) => {
+                state.status = 'failed'
+                state.error = action.error.message ?? 'Failed to play turn'
+            })
+    }
+})
+
+export const { resetBattle } = battleSlice.actions
+export default battleSlice.reducer
