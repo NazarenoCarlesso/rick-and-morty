@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'motion/react'
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import {
     DUPLICATE_CARD_REFUND,
     PORTAL_PACK_COST,
@@ -9,7 +8,7 @@ import {
     type GameCard as GameCardType
 } from '@rick-and-morty/shared'
 import { resolveGameCards } from '../adapters'
-import { GameCard } from '../components'
+import { BoosterPackIcon, GameCard } from '../components'
 import { openPack, useAppDispatch, useAppSelector } from '../redux'
 
 export default function Packs() {
@@ -89,7 +88,7 @@ export default function Packs() {
 
                     <div className="pack-vortex" aria-hidden="true">
                         <div className="pack-vortex-inner">
-                            <AutoAwesomeIcon fontSize="large" />
+                            <BoosterPackIcon size={34} />
                         </div>
                     </div>
 

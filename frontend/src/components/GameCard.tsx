@@ -1,4 +1,4 @@
-import { useRef, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router'
 import BoltIcon from '@mui/icons-material/Bolt'
 import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment'
@@ -63,7 +63,12 @@ export default function GameCard({
     linkToDetail = true
 }: GameCardProps) {
     const cardRef = useRef<HTMLElement>(null)
+    const [imgError, setImgError] = useState(false)
     const traitMeta = getTraitMeta(card.trait)
+
+    useEffect(() => {
+        setImgError(false)
+    }, [card.image])
 
     const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
         if (playedLabel || !cardRef.current) return
@@ -172,7 +177,18 @@ export default function GameCard({
                 </header>
 
                 <div className={styles.character}>
-                    <img src={card.image} alt={card.name} loading="lazy" />
+                    {!imgError && card.image ? (
+                        <img
+                            src={card.image}
+                            alt={card.name}
+                            loading="lazy"
+                            onError={() => setImgError(true)}
+                        />
+                    ) : (
+                        <div className={styles.portraitFallback} role="img" aria-label={card.name}>
+                            <span className={styles.fallbackName}>{card.name}</span>
+                        </div>
+                    )}
                     {playedLabel && <div className={styles.playedOverlay}>{playedLabel}</div>}
                 </div>
 

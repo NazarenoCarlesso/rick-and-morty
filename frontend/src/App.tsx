@@ -7,6 +7,24 @@ import { fetchFavorites, fetchProfile, useAppDispatch } from './redux'
 import { NavBar } from './components'
 import { About, Battle, Deck, Detail, Error, Favorites, Home, Packs, SignIn } from './pages'
 
+type AmbientScene = 'home' | 'battle' | 'deck' | 'packs' | 'favorites' | 'detail' | 'about'
+
+const ROUTE_SCENES: Record<string, AmbientScene> = {
+    '': 'home',
+    home: 'home',
+    battle: 'battle',
+    deck: 'deck',
+    packs: 'packs',
+    favorites: 'favorites',
+    detail: 'detail',
+    about: 'about'
+}
+
+function getAmbientScene(pathname: string): AmbientScene {
+    const segment = pathname.split('/')[1] ?? ''
+    return ROUTE_SCENES[segment] ?? 'home'
+}
+
 export default function App() {
     const dispatch = useAppDispatch()
     const navigate = useNavigate()
@@ -35,9 +53,7 @@ export default function App() {
     const isSignIn = pathname === '/signin'
     const nav = isSignIn ? null : <NavBar />
     const shellClass = isSignIn ? 'app-shell' : 'app-shell r'
-    const backgroundClass = pathname.startsWith('/detail/')
-        ? 'detail-background'
-        : ''
+    const ambientScene = getAmbientScene(pathname)
 
     const theme = createTheme({
         palette: {
@@ -57,9 +73,16 @@ export default function App() {
     return (
         <ThemeProvider theme={theme}>
             <MotionConfig reducedMotion="user">
-                <div className={`${shellClass}${backgroundClass ? ` ${backgroundClass}` : ''}`}>
-                    {(pathname === '/' || pathname === '/home') && (
-                        <div className="portal home-background-portal" aria-hidden="true" />
+                <div className={shellClass}>
+                    {!isSignIn && (
+                        <div className="ambient-bg" data-scene={ambientScene} aria-hidden="true">
+                            <div className="ambient-orb ambient-orb-primary">
+                                <div className="ambient-orb-core" />
+                            </div>
+                            <div className="ambient-orb ambient-orb-secondary">
+                                <div className="ambient-orb-core ambient-orb-core-reverse" />
+                            </div>
+                        </div>
                     )}
                     {nav}
                     <AnimatePresence mode="wait" initial={false}>

@@ -222,9 +222,10 @@
     font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.04em;
-    background: rgba(248, 113, 113, 0.16);
-    border: 1px solid rgba(248, 113, 113, 0.5);
-    color: #ffb4b4;
+    background: rgba(74, 13, 17, 0.82);
+    border: 1px solid rgba(239, 68, 68, 0.72);
+    color: #ff8585;
+    box-shadow: inset 0 0 8px rgba(185, 28, 28, 0.25);
     flex-shrink: 0;
 }
 
@@ -261,6 +262,28 @@
     height: 100%;
     border-radius: 4px;
     object-fit: cover;
+}
+
+.portraitFallback {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    text-align: center;
+}
+
+.fallbackName {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    color: #9fd8b4;
+    font: 600 13px/1.35 'Space Grotesk', sans-serif;
+    word-break: break-word;
 }
 
 .playedOverlay {
@@ -363,9 +386,29 @@
     gap: 5px;
     padding: 2px 3px 0;
     color: #80c99d;
-    font: 500 10px 'Space Grotesk', sans-serif;
+    font: 400 10px 'Space Grotesk', sans-serif;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+}
+
+.common .cardFooter {
+    color: rgba(125, 211, 252, 0.82);
+}
+
+.rare .cardFooter {
+    color: rgba(128, 201, 157, 0.88);
+}
+
+.epic .cardFooter {
+    color: rgba(216, 180, 254, 0.84);
+}
+
+.legendary .cardFooter {
+    color: rgba(253, 224, 71, 0.82);
+}
+
+.opponentGlow .cardFooter {
+    color: rgba(252, 165, 165, 0.84);
 }
 
 .origin {

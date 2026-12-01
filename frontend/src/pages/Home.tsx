@@ -1,8 +1,6 @@
 import { Link } from 'react-router'
 import { motion, useReducedMotion, type Variants } from 'motion/react'
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
-import BoltIcon from '@mui/icons-material/Bolt'
-import LayersIcon from '@mui/icons-material/Layers'
+import StyleIcon from '@mui/icons-material/Style'
 import {
     DECK_SIZE,
     MAX_DECK_COST,
@@ -11,24 +9,15 @@ import {
     PORTAL_PACK_SIZE,
     STARTING_HP
 } from '@rick-and-morty/shared'
-import { Search } from '../components'
+import { BoosterPackIcon, CrossedSwordsIcon, Search } from '../components'
 import { useAppSelector } from '../redux'
 
 const cardListVariants: Variants = {
-    hidden: {},
-    visible: {
-        transition: {
-            delayChildren: 0.05,
-            staggerChildren: 0.12
-        }
-    }
-}
-
-const cardVariants: Variants = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 0, y: 18 },
     visible: {
         opacity: 1,
-        transition: { duration: 0.35, ease: 'easeOut' }
+        y: 0,
+        transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
     }
 }
 
@@ -47,8 +36,6 @@ export default function Home({ onSearch }: HomeProps) {
 
     return (
         <main className="r home-page">
-            <div className="home-glow home-glow-side" aria-hidden="true" />
-
             <div className="home-content">
                 <Search onSearch={onSearch} />
 
@@ -59,10 +46,17 @@ export default function Home({ onSearch }: HomeProps) {
                     initial={shouldReduceMotion ? false : 'hidden'}
                     animate="visible"
                 >
-                    <motion.article className="glass h home-card" variants={cardVariants}>
+                    <motion.article
+                        className="glass h home-card"
+                        whileHover={
+                            shouldReduceMotion
+                                ? undefined
+                                : { y: -6, transition: { duration: 0.2, ease: 'easeOut' } }
+                        }
+                    >
                         <div className="home-card-top">
                             <span className="home-card-icon" aria-hidden="true">
-                                <BoltIcon fontSize="small" />
+                                <CrossedSwordsIcon />
                             </span>
                             <span className="home-card-badge home-card-badge-danger">
                                 {STARTING_HP} HP · {MAX_TURNS} TURNS
@@ -81,10 +75,17 @@ export default function Home({ onSearch }: HomeProps) {
                         </div>
                     </motion.article>
 
-                    <motion.article className="glass h home-card" variants={cardVariants}>
+                    <motion.article
+                        className="glass h home-card"
+                        whileHover={
+                            shouldReduceMotion
+                                ? undefined
+                                : { y: -6, transition: { duration: 0.2, ease: 'easeOut' } }
+                        }
+                    >
                         <div className="home-card-top">
                             <span className="home-card-icon" aria-hidden="true">
-                                <LayersIcon fontSize="small" />
+                                <StyleIcon fontSize="small" />
                             </span>
                             <span className="home-card-badge">
                                 {deckCount}/{DECK_SIZE} CARDS · {MAX_DECK_COST} MAX ENERGY
@@ -103,10 +104,17 @@ export default function Home({ onSearch }: HomeProps) {
                         </div>
                     </motion.article>
 
-                    <motion.article className="glass h home-card" variants={cardVariants}>
+                    <motion.article
+                        className="glass h home-card"
+                        whileHover={
+                            shouldReduceMotion
+                                ? undefined
+                                : { y: -6, transition: { duration: 0.2, ease: 'easeOut' } }
+                        }
+                    >
                         <div className="home-card-top">
                             <span className="home-card-icon" aria-hidden="true">
-                                <AutoAwesomeIcon fontSize="small" />
+                                <BoosterPackIcon />
                             </span>
                             <span className="home-card-badge home-card-badge-gold">
                                 {PORTAL_PACK_COST} PF · {PORTAL_PACK_SIZE} CARDS

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import SaveIcon from '@mui/icons-material/Save'
 import {
@@ -54,6 +55,7 @@ function autoOptimizeDeck(ownedCards: GameCardType[]): number[] {
 export default function Deck() {
     const dispatch = useAppDispatch()
     const profile = useAppSelector((state) => state.progression.profile)
+    const shouldReduceMotion = useReducedMotion()
 
     const [ownedCards, setOwnedCards] = useState<GameCardType[]>([])
     const [draftIds, setDraftIds] = useState<number[]>([])
@@ -164,7 +166,7 @@ export default function Deck() {
             <div className="deck-architect-inner">
                 <section className="glass deck-hud" aria-label="Squad status">
                     <div className="deck-hud-metrics">
-                        <div className="deck-metric">
+                        <div className="deck-metric deck-metric-squad">
                             <span className="deck-metric-label">Squad Size</span>
                             <span
                                 className={`deck-metric-value ${
@@ -175,7 +177,9 @@ export default function Deck() {
                             </span>
                         </div>
 
-                        <div className="deck-metric">
+                        <span className="deck-hud-divider" aria-hidden="true" />
+
+                        <div className="deck-metric deck-metric-energy">
                             <span className="deck-metric-label">Energy Budget</span>
                             <span
                                 className={`deck-metric-value ${
@@ -193,54 +197,73 @@ export default function Deck() {
                                 />
                             </div>
                         </div>
-                    </div>
 
-                    <div className="deck-synergies" aria-label="Active synergies">
-                        {synergies.length > 0 ? (
-                            synergies.map((synergy) => (
-                                <span
-                                    key={synergy.id}
-                                    className={`synergy-pill ${
-                                        synergy.type === 'origin' ? 'synergy-pill-origin' : ''
-                                    }`}
-                                >
-                                    {synergy.label}
-                                </span>
-                            ))
-                        ) : (
-                            <span className="home-card-meta">
-                                Match 2+ same species or origin to activate synergies
-                            </span>
-                        )}
+                        <span className="deck-hud-divider" aria-hidden="true" />
+
+                        <div className="deck-metric deck-synergies-block">
+                            <span className="deck-metric-label">Active Synergies</span>
+                            <div className="deck-synergies" aria-label="Active synergies">
+                                <AnimatePresence initial={false} mode="popLayout">
+                                    {synergies.length > 0 ? (
+                                        synergies.map((synergy) => (
+                                            <motion.span
+                                                key={synergy.id}
+                                                className={`synergy-pill ${
+                                                    synergy.type === 'origin' ? 'synergy-pill-origin' : ''
+                                                }`}
+                                                initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9 }}
+                                                animate={{ opacity: 1, scale: 1 }}
+                                                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+                                                transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: 'easeOut' }}
+                                            >
+                                                {synergy.label}
+                                            </motion.span>
+                                        ))
+                                    ) : (
+                                        <span key="empty-synergies" className="home-card-meta">
+                                            Match 2+ same species or origin to activate
+                                        </span>
+                                    )}
+                                </AnimatePresence>
+                            </div>
+                        </div>
                     </div>
 
                     <button
                         type="button"
-                        className="btn"
+                        className="btn deck-save-btn"
                         disabled={!validation.valid || !hasUnsavedChanges}
                         onClick={handleSave}
                     >
-                        <SaveIcon fontSize="small" style={{ verticalAlign: 'middle', marginRight: 6 }} />
-                        Save Squad
+                        <SaveIcon fontSize="small" />
+                        <span>Save Squad</span>
                     </button>
                 </section>
 
-                {feedback && (
-                    <div
-                        className={`deck-feedback ${
-                            feedback.type === 'ok' ? 'deck-feedback-ok' : 'deck-feedback-err'
-                        }`}
-                        role="status"
-                    >
-                        {feedback.text}
-                    </div>
-                )}
-
-                {!validation.valid && validation.errors.length > 0 && !feedback && (
-                    <div className="deck-feedback deck-feedback-err" role="alert">
-                        {validation.errors[0]}
-                    </div>
-                )}
+                <div className="deck-status-slot" aria-live="polite">
+                    {feedback ? (
+                        <div
+                            className={`deck-feedback ${
+                                feedback.type === 'ok' ? 'deck-feedback-ok' : 'deck-feedback-err'
+                            }`}
+                            role="status"
+                        >
+                            {feedback.text}
+                        </div>
+                    ) : !validation.valid && validation.errors.length > 0 ? (
+                        <div className="deck-feedback deck-feedback-err" role="alert">
+                            {validation.errors[0]}
+                        </div>
+                    ) : hasUnsavedChanges ? (
+                        <div className="deck-feedback deck-feedback-neutral">
+                            Unsaved squad changes — click Save Squad to confirm your battle deck.
+                        </div>
+                    ) : (
+                        <div className="deck-feedback deck-feedback-neutral">
+                            Squad ready for battle — drag cards through the portals or swap from your collection below.
+                        </div>
+                    )}
+                </div>
 
                 {loading && (
                     <p className="detail-message" role="status">Loading your squad...</p>
@@ -250,39 +273,58 @@ export default function Deck() {
             {!loading && (
                 <>
                     <PortalCarousel ariaLabel="Active 8-card squad">
-                        {draftCards.map((card, index) => (
-                            <GameCard
-                                key={card.id}
-                                card={card}
-                                positionLabel={`${index + 1}/${DECK_SIZE}`}
-                                onAction={() => handleRemove(card.id)}
-                                actionLabel={`Remove ${card.name} from squad`}
-                                actionDanger
-                            />
-                        ))}
+                        <AnimatePresence initial={false}>
+                            {draftCards.map((card, index) => (
+                                <motion.div
+                                    key={card.id}
+                                    style={{ flex: '0 0 auto' }}
+                                    initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+                                    transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: 'easeOut' }}
+                                >
+                                    <GameCard
+                                        card={card}
+                                        positionLabel={`${index + 1}/${DECK_SIZE}`}
+                                        onAction={() => handleRemove(card.id)}
+                                        actionLabel={`Remove ${card.name} from squad`}
+                                        actionDanger
+                                    />
+                                </motion.div>
+                            ))}
+                        </AnimatePresence>
                     </PortalCarousel>
 
                     <div className="deck-architect-inner">
                         <section aria-label="Owned collection">
                             <div className="deck-toolbar">
-                                <input
-                                    type="search"
-                                    className="deck-filter-input"
-                                    placeholder="Filter collection by name, species, rarity, trait..."
-                                    value={filterText}
-                                    onChange={(event) => setFilterText(event.target.value)}
-                                />
+                                <div className="deck-filter-wrap">
+                                    <input
+                                        type="search"
+                                        className="deck-filter-input"
+                                        placeholder="Filter collection by name, species, rarity, trait..."
+                                        value={filterText}
+                                        onChange={(event) => setFilterText(event.target.value)}
+                                    />
+                                    {filterText && (
+                                        <button
+                                            type="button"
+                                            className="deck-filter-clear"
+                                            onClick={() => setFilterText('')}
+                                            aria-label="Clear filter"
+                                        >
+                                            ×
+                                        </button>
+                                    )}
+                                </div>
                                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                                     <button
                                         type="button"
                                         className="btn g"
                                         onClick={handleAutoOptimize}
                                     >
-                                        <AutoFixHighIcon
-                                            fontSize="small"
-                                            style={{ verticalAlign: 'middle', marginRight: 6 }}
-                                        />
-                                        Auto-Optimize
+                                        <AutoFixHighIcon fontSize="small" />
+                                        <span>Auto-Optimize</span>
                                     </button>
                                     <Link className="btn" to="/packs">
                                         Open Portal Packs

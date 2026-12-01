@@ -1,13 +1,14 @@
 import { NavLink } from 'react-router'
 import BoltIcon from '@mui/icons-material/Bolt'
-import ScienceIcon from '@mui/icons-material/Science'
+import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment'
+import WaterDropIcon from '@mui/icons-material/WaterDrop'
 import { useAppSelector } from '../redux'
 
 export default function NavBar() {
     const profile = useAppSelector((state) => state.progression.profile)
     const portalFluid = profile?.portalFluid ?? 100
-    const wins = profile?.stats.wins ?? 0
     const streak = profile?.stats.currentStreak ?? 0
+    const isHotStreak = streak >= 5
 
     return (
         <header className="site-header">
@@ -25,17 +26,25 @@ export default function NavBar() {
 
                 <div className="site-nav-hud" aria-label="Player resources">
                     <NavLink className="hud-pf-pill" to="/packs" title="Portal Fluid balance">
-                        <ScienceIcon className="hud-icon-pf" />
-                        <span>{portalFluid} PF</span>
+                        <span className="hud-pf-orb" aria-hidden="true">
+                            <WaterDropIcon className="hud-icon-pf" />
+                        </span>
+                        <span className="hud-pf-value">{portalFluid} PF</span>
                     </NavLink>
-                    <NavLink
-                        className="hud-streak-pill"
-                        to="/battle"
-                        title={streak >= 3 ? `Active win streak: ${streak}` : `Total wins: ${wins}`}
-                    >
-                        <BoltIcon className="hud-icon-bolt" />
-                        <span>{streak >= 2 ? `${streak} STREAK` : `${wins} WINS`}</span>
-                    </NavLink>
+                    {streak > 0 && (
+                        <NavLink
+                            className={`hud-streak-pill${isHotStreak ? ' hud-streak-hot' : ''}`}
+                            to="/battle"
+                            title={`Active win streak: ${streak}`}
+                        >
+                            {isHotStreak ? (
+                                <LocalFireDepartmentIcon className="hud-icon-fire" />
+                            ) : (
+                                <BoltIcon className="hud-icon-bolt" />
+                            )}
+                            <span>{streak} {streak === 1 ? 'WIN' : 'WINS'}</span>
+                        </NavLink>
+                    )}
                 </div>
             </nav>
         </header>
