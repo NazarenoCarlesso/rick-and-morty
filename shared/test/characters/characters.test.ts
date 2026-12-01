@@ -51,7 +51,8 @@ describe('shared/characters', () => {
             status: 'Alive',
             type: '',
             origin: { name: 'Earth (C-137)', url: 'https://example.com/1' },
-            location: { name: 'Citadel of Ricks', url: 'https://example.com/3' }
+            location: { name: 'Citadel of Ricks', url: 'https://example.com/3' },
+            episodeCount: 1
         })
     })
 
@@ -65,7 +66,8 @@ describe('shared/characters', () => {
             status: 'unknown',
             type: '',
             origin: { name: 'unknown', url: undefined },
-            location: { name: 'unknown', url: undefined }
+            location: { name: 'unknown', url: undefined },
+            episodeCount: 1
         })
 
         assert.throws(() => toCharacter(null), /Invalid character payload/)

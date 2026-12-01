@@ -15,6 +15,7 @@ export function makeCharacter(overrides: Partial<CharacterDetail> = {}): Charact
         type: '',
         origin: { name: 'Earth (C-137)' },
         location: { name: 'Citadel of Ricks' },
+        episodeCount: 51,
         ...overrides
     }
 }

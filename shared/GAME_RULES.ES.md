@@ -115,10 +115,10 @@ Cada partida sortea **`4` dimensiones distintas** del pool de `6`. La dimensión
 
 | Preset | IDs (API de Rick & Morty) | Temática |
 | :--- | :--- | :--- |
-| **Starter Deck** | `[1, 2, 3, 4, 5, 47, 242, 331]` | Mazo inicial balanceado de la Tierra y aliados |
-| **Smith Family** | `[1, 2, 3, 4, 5, 118, 242, 329]` | Sinergia de Humanos y Earth (C-137) |
-| **Citadel of Ricks** | `[1, 2, 15, 22, 48, 72, 119, 265]` | Ricks y Mortys de alta rareza |
-| **Galactic Aliens** | `[47, 244, 331, 107, 179, 240, 306, 372]` | Sinergia de Alien Squad |
+| **Starter Deck** | `[1, 2, 47, 242, 331, 244, 7, 265]` | Mazo inicial balanceado de la Tierra y aliados (`18/20` Energía) |
+| **Smith Family** | `[1, 3, 4, 38, 58, 7, 107, 265]` | Sinergia de Humanos y Earth (`20/20` Energía) |
+| **Citadel of Ricks** | `[1, 2, 118, 22, 15, 48, 72, 119]` | Ricks y Mortys de la Ciudadela (`16/20` Energía) |
+| **Galactic Aliens** | `[47, 331, 244, 15, 196, 213, 372, 306]` | Sinergia de Alien Swarm (`11/20` Energía) |
 
 ---
 

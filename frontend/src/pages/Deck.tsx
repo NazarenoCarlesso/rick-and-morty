@@ -1,61 +1,319 @@
-import { useState, type FormEvent } from 'react'
-import SearchIcon from '@mui/icons-material/Search'
-import { MAX_CHARACTER_ID, type Character } from '@rick-and-morty/shared'
-import { Cards, Portal } from '../components'
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router'
+import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
+import SaveIcon from '@mui/icons-material/Save'
+import {
+    DECK_SIZE,
+    MAX_DECK_COST,
+    calculateSynergies,
+    validateDeck,
+    type GameCard as GameCardType
+} from '@rick-and-morty/shared'
+import { resolveGameCards } from '../adapters'
+import { GameCard, PortalCarousel } from '../components'
+import { saveActiveDeck, useAppDispatch, useAppSelector } from '../redux'
 
-export interface DeckProps {
-    characters: Character[]
-    close: (id: number) => void
-    onSearch: (character: number | string) => Promise<boolean>
+function autoOptimizeDeck(ownedCards: GameCardType[]): number[] {
+    if (ownedCards.length <= DECK_SIZE) {
+        return ownedCards.map((c) => c.id)
+    }
+
+    // Sort by power-to-cost efficiency, then raw power, ensuring totalCost <= MAX_DECK_COST
+    const sorted = [...ownedCards].sort(
+        (a, b) => b.basePower / b.cost - a.basePower / a.cost || b.basePower - a.basePower
+    )
+    const cheapest = [...ownedCards].sort((a, b) => a.cost - b.cost || b.basePower - a.basePower)
+
+    const picked: GameCardType[] = []
+    let remainingCost = MAX_DECK_COST
+
+    for (const candidate of sorted) {
+        if (picked.length === DECK_SIZE) break
+        const slotsLeftAfter = DECK_SIZE - picked.length - 1
+        // Reserve at least 1 energy per remaining slot
+        if (candidate.cost <= remainingCost - slotsLeftAfter) {
+            picked.push(candidate)
+            remainingCost -= candidate.cost
+        }
+    }
+
+    if (picked.length < DECK_SIZE) {
+        const pickedIds = new Set(picked.map((c) => c.id))
+        for (const fallback of cheapest) {
+            if (picked.length === DECK_SIZE) break
+            if (!pickedIds.has(fallback.id)) {
+                picked.push(fallback)
+                pickedIds.add(fallback.id)
+            }
+        }
+    }
+
+    return picked.map((c) => c.id)
 }
 
-export default function Deck({ characters, close, onSearch }: DeckProps) {
-    const [characterId, setCharacterId] = useState('')
+export default function Deck() {
+    const dispatch = useAppDispatch()
+    const profile = useAppSelector((state) => state.progression.profile)
 
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
-        event.preventDefault()
-        if (!characterId) return
+    const [ownedCards, setOwnedCards] = useState<GameCardType[]>([])
+    const [draftIds, setDraftIds] = useState<number[]>([])
+    const [loading, setLoading] = useState(true)
+    const [filterText, setFilterText] = useState('')
+    const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
 
-        const added = await onSearch(characterId)
-        if (added) setCharacterId('')
+    const ownedKey = profile?.ownedCardIds.join(',') ?? ''
+    const activeKey = profile?.activeDeckIds.join(',') ?? ''
+
+    useEffect(() => {
+        if (!profile) return
+        let cancelled = false
+        setLoading(true)
+        setDraftIds(profile.activeDeckIds)
+
+        resolveGameCards(profile.ownedCardIds)
+            .then((cards) => {
+                if (!cancelled) {
+                    setOwnedCards(cards)
+                    setLoading(false)
+                }
+            })
+            .catch(() => {
+                if (!cancelled) setLoading(false)
+            })
+
+        return () => {
+            cancelled = true
+        }
+    }, [ownedKey, activeKey, profile])
+
+    const cardsById = useMemo(
+        () => new Map(ownedCards.map((card) => [card.id, card])),
+        [ownedCards]
+    )
+
+    const draftCards = useMemo(
+        () => draftIds.map((id) => cardsById.get(id)).filter((c): c is GameCardType => Boolean(c)),
+        [draftIds, cardsById]
+    )
+
+    const validation = useMemo(() => validateDeck(draftCards), [draftCards])
+    const synergies = useMemo(() => calculateSynergies(draftCards), [draftCards])
+
+    const availableCollection = useMemo(() => {
+        const inSquad = new Set(draftIds)
+        const query = filterText.trim().toLowerCase()
+        return ownedCards.filter((card) => {
+            if (inSquad.has(card.id)) return false
+            if (!query) return true
+            return (
+                card.name.toLowerCase().includes(query) ||
+                card.species.toLowerCase().includes(query) ||
+                card.rarity.toLowerCase().includes(query) ||
+                card.trait.toLowerCase().includes(query) ||
+                card.originName.toLowerCase().includes(query)
+            )
+        })
+    }, [ownedCards, draftIds, filterText])
+
+    const hasUnsavedChanges = useMemo(() => {
+        if (!profile) return false
+        return draftIds.join(',') !== profile.activeDeckIds.join(',')
+    }, [draftIds, profile])
+
+    const handleRemove = (id: number): void => {
+        setFeedback(null)
+        setDraftIds((current) => current.filter((cardId) => cardId !== id))
     }
 
-    const handleRandom = (): void => {
-        const randomId = Math.floor(Math.random() * MAX_CHARACTER_ID) + 1
-        void onSearch(randomId)
+    const handleAdd = (id: number): void => {
+        setFeedback(null)
+        if (draftIds.length >= DECK_SIZE) {
+            setFeedback({
+                type: 'err',
+                text: `Squad is full (${DECK_SIZE}/${DECK_SIZE}). Remove a card first.`
+            })
+            return
+        }
+        if (!draftIds.includes(id)) {
+            setDraftIds((current) => [...current, id])
+        }
     }
+
+    const handleAutoOptimize = (): void => {
+        setFeedback(null)
+        setDraftIds(autoOptimizeDeck(ownedCards))
+    }
+
+    const handleSave = async (): Promise<void> => {
+        if (!validation.valid) {
+            setFeedback({ type: 'err', text: validation.errors[0] || 'Invalid squad.' })
+            return
+        }
+        const action = await dispatch(saveActiveDeck(draftIds))
+        if (saveActiveDeck.fulfilled.match(action)) {
+            setFeedback({ type: 'ok', text: 'Battle squad saved and ready for the Arena!' })
+        } else {
+            setFeedback({ type: 'err', text: action.error.message || 'Could not save squad.' })
+        }
+    }
+
+    const energyPct = Math.min(100, Math.round((validation.totalCost / MAX_DECK_COST) * 100))
 
     return (
-        <main className="r deck-page">
-            <Portal position="left" />
-            <Portal position="right" />
+        <main className="r deck-architect-page">
+            <div className="deck-architect-inner">
+                <section className="glass deck-hud" aria-label="Squad status">
+                    <div className="deck-hud-metrics">
+                        <div className="deck-metric">
+                            <span className="deck-metric-label">Squad Size</span>
+                            <span
+                                className={`deck-metric-value ${
+                                    draftCards.length !== DECK_SIZE ? 'deck-metric-over' : ''
+                                }`}
+                            >
+                                {draftCards.length} / {DECK_SIZE}
+                            </span>
+                        </div>
 
-            <div className="deck-content">
-                <Cards characters={characters} close={close} />
-
-                <div className="deck-actions">
-                    <form className="deck-search" onSubmit={handleSubmit}>
-                        <label htmlFor="deck-character-search">Find your favorite characters</label>
-                        <SearchIcon className="deck-search-icon" aria-hidden="true" />
-                        <input
-                            id="deck-character-search"
-                            type="number"
-                            min="1"
-                            max={MAX_CHARACTER_ID}
-                            inputMode="numeric"
-                            value={characterId}
-                            onChange={(event) => setCharacterId(event.target.value)}
-                            placeholder="Search..."
-                        />
-                        <button type="submit" className="sr-only">Add character</button>
-                    </form>
-
-                    <div className="deck-random">
-                        <span>Roll those dice!</span>
-                        <button className="btn" type="button" onClick={handleRandom}>Random</button>
+                        <div className="deck-metric">
+                            <span className="deck-metric-label">Energy Budget</span>
+                            <span
+                                className={`deck-metric-value ${
+                                    validation.totalCost > MAX_DECK_COST ? 'deck-metric-over' : ''
+                                }`}
+                            >
+                                {validation.totalCost} / {MAX_DECK_COST}
+                            </span>
+                            <div className="deck-energy-bar">
+                                <div
+                                    className={`deck-energy-fill ${
+                                        validation.totalCost > MAX_DECK_COST ? 'deck-energy-fill-over' : ''
+                                    }`}
+                                    style={{ width: `${energyPct}%` }}
+                                />
+                            </div>
+                        </div>
                     </div>
-                </div>
+
+                    <div className="deck-synergies" aria-label="Active synergies">
+                        {synergies.length > 0 ? (
+                            synergies.map((synergy) => (
+                                <span
+                                    key={synergy.id}
+                                    className={`synergy-pill ${
+                                        synergy.type === 'origin' ? 'synergy-pill-origin' : ''
+                                    }`}
+                                >
+                                    {synergy.label}
+                                </span>
+                            ))
+                        ) : (
+                            <span className="home-card-meta">
+                                Match 2+ same species or origin to activate synergies
+                            </span>
+                        )}
+                    </div>
+
+                    <button
+                        type="button"
+                        className="btn"
+                        disabled={!validation.valid || !hasUnsavedChanges}
+                        onClick={handleSave}
+                    >
+                        <SaveIcon fontSize="small" style={{ verticalAlign: 'middle', marginRight: 6 }} />
+                        Save Squad
+                    </button>
+                </section>
+
+                {feedback && (
+                    <div
+                        className={`deck-feedback ${
+                            feedback.type === 'ok' ? 'deck-feedback-ok' : 'deck-feedback-err'
+                        }`}
+                        role="status"
+                    >
+                        {feedback.text}
+                    </div>
+                )}
+
+                {!validation.valid && validation.errors.length > 0 && !feedback && (
+                    <div className="deck-feedback deck-feedback-err" role="alert">
+                        {validation.errors[0]}
+                    </div>
+                )}
+
+                {loading && (
+                    <p className="detail-message" role="status">Loading your squad...</p>
+                )}
             </div>
+
+            {!loading && (
+                <>
+                    <PortalCarousel ariaLabel="Active 8-card squad">
+                        {draftCards.map((card, index) => (
+                            <GameCard
+                                key={card.id}
+                                card={card}
+                                positionLabel={`${index + 1}/${DECK_SIZE}`}
+                                onAction={() => handleRemove(card.id)}
+                                actionLabel={`Remove ${card.name} from squad`}
+                                actionDanger
+                            />
+                        ))}
+                    </PortalCarousel>
+
+                    <div className="deck-architect-inner">
+                        <section aria-label="Owned collection">
+                            <div className="deck-toolbar">
+                                <input
+                                    type="search"
+                                    className="deck-filter-input"
+                                    placeholder="Filter collection by name, species, rarity, trait..."
+                                    value={filterText}
+                                    onChange={(event) => setFilterText(event.target.value)}
+                                />
+                                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                                    <button
+                                        type="button"
+                                        className="btn g"
+                                        onClick={handleAutoOptimize}
+                                    >
+                                        <AutoFixHighIcon
+                                            fontSize="small"
+                                            style={{ verticalAlign: 'middle', marginRight: 6 }}
+                                        />
+                                        Auto-Optimize
+                                    </button>
+                                    <Link className="btn" to="/packs">
+                                        Open Portal Packs
+                                    </Link>
+                                </div>
+                            </div>
+
+                            {availableCollection.length > 0 ? (
+                                <div className="deck-collection-grid" style={{ marginTop: 18 }}>
+                                    {availableCollection.map((card) => (
+                                        <GameCard
+                                            key={card.id}
+                                            card={card}
+                                            compact
+                                            onClick={() => handleAdd(card.id)}
+                                            onAction={() => handleAdd(card.id)}
+                                            actionLabel={`Add ${card.name} to squad`}
+                                        />
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="home-card-meta" style={{ marginTop: 18 }}>
+                                    {ownedCards.length <= DECK_SIZE
+                                        ? 'All your unlocked cards are currently in your active squad. Open Portal Packs to expand your collection!'
+                                        : 'No bench cards match that filter.'}
+                                </p>
+                            )}
+                        </section>
+                    </div>
+                </>
+            )}
         </main>
     )
 }

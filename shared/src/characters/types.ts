@@ -16,6 +16,7 @@ export interface CharacterDetail extends Character {
     type: string
     location: CharacterLocationRef
     origin: CharacterLocationRef
+    episodeCount: number
 }
 
 export interface CharactersAdapter {

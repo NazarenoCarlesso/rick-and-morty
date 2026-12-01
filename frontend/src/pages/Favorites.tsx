@@ -1,20 +1,49 @@
-import { useMemo, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useState, type ChangeEvent } from 'react'
 import {
     DEFAULT_FAVORITES_FILTER,
+    deriveGameCard,
     filterAndSortFavorites,
-    type FavoritesFilter
+    type FavoritesFilter,
+    type GameCard as GameCardType
 } from '@rick-and-morty/shared'
-import { useAppSelector } from '../redux'
-import { Cards, Portal } from '../components'
+import { resolveGameCards } from '../adapters'
+import { GameCard, PortalCarousel } from '../components'
+import { deleteFav, useAppDispatch, useAppSelector } from '../redux'
 
 export default function Favorites() {
+    const dispatch = useAppDispatch()
     const items = useAppSelector((state) => state.favorites.items)
     const [filter, setFilter] = useState<FavoritesFilter>({ ...DEFAULT_FAVORITES_FILTER })
+    const [resolvedCards, setResolvedCards] = useState<Map<number, GameCardType>>(new Map())
 
     const filteredFavorites = useMemo(
         () => filterAndSortFavorites(items, filter),
         [items, filter]
     )
+
+    const itemIdsKey = items.map((c) => c.id).join(',')
+
+    useEffect(() => {
+        if (items.length === 0) {
+            setResolvedCards(new Map())
+            return
+        }
+        let cancelled = false
+
+        resolveGameCards(items.map((c) => c.id))
+            .then((cards) => {
+                if (!cancelled) {
+                    setResolvedCards(new Map(cards.map((card) => [card.id, card])))
+                }
+            })
+            .catch(() => {
+                // Fallback to basic derived cards if upstream detail fails
+            })
+
+        return () => {
+            cancelled = true
+        }
+    }, [itemIdsKey, items])
 
     const handleFilterChange = (event: ChangeEvent<HTMLSelectElement>): void => {
         const { name, value } = event.target
@@ -23,11 +52,29 @@ export default function Favorites() {
 
     return (
         <main className="r favorites-page">
-            <Portal position="left" />
-            <Portal position="right" />
-
             <div className="favorites-content">
-                <Cards characters={filteredFavorites} />
+                {filteredFavorites.length > 0 ? (
+                    <PortalCarousel ariaLabel="Favorite characters">
+                        {filteredFavorites.map((fav, index) => {
+                            const gameCard =
+                                resolvedCards.get(fav.id) ?? deriveGameCard(fav, 1)
+                            return (
+                                <GameCard
+                                    key={fav.id}
+                                    card={gameCard}
+                                    positionLabel={`${index + 1}/${filteredFavorites.length}`}
+                                    onAction={() => dispatch(deleteFav(fav.id))}
+                                    actionLabel={`Remove ${fav.name} from favorites`}
+                                    actionDanger
+                                />
+                            )
+                        })}
+                    </PortalCarousel>
+                ) : (
+                    <p className="detail-message" role="status">
+                        No favorites match the current filters yet.
+                    </p>
+                )}
 
                 <section className="favorites-filters" aria-label="Filter favorites">
                     <label className="favorites-filter">

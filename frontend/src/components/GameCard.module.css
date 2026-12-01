@@ -1,0 +1,420 @@
+.divContainer {
+    position: relative;
+    flex: 0 0 218px;
+    width: 218px;
+    min-width: 218px;
+    padding: 8px;
+    border-radius: 15px;
+    background: linear-gradient(155deg, #49f29a 0%, #08aa5b 52%, #baff35 100%);
+    box-shadow: 0 0 26px #37f88926;
+    transform: perspective(750px) rotateX(0deg) rotateY(0deg) scale(1);
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 0.28s ease, box-shadow 0.25s ease, opacity 0.22s ease;
+    user-select: none;
+}
+
+.divContainer::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.08) 32%,
+        transparent 65%
+    );
+    opacity: 0;
+    content: '';
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+}
+
+.divContainer:hover {
+    z-index: 10;
+    transform: perspective(750px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.07);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.65), 0 0 32px #39ff8844;
+    transition: transform 0.08s ease-out, box-shadow 0.25s ease, opacity 0.22s ease;
+}
+
+.divContainer:hover::after {
+    opacity: 1;
+}
+
+.compact {
+    flex: 0 0 176px;
+    width: 176px;
+    min-width: 176px;
+    padding: 6px;
+    border-radius: 13px;
+}
+
+.clickable {
+    cursor: pointer;
+}
+
+.selected {
+    z-index: 5;
+    transform: perspective(750px) translateY(-8px) scale(1.04);
+}
+
+.played {
+    opacity: 0.36;
+    filter: grayscale(0.75);
+    cursor: not-allowed;
+}
+
+.played::after,
+.played:hover::after {
+    opacity: 0;
+}
+
+.played:hover {
+    z-index: auto;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Rarity Metallic Outer Frames */
+.common {
+    background: linear-gradient(155deg, #67e8f9 0%, #0284c7 52%, #a5f3fc 100%);
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+}
+
+.common:hover {
+    box-shadow: 0 12px 30px #0008, 0 0 30px rgba(56, 189, 248, 0.36);
+}
+
+.rare {
+    background: linear-gradient(155deg, #49f29a 0%, #08aa5b 52%, #baff35 100%);
+    box-shadow: 0 0 26px #37f88926;
+}
+
+.rare:hover {
+    box-shadow: 0 12px 30px #0008, 0 0 30px #39ff8840;
+}
+
+.epic {
+    background: linear-gradient(155deg, #d8b4fe 0%, #7e22ce 52%, #f0abfc 100%);
+    box-shadow: 0 0 26px rgba(192, 132, 252, 0.28);
+}
+
+.epic:hover {
+    box-shadow: 0 12px 30px #0008, 0 0 32px rgba(192, 132, 252, 0.44);
+}
+
+.legendary {
+    background: linear-gradient(155deg, #fde047 0%, #ca8a04 52%, #fef08a 100%);
+    box-shadow: 0 0 28px rgba(250, 204, 21, 0.32);
+}
+
+.legendary:hover {
+    box-shadow: 0 12px 30px #0008, 0 0 34px rgba(250, 204, 21, 0.48);
+}
+
+.opponentGlow {
+    background: linear-gradient(155deg, #fca5a5 0%, #dc2626 52%, #f87171 100%);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 30px rgba(248, 113, 113, 0.38);
+}
+
+.playerGlow {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 32px rgba(57, 255, 136, 0.42);
+}
+
+/* Inner Dark Collectible Panel */
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow: hidden;
+    padding: 8px 8px 6px;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #0d2e1e, #04170e 78%);
+    color: #d9ffe8;
+}
+
+.compact .card {
+    gap: 5px;
+    padding: 6px 6px 5px;
+    border-radius: 8px;
+}
+
+.badgeRibbon {
+    position: absolute;
+    top: -10px;
+    right: 12px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    z-index: 3;
+}
+
+.badgeNew {
+    background: #39ff88;
+    color: #03150b;
+    box-shadow: 0 0 14px rgba(57, 255, 136, 0.65);
+}
+
+.badgeDup {
+    background: #38bdf8;
+    color: #04131c;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+}
+
+.cardHeader {
+    display: flex;
+    min-width: 0;
+    height: 25px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 2px;
+}
+
+.costOrb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, #38bdf8, #0284c7 65%, #0369a1 100%);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 800;
+    flex-shrink: 0;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 0 14px rgba(14, 165, 233, 0.78);
+}
+
+.compact .costOrb {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+}
+
+.name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: #f2fff7;
+    font: 700 13.5px 'Space Grotesk', sans-serif;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.compact .name {
+    font-size: 12px;
+}
+
+.name:hover {
+    color: #7dff9f;
+}
+
+.pwrBadge {
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: rgba(248, 113, 113, 0.16);
+    border: 1px solid rgba(248, 113, 113, 0.5);
+    color: #ffb4b4;
+    flex-shrink: 0;
+}
+
+.character {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border: 1px solid #39ff8855;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #18402d, #062015 70%);
+}
+
+.common .character {
+    border-color: rgba(103, 232, 249, 0.45);
+}
+
+.epic .character {
+    border-color: rgba(216, 180, 254, 0.45);
+}
+
+.legendary .character {
+    border-color: rgba(253, 224, 71, 0.5);
+}
+
+.opponentGlow .character {
+    border-color: rgba(248, 113, 113, 0.5);
+}
+
+.character img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+.playedOverlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(3, 12, 7, 0.72);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #9fd8b4;
+    text-transform: uppercase;
+}
+
+.metaRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 0 2px;
+}
+
+.traitPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.compact .traitPill {
+    padding: 2px 6px;
+    font-size: 8.5px;
+}
+
+.traitSteady {
+    background: rgba(57, 255, 136, 0.14);
+    border: 1px solid rgba(57, 255, 136, 0.35);
+    color: #7dff9f;
+}
+
+.traitLastBreath {
+    background: rgba(248, 113, 113, 0.14);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    color: #fca5a5;
+}
+
+.traitChaos {
+    background: rgba(232, 121, 249, 0.14);
+    border: 1px solid rgba(232, 121, 249, 0.35);
+    color: #f0abfc;
+}
+
+.traitIcon {
+    font-size: 12px !important;
+}
+
+.rarityText {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.compact .rarityText {
+    font-size: 8.5px;
+}
+
+.rarityCommon {
+    background-image: linear-gradient(90deg, #67e8f9 0%, #38bdf8 55%, #bae6fd 100%);
+}
+
+.rarityRare {
+    background-image: linear-gradient(90deg, #49f29a 0%, #39ff88 45%, #c6ff3d 100%);
+}
+
+.rarityEpic {
+    background-image: linear-gradient(90deg, #d8b4fe 0%, #a855f7 50%, #f0abfc 100%);
+}
+
+.rarityLegendary {
+    background-image: linear-gradient(90deg, #fde047 0%, #f59e0b 50%, #fef08a 100%);
+}
+
+.cardFooter {
+    display: flex;
+    min-height: 20px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 2px 3px 0;
+    color: #80c99d;
+    font: 500 10px 'Space Grotesk', sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.origin {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.iconBtn {
+    display: grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(80, 255, 150, 0.28);
+    border-radius: 6px;
+    background: rgba(14, 43, 27, 0.72);
+    color: #8ebda0;
+    cursor: pointer;
+    font: 700 15px/1 'Space Grotesk', sans-serif;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+}
+
+.iconBtn:hover {
+    border-color: #39ff88;
+    color: #39ff88;
+    filter: brightness(1.2);
+}
+
+.iconBtnDanger:hover {
+    border-color: #f87171;
+    color: #f87171;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .divContainer,
+    .divContainer::after {
+        transition: none;
+    }
+
+    .divContainer:hover {
+        transform: none;
+    }
+}

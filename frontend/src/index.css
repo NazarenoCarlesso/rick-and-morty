@@ -57,7 +57,7 @@ body {
   color: #d9ffe8;
   background: transparent;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   min-height: 760px
 }
 
@@ -204,6 +204,7 @@ body {
   display: grid;
   place-items: center;
   min-height: 100vh;
+  overflow: hidden;
   padding: 24px;
   background: radial-gradient(ellipse 31rem 27rem at 17% 25%, rgba(55, 177, 72, .52), transparent 72%), radial-gradient(ellipse 29rem 23rem at 96% 78%, rgba(30, 151, 75, .58), transparent 72%), #030d08
 }
@@ -407,7 +408,7 @@ body {
 
 .r.home-page {
   min-height: calc(100vh - 80px);
-  overflow: hidden;
+  overflow: visible;
   padding: 12px 5vw 40px;
   background: transparent
 }

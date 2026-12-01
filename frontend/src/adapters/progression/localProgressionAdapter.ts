@@ -14,7 +14,7 @@ import {
 } from '@rick-and-morty/shared'
 import type { StorageLike } from '../favorites/localFavoritesAdapter'
 
-const DEFAULT_STORAGE_KEY = 'rick-and-morty:profile:v1'
+const DEFAULT_STORAGE_KEY = 'rick-and-morty:profile:v2'
 
 export interface LocalProgressionAdapterOptions {
     storage?: StorageLike | null
@@ -39,7 +39,7 @@ export function createPublicGameCardResolver(
                 const cached = cache.get(id)
                 if (cached) return cached
                 const detail = await getDetail(id)
-                const card = deriveGameCard(detail, 1)
+                const card = deriveGameCard(detail, detail.episodeCount)
                 cache.set(id, card)
                 return card
             })
