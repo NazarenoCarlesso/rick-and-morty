@@ -1,8 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { Provider } from 'react-redux'
-import './index.css'
-import './styles/game.css'
+import '@/styles/base.css'
 import App from './App'
 import store from './redux/store'
 

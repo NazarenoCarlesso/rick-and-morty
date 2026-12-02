@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import type { OpenPackResult, PlayerProfile } from '@rick-and-morty/shared'
-import { progressionAdapter } from '../../adapters'
+import { progressionAdapter } from '@/adapters'
 
 export interface ProgressionState {
     profile: PlayerProfile | null

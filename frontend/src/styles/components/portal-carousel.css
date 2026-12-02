@@ -1,0 +1,213 @@
+/* ===== Deck portals & carousel ===== */
+.deck-portal {
+  position: absolute;
+  z-index: 0;
+  top: 60px;
+  width: 170px;
+  height: 394px;
+  pointer-events: none;
+  animation: deck-portal-drift 7s ease-in-out infinite
+}
+
+.deck-portal-left {
+  left: -50px
+}
+
+.deck-portal-right {
+  right: -50px;
+  transform: scaleX(-1);
+  animation-delay: -3.5s
+}
+
+.deck-portal-glow,
+.deck-portal-core,
+.deck-portal-rim {
+  position: absolute;
+  border-radius: 50% 50% 48% 52%/55% 45% 55% 45%;
+  animation: deck-portal-morph 6s ease-in-out infinite
+}
+
+.deck-portal-glow {
+  inset: -34px;
+  background: conic-gradient(#39ff88, #c6ff3d, #0a7a3c, #39ff88);
+  filter: blur(32px);
+  opacity: .8
+}
+
+.deck-portal-core {
+  inset: 4px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 50%, #f4ffc0 0, #9dff6a 22%, #1faa55 55%, #07391d 90%);
+  animation-duration: 7s;
+  animation-direction: reverse
+}
+
+.deck-portal-swirl {
+  position: absolute;
+  inset: -40%;
+  filter: blur(8px);
+  background: conic-gradient(transparent, rgba(255, 255, 255, .6), transparent 30%, rgba(5, 70, 36, .85) 50%, transparent 70%, rgba(198, 255, 61, .65), transparent);
+  animation: deck-portal-spin 5s linear infinite
+}
+
+.deck-portal-rim {
+  inset: 0;
+  border: 3px solid #eaff9a;
+  box-shadow: 0 0 30px #c6ff3d, inset 0 0 36px #39ff88aa;
+  animation-duration: 5s
+}
+
+@keyframes deck-portal-drift {
+
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1 1
+  }
+
+  25% {
+    translate: 6px -12px;
+    rotate: 1.5deg;
+    scale: 1.04 1.02
+  }
+
+  50% {
+    translate: 0 -20px;
+    rotate: -1deg;
+    scale: 1.02 1.05
+  }
+
+  75% {
+    translate: -6px -8px;
+    rotate: 1deg;
+    scale: 1.05 1.02
+  }
+}
+
+@keyframes deck-portal-morph {
+
+  0%,
+  100% {
+    border-radius: 58% 42% 55% 45%/48% 58% 42% 52%
+  }
+
+  33% {
+    border-radius: 44% 56% 40% 60%/58% 44% 56% 42%
+  }
+
+  66% {
+    border-radius: 52% 48% 62% 38%/42% 54% 46% 58%
+  }
+}
+
+@keyframes deck-portal-spin {
+  to {
+    transform: rotate(360deg)
+  }
+}
+
+.deck-cards {
+  --deck-edge-fade: clamp(80px, calc(128px - 3vw), 112px);
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  width: 96vw;
+  min-height: 404px;
+  margin: 30px 2vw;
+  padding: 8px 6px 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 60px;
+  scrollbar-width: thin;
+  scrollbar-color: #178c4a #061b10;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--deck-edge-fade), #000 calc(100% - var(--deck-edge-fade)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--deck-edge-fade), #000 calc(100% - var(--deck-edge-fade)), transparent 100%)
+}
+
+.deck-cards::-webkit-scrollbar {
+  height: 6px
+}
+
+.deck-cards::-webkit-scrollbar-track {
+  border-radius: 99px;
+  background: #061b10
+}
+
+.deck-cards::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: #178c4a
+}
+
+@media(max-width:760px) {
+  .deck-portal {
+    top: 37px;
+    width: 145px;
+    height: 330px;
+    opacity: .7
+  }
+
+  .deck-portal-left {
+    left: -58px
+  }
+
+  .deck-portal-right {
+    right: -58px
+  }
+
+  .deck-cards {
+    --deck-edge-fade: clamp(60px, calc(95px - 3vw), 80px);
+    min-height: 350px;
+    gap: 18px;
+    margin: 8px 3vw 18px
+  }
+}
+
+@media(max-width:480px) {
+  .deck-portal {
+    top: 66px;
+    width: 120px;
+    height: 260px;
+    opacity: .55
+  }
+
+  .deck-portal-left {
+    left: -65px
+  }
+
+  .deck-portal-right {
+    right: -65px
+  }
+
+  .deck-cards {
+    --deck-edge-fade: clamp(42px, calc(62px - 3vw), 56px);
+    min-height: 340px;
+    gap: 16px;
+    margin: 8px 3vw 18px
+  }
+}
+
+
+/* ===== Shared Portal Carousel Band (Deck + Favorites) ===== */
+.portal-carousel-band {
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.portal-carousel-band .deck-portal {
+  top: 50%;
+  margin-top: -197px;
+}
+
+.portal-carousel-track {
+  position: relative;
+  z-index: 1;
+  padding: 26px 68px 28px;
+  cursor: grab;
+}
+
+.portal-carousel-track:active {
+  cursor: grabbing;
+}

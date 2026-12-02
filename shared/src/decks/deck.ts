@@ -93,3 +93,39 @@ export function getCardSynergyBonus(cardId: number, synergies: readonly Synergy[
         0
     )
 }
+
+export function autoOptimizeDeck(ownedCards: readonly GameCard[]): number[] {
+    if (ownedCards.length <= DECK_SIZE) {
+        return ownedCards.map((c) => c.id)
+    }
+
+    const sorted = [...ownedCards].sort(
+        (a, b) => b.basePower / b.cost - a.basePower / a.cost || b.basePower - a.basePower
+    )
+    const cheapest = [...ownedCards].sort((a, b) => a.cost - b.cost || b.basePower - a.basePower)
+
+    const picked: GameCard[] = []
+    let remainingCost = MAX_DECK_COST
+
+    for (const candidate of sorted) {
+        if (picked.length === DECK_SIZE) break
+        const slotsLeftAfter = DECK_SIZE - picked.length - 1
+        if (candidate.cost <= remainingCost - slotsLeftAfter) {
+            picked.push(candidate)
+            remainingCost -= candidate.cost
+        }
+    }
+
+    if (picked.length < DECK_SIZE) {
+        const pickedIds = new Set(picked.map((c) => c.id))
+        for (const fallback of cheapest) {
+            if (picked.length === DECK_SIZE) break
+            if (!pickedIds.has(fallback.id)) {
+                picked.push(fallback)
+                pickedIds.add(fallback.id)
+            }
+        }
+    }
+
+    return picked.map((c) => c.id)
+}

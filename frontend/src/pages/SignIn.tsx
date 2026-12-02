@@ -1,15 +1,18 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
-import validate, { type Credentials } from '../utils/validation'
+import { useNavigate } from 'react-router'
+import { validate, type Credentials } from '@/utils'
+import '@/styles/pages/signin.css'
 
-const initialUser: Credentials = { username: 'user@user.com', password: 'password0' }
+const INITIAL_USER: Credentials = { username: 'user@user.com', password: 'password0' }
 
-export interface SignInProps {
-    onLogin: () => void
-}
-
-export default function SignIn({ onLogin }: SignInProps) {
-    const [user, setUser] = useState<Credentials>(initialUser)
+export default function SignIn() {
+    const navigate = useNavigate()
+    const [user, setUser] = useState<Credentials>(INITIAL_USER)
     const errors = validate(user)
+
+    const hasUsernameError = errors.username.length > 0
+    const hasPasswordError = errors.password.length > 0
+    const isSubmitDisabled = hasUsernameError || hasPasswordError
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
         const { name, value } = event.target
@@ -18,7 +21,8 @@ export default function SignIn({ onLogin }: SignInProps) {
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
         event.preventDefault()
-        onLogin()
+        if (isSubmitDisabled) return
+        navigate('/')
     }
 
     return (
@@ -41,13 +45,15 @@ export default function SignIn({ onLogin }: SignInProps) {
                             autoComplete="username"
                             value={user.username}
                             onChange={handleChange}
-                            aria-invalid={errors.username.length > 0}
-                            aria-describedby={errors.username.length ? 'username-errors' : undefined}
+                            aria-invalid={hasUsernameError}
+                            aria-describedby={hasUsernameError ? 'username-errors' : undefined}
                             required
                         />
-                        {errors.username.length > 0 && (
+                        {hasUsernameError && (
                             <div id="username-errors" className="signin-errors">
-                                {errors.username.map((error) => <span key={error}>{error}</span>)}
+                                {errors.username.map((error) => (
+                                    <span key={error}>{error}</span>
+                                ))}
                             </div>
                         )}
                     </div>
@@ -61,13 +67,15 @@ export default function SignIn({ onLogin }: SignInProps) {
                             autoComplete="current-password"
                             value={user.password}
                             onChange={handleChange}
-                            aria-invalid={errors.password.length > 0}
-                            aria-describedby={errors.password.length ? 'password-errors' : undefined}
+                            aria-invalid={hasPasswordError}
+                            aria-describedby={hasPasswordError ? 'password-errors' : undefined}
                             required
                         />
-                        {errors.password.length > 0 && (
+                        {hasPasswordError && (
                             <div id="password-errors" className="signin-errors">
-                                {errors.password.map((error) => <span key={error}>{error}</span>)}
+                                {errors.password.map((error) => (
+                                    <span key={error}>{error}</span>
+                                ))}
                             </div>
                         )}
                     </div>
@@ -80,7 +88,7 @@ export default function SignIn({ onLogin }: SignInProps) {
                     <button
                         className="btn signin-submit"
                         type="submit"
-                        disabled={errors.username.length > 0 || errors.password.length > 0}
+                        disabled={isSubmitDisabled}
                     >
                         Sign in
                     </button>

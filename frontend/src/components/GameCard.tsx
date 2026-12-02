@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { Link } from 'react-router'
-import BoltIcon from '@mui/icons-material/Bolt'
-import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment'
-import ShieldIcon from '@mui/icons-material/Shield'
 import type { CardTrait, GameCard as GameCardType } from '@rick-and-morty/shared'
-import styles from './GameCard.module.css'
+import { applyTilt3D, cn, getTraitMeta, resetTilt3D } from '@/utils'
+import { AddIcon, CloseIcon } from './Icons'
+import styles from '@/styles/components/GameCard.module.css'
 
 export interface GameCardProps {
     card: GameCardType
@@ -21,31 +20,10 @@ export interface GameCardProps {
     linkToDetail?: boolean
 }
 
-export function getTraitMeta(trait: CardTrait): {
-    label: string
-    description: string
-    className: string
-} {
-    switch (trait) {
-        case 'steady':
-            return {
-                label: 'Steady +1',
-                description: 'Constant +1 PWR in every clash.',
-                className: styles.traitSteady
-            }
-        case 'last_breath':
-            return {
-                label: 'Last Breath',
-                description: 'If defeated, grants +2 PWR carry-over to your next played card.',
-                className: styles.traitLastBreath
-            }
-        case 'chaos':
-            return {
-                label: 'Chaos +0..3',
-                description: 'Rolls +0 to +3 random PWR on reveal (+2 extra on Planet Squanch).',
-                className: styles.traitChaos
-            }
-    }
+const TRAIT_STYLE_CLASS: Record<CardTrait, string> = {
+    steady: styles.traitSteady,
+    last_breath: styles.traitLastBreath,
+    chaos: styles.traitChaos
 }
 
 export default function GameCard({
@@ -62,37 +40,12 @@ export default function GameCard({
     actionDanger = false,
     linkToDetail = true
 }: GameCardProps) {
-    const cardRef = useRef<HTMLElement>(null)
     const [imgError, setImgError] = useState(false)
     const traitMeta = getTraitMeta(card.trait)
 
     useEffect(() => {
         setImgError(false)
     }, [card.image])
-
-    const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
-        if (playedLabel || !cardRef.current) return
-        const rect = cardRef.current.getBoundingClientRect()
-        if (rect.width === 0 || rect.height === 0) return
-
-        const x = (event.clientX - rect.left) / rect.width
-        const y = (event.clientY - rect.top) / rect.height
-        const rotateX = ((0.5 - y) * 18).toFixed(2)
-        const rotateY = ((x - 0.5) * 18).toFixed(2)
-
-        cardRef.current.style.setProperty('--rx', `${rotateX}deg`)
-        cardRef.current.style.setProperty('--ry', `${rotateY}deg`)
-        cardRef.current.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`)
-        cardRef.current.style.setProperty('--my', `${(y * 100).toFixed(1)}%`)
-    }
-
-    const handleMouseLeave = () => {
-        if (!cardRef.current) return
-        cardRef.current.style.setProperty('--rx', '0deg')
-        cardRef.current.style.setProperty('--ry', '0deg')
-        cardRef.current.style.setProperty('--mx', '50%')
-        cardRef.current.style.setProperty('--my', '50%')
-    }
     const rarityColorClass =
         card.rarity === 'legendary'
             ? styles.rarityLegendary
@@ -102,45 +55,52 @@ export default function GameCard({
                     ? styles.rarityRare
                     : styles.rarityCommon
 
-    const rootClasses = [
+    const rootClasses = cn(
         styles.divContainer,
         styles[card.rarity],
-        compact ? styles.compact : '',
-        onClick && !playedLabel ? styles.clickable : '',
-        selected ? styles.selected : '',
-        playedLabel ? styles.played : '',
-        glowVariant === 'player' ? styles.playerGlow : '',
-        glowVariant === 'opponent' ? styles.opponentGlow : ''
-    ]
-        .filter(Boolean)
-        .join(' ')
+        compact && styles.compact,
+        onClick && !playedLabel && styles.clickable,
+        selected && styles.selected,
+        Boolean(playedLabel) && styles.played,
+        glowVariant === 'player' && styles.playerGlow,
+        glowVariant === 'opponent' && styles.opponentGlow
+    )
 
-    const TraitIcon =
-        card.trait === 'steady'
-            ? ShieldIcon
-            : card.trait === 'last_breath'
-                ? LocalFireDepartmentIcon
-                : BoltIcon
+    const TraitIcon = traitMeta.Icon
+    const traitClassName = TRAIT_STYLE_CLASS[card.trait]
+    const isInteractive = Boolean(onClick && !playedLabel)
+
+    const handleMouseMove = isInteractive
+        ? (event: MouseEvent<HTMLElement>) => applyTilt3D(event, 18)
+        : undefined
+
+    const handleKeyDown = isInteractive
+        ? (event: KeyboardEvent<HTMLElement>) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  onClick?.()
+              }
+          }
+        : undefined
+
+    const handleActionClick = (event: MouseEvent<HTMLButtonElement>): void => {
+        event.stopPropagation()
+        onAction?.()
+    }
+
+    const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>): void => {
+        event.stopPropagation()
+    }
 
     return (
         <article
-            ref={cardRef}
             className={rootClasses}
             onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
+            onMouseLeave={resetTilt3D}
             onClick={playedLabel ? undefined : onClick}
             role={onClick ? 'button' : undefined}
-            tabIndex={onClick && !playedLabel ? 0 : undefined}
-            onKeyDown={
-                onClick && !playedLabel
-                    ? (event) => {
-                          if (event.key === 'Enter' || event.key === ' ') {
-                              event.preventDefault()
-                              onClick()
-                          }
-                      }
-                    : undefined
-            }
+            tabIndex={isInteractive ? 0 : undefined}
+            onKeyDown={handleKeyDown}
         >
             {ribbon && (
                 <span
@@ -163,7 +123,7 @@ export default function GameCard({
                             className={styles.name}
                             to={`/detail/${card.id}`}
                             title={card.name}
-                            onClick={(event) => event.stopPropagation()}
+                            onClick={handleLinkClick}
                         >
                             {card.name}
                         </Link>
@@ -194,7 +154,7 @@ export default function GameCard({
 
                 <div className={styles.metaRow}>
                     <span
-                        className={`${styles.traitPill} ${traitMeta.className}`}
+                        className={`${styles.traitPill} ${traitClassName}`}
                         title={traitMeta.description}
                     >
                         <TraitIcon className={styles.traitIcon} />
@@ -212,15 +172,12 @@ export default function GameCard({
                         {onAction && actionLabel && (
                             <button
                                 type="button"
-                                className={`${styles.iconBtn} ${actionDanger ? styles.iconBtnDanger : ''}`}
-                                onClick={(event) => {
-                                    event.stopPropagation()
-                                    onAction()
-                                }}
+                                className={cn(styles.iconBtn, actionDanger && styles.iconBtnDanger)}
+                                onClick={handleActionClick}
                                 aria-label={actionLabel}
                                 title={actionLabel}
                             >
-                                {actionDanger ? '×' : '+'}
+                                {actionDanger ? <CloseIcon size={14} /> : <AddIcon size={14} />}
                             </button>
                         )}
                     </div>

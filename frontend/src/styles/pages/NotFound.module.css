@@ -1,0 +1,137 @@
+.page {
+    min-height: calc(100vh - 96px);
+    padding: 40px 24px 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card {
+    position: relative;
+    width: min(560px, 100%);
+    padding: 44px 36px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+}
+
+.portalBadge {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.portalRing {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+        from 0deg,
+        rgba(57, 255, 136, 0.08),
+        rgba(57, 255, 136, 0.85),
+        rgba(190, 242, 100, 0.9),
+        rgba(57, 255, 136, 0.12),
+        rgba(57, 255, 136, 0.75),
+        rgba(57, 255, 136, 0.08)
+    );
+    mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+    animation: portalSpin 9s linear infinite;
+}
+
+.portalGlow {
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(57, 255, 136, 0.24) 0%,
+        rgba(16, 72, 40, 0.42) 55%,
+        rgba(4, 18, 11, 0.88) 100%
+    );
+    border: 1px solid rgba(57, 255, 136, 0.3);
+    box-shadow: 0 0 28px rgba(57, 255, 136, 0.22);
+}
+
+.code {
+    position: relative;
+    z-index: 1;
+    font-size: 40px;
+    line-height: 1;
+    color: #39ff88;
+    text-shadow: 0 0 18px rgba(57, 255, 136, 0.55);
+    letter-spacing: 0.04em;
+}
+
+.eyebrow {
+    margin: 0;
+    color: #39ff88;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.title {
+    margin: 0;
+    color: #f2fff7;
+    font-size: clamp(28px, 4vw, 38px);
+    line-height: 1.15;
+}
+
+.description {
+    margin: 0;
+    max-width: 420px;
+    color: #9fd8b4;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.pathPill {
+    margin-top: 2px;
+    padding: 5px 12px;
+    border-radius: 99px;
+    border: 1px solid rgba(57, 255, 136, 0.24);
+    background: rgba(6, 24, 15, 0.78);
+    color: #bef264;
+    font-size: 12.5px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+@keyframes portalSpin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portalRing {
+        animation: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .card {
+        padding: 32px 22px;
+    }
+}

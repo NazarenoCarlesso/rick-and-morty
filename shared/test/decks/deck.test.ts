@@ -5,6 +5,7 @@ import {
     MAX_DECK_COST,
     OPPONENT_PRESETS,
     STARTER_DECK_IDS,
+    autoOptimizeDeck,
     calculateSynergies,
     getCardSynergyBonus,
     validateDeck,
@@ -70,5 +71,48 @@ describe('shared/decks', () => {
             assert.equal(preset.cardIds.length, DECK_SIZE)
             assert.equal(new Set(preset.cardIds).size, DECK_SIZE)
         }
+    })
+
+    it('returns all owned card IDs when collection size is at or below DECK_SIZE', () => {
+        const smallCollection = [
+            makeGameCard({ id: 10, cost: 2, basePower: 5 }),
+            makeGameCard({ id: 20, cost: 3, basePower: 7 })
+        ]
+        assert.deepEqual(autoOptimizeDeck(smallCollection), [10, 20])
+    })
+
+    it('auto-optimizes a valid 8-card deck within energy budget prioritizing power-to-cost efficiency', () => {
+        const collection = [
+            makeGameCard({ id: 1, cost: 1, basePower: 4 }),
+            makeGameCard({ id: 2, cost: 2, basePower: 7 }),
+            makeGameCard({ id: 3, cost: 2, basePower: 6 }),
+            makeGameCard({ id: 4, cost: 3, basePower: 9 }),
+            makeGameCard({ id: 5, cost: 3, basePower: 8 }),
+            makeGameCard({ id: 6, cost: 2, basePower: 5 }),
+            makeGameCard({ id: 7, cost: 2, basePower: 5 }),
+            makeGameCard({ id: 8, cost: 1, basePower: 3 }),
+            makeGameCard({ id: 9, cost: 5, basePower: 6 }),
+            makeGameCard({ id: 10, cost: 4, basePower: 5 })
+        ]
+
+        const pickedIds = autoOptimizeDeck(collection)
+        const pickedCards = pickedIds.map((id) => collection.find((c) => c.id === id)!)
+        const validation = validateDeck(pickedCards)
+
+        assert.equal(pickedIds.length, DECK_SIZE)
+        assert.equal(validation.valid, true)
+        assert.ok(validation.totalCost <= MAX_DECK_COST)
+        assert.equal(pickedIds.includes(1), true)
+        assert.equal(pickedIds.includes(9), false)
+    })
+
+    it('falls back to cheapest cards when high-efficiency cards exceed budget', () => {
+        const collection = Array.from({ length: 10 }, (_, idx) =>
+            makeGameCard({ id: idx + 1, cost: 4, basePower: 10 + idx })
+        )
+
+        const pickedIds = autoOptimizeDeck(collection)
+        assert.equal(pickedIds.length, DECK_SIZE)
+        assert.equal(new Set(pickedIds).size, DECK_SIZE)
     })
 })
