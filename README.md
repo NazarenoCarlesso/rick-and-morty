@@ -1,4 +1,4 @@
-![Rick and Morty](frontend/public/img/nav_logo.png)
+![Rick and Morty Banner](docs/banner.png)
 
 # Rick & Morty — Multiverse Card Game
 
