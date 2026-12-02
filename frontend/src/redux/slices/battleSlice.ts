@@ -29,6 +29,11 @@ export const playBattleTurn = createAsyncThunk<
     async ({ matchId, cardId }) => battleAdapter.playTurn(matchId, cardId)
 )
 
+export const surrenderBattleMatch = createAsyncThunk<MatchState, string>(
+    'battle/surrenderMatch',
+    async (matchId) => battleAdapter.surrenderMatch(matchId)
+)
+
 const battleSlice = createSlice({
     name: 'battle',
     initialState,
@@ -67,6 +72,18 @@ const battleSlice = createSlice({
             .addCase(playBattleTurn.rejected, (state, action) => {
                 state.status = 'failed'
                 state.error = action.error.message ?? 'Failed to play turn'
+            })
+            .addCase(surrenderBattleMatch.pending, (state) => {
+                state.status = 'loading'
+                state.error = null
+            })
+            .addCase(surrenderBattleMatch.fulfilled, (state, { payload }) => {
+                state.status = 'succeeded'
+                state.match = payload
+            })
+            .addCase(surrenderBattleMatch.rejected, (state, action) => {
+                state.status = 'failed'
+                state.error = action.error.message ?? 'Failed to surrender match'
             })
     }
 })

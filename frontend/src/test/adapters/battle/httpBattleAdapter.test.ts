@@ -14,6 +14,7 @@ describe('httpBattleAdapter', () => {
         const adapter = createHttpBattleAdapter(httpClient)
         await adapter.createMatch('smith-family')
         await adapter.playTurn('match-1', 1)
+        await adapter.surrenderMatch('match-1')
 
         expect(httpClient.post).toHaveBeenCalledWith('/api/battle/matches', {
             opponentPresetId: 'smith-family'
@@ -21,5 +22,6 @@ describe('httpBattleAdapter', () => {
         expect(httpClient.post).toHaveBeenCalledWith('/api/battle/matches/match-1/turn', {
             cardId: 1
         })
+        expect(httpClient.post).toHaveBeenCalledWith('/api/battle/matches/match-1/surrender')
     })
 })

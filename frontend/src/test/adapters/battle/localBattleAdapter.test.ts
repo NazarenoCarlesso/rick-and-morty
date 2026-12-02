@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+    INITIAL_PORTAL_FLUID,
     STARTING_HP,
     STARTER_DECK_IDS,
     deriveGameCard,
@@ -46,5 +47,28 @@ describe('localBattleAdapter', () => {
         )
         expect(turnResult.turn).toBe(1)
         expect(afterTurn1.playerUsedCardIds).toContain(STARTER_DECK_IDS[0])
+    })
+
+    it('surrenders an in-progress match with 0 PF reward and records a loss', async () => {
+        const progression = createLocalProgressionAdapter({
+            storage: null,
+            resolveCards: resolveTestCards
+        })
+        const battle = createLocalBattleAdapter({
+            progression,
+            resolveCards: resolveTestCards
+        })
+
+        const match = await battle.createMatch('smith-family')
+        const surrendered = await battle.surrenderMatch(match.id)
+
+        expect(surrendered.status).toBe('finished')
+        expect(surrendered.endReason).toBe('surrender')
+        expect(surrendered.winner).toBe('opponent')
+
+        const profile = await progression.getProfile()
+        expect(profile.portalFluid).toBe(INITIAL_PORTAL_FLUID)
+        expect(profile.stats.losses).toBe(1)
+        expect(profile.stats.currentStreak).toBe(0)
     })
 })

@@ -6,6 +6,7 @@ import {
     updateActiveDeck,
     type CharacterDetail,
     type GameCard,
+    type MatchEndReason,
     type MatchRewardResult,
     type MatchWinner,
     type OpenPackResult,
@@ -100,9 +101,12 @@ export function createLocalProgressionAdapter({
             return updated
         },
 
-        async recordMatchResult(winner: MatchWinner): Promise<MatchRewardResult> {
+        async recordMatchResult(
+            winner: MatchWinner,
+            endReason?: MatchEndReason
+        ): Promise<MatchRewardResult> {
             const current = readProfile()
-            const result = applyMatchResult(current, winner)
+            const result = applyMatchResult(current, winner, endReason)
             writeProfile(result.profile)
             return result
         }

@@ -317,6 +317,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  /battle/matches/{id}/surrender:
+    post:
+      tags: [Battle]
+      summary: Surrender an in-progress match (records a loss, resets streak, awards 0 Portal Fluid)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Finished match state with endReason = surrender and winner = opponent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchState'
+        '404':
+          description: Match not found
+        '409':
+          description: Match already finished (`MATCH_FINISHED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
 components:
   schemas:
     ErrorResponse:
@@ -401,7 +426,7 @@ components:
           enum: [in_progress, finished]
         endReason:
           type: [string, 'null']
-          enum: [ko, deck_exhausted, null]
+          enum: [ko, deck_exhausted, surrender, null]
         currentTurn: { type: integer }
         playerHp: { type: integer }
         opponentHp: { type: integer }

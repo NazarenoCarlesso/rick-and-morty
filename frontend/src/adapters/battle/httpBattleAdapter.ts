@@ -14,6 +14,10 @@ export function createHttpBattleAdapter(httpClient: HttpClient): BattleAdapter {
             return httpClient.post<PlayTurnOutput>(`/api/battle/matches/${matchId}/turn`, {
                 cardId
             })
+        },
+
+        async surrenderMatch(matchId: string): Promise<MatchState> {
+            return httpClient.post<MatchState>(`/api/battle/matches/${matchId}/surrender`)
         }
     }
 }

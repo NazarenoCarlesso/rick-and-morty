@@ -1,9 +1,11 @@
-import type {
-    MatchRewardResult,
-    MatchWinner,
-    OpenPackResult,
-    PlayerProfile,
-    ProgressionAdapter
+import {
+    calculateMatchReward,
+    type MatchEndReason,
+    type MatchRewardResult,
+    type MatchWinner,
+    type OpenPackResult,
+    type PlayerProfile,
+    type ProgressionAdapter
 } from '@rick-and-morty/shared'
 import type { HttpClient } from '../httpClient'
 
@@ -21,17 +23,16 @@ export function createHttpProgressionAdapter(httpClient: HttpClient): Progressio
             return httpClient.put<PlayerProfile>('/api/progression/deck', { cardIds })
         },
 
-        async recordMatchResult(winner: MatchWinner): Promise<MatchRewardResult> {
-            // In API mode, battle turns auto-award rewards on the server;
+        async recordMatchResult(
+            winner: MatchWinner,
+            endReason?: MatchEndReason
+        ): Promise<MatchRewardResult> {
+            // In API mode, battle turns and surrenders update progression on the server;
             // this fetches the updated profile so the contract remains consistent.
             const profile = await httpClient.get<PlayerProfile>('/api/progression/profile')
             return {
                 profile,
-                reward: {
-                    baseReward: winner === 'player' ? 30 : winner === 'draw' ? 15 : 10,
-                    streakBonus: 0,
-                    totalReward: winner === 'player' ? 30 : winner === 'draw' ? 15 : 10
-                }
+                reward: calculateMatchReward(winner, 0, endReason)
             }
         }
     }

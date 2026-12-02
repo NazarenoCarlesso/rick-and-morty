@@ -11,5 +11,6 @@ export {
 export {
     startBattleMatch,
     playBattleTurn,
+    surrenderBattleMatch,
     resetBattle
 } from './slices/battleSlice'

@@ -16,7 +16,8 @@ export {
     getNextDimension,
     createMatch,
     chooseAiCard,
-    playTurn
+    playTurn,
+    surrenderMatch
 } from './battle.js'
 export type {
     MatchWinner,
