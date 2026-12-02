@@ -1,4 +1,4 @@
-import { motion, useReducedMotion, type Transition } from 'motion/react'
+import { m, useReducedMotion, type Transition } from 'motion/react'
 import { GitHubIcon, NorthEastIcon, PageHeader, StarIcon } from '@/components'
 import { cn } from '@/utils'
 import AboutHudCard from './AboutHudCard'
@@ -47,7 +47,7 @@ export default function About() {
                     subtitle="A fullstack TypeScript Multiverse Card Battler built on the Rick & Morty API, engineered with clean domain architecture and interactive UI."
                 />
 
-                <motion.section
+                <m.section
                     className="about-cards"
                     aria-label="About the project"
                     initial={overviewInitial}
@@ -72,9 +72,9 @@ export default function About() {
                             </a>
                         </AboutHudCard>
                     ))}
-                </motion.section>
+                </m.section>
 
-                <motion.section
+                <m.section
                     className="about-deep-grid"
                     aria-label="Architecture and gameplay rules"
                     initial={deepGridInitial}
@@ -97,7 +97,7 @@ export default function About() {
                             ))}
                         </dl>
                     </AboutHudCard>
-                </motion.section>
+                </m.section>
             </div>
         </main>
     )

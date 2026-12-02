@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion, type Transition } from 'motion/react'
+import { AnimatePresence, m, useReducedMotion, type Transition } from 'motion/react'
 import { DECK_SIZE } from '@rick-and-morty/shared'
 import { GameCard, PortalCarousel } from '@/components'
 import { useDeckBuilder } from '@/hooks'
@@ -76,7 +76,7 @@ export default function Deck() {
                     <PortalCarousel ariaLabel="Active 8-card squad">
                         <AnimatePresence initial={false}>
                             {deck.draftCards.map((card, index) => (
-                                <motion.div
+                                <m.div
                                     key={card.id}
                                     style={{ flex: '0 0 auto' }}
                                     initial={shouldReduceMotion ? false : CARD_INITIAL}
@@ -91,7 +91,7 @@ export default function Deck() {
                                         actionLabel={`Remove ${card.name} from squad`}
                                         actionDanger
                                     />
-                                </motion.div>
+                                </m.div>
                             ))}
                         </AnimatePresence>
                     </PortalCarousel>

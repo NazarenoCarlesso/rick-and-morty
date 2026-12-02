@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { motion, useReducedMotion, type TargetAndTransition } from 'motion/react'
+import { m, useReducedMotion, type TargetAndTransition } from 'motion/react'
 import { cn } from '@/utils'
 
 export type FeatureBadgeVariant = 'default' | 'danger' | 'gold'
@@ -59,12 +59,12 @@ export default function FeatureCard({
 
     if (hoverable) {
         return (
-            <motion.article
+            <m.article
                 className={cardClassName}
                 whileHover={shouldReduceMotion ? undefined : CARD_HOVER}
             >
                 {content}
-            </motion.article>
+            </m.article>
         )
     }
 

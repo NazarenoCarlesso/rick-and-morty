@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion, type Transition } from 'motion/react'
+import { AnimatePresence, m, useReducedMotion, type Transition } from 'motion/react'
 import {
     DECK_SIZE,
     MAX_DECK_COST,
@@ -71,7 +71,7 @@ export default function DeckHud({
                         <AnimatePresence initial={false} mode="popLayout">
                             {synergies.length > 0 ? (
                                 synergies.map((synergy) => (
-                                    <motion.span
+                                    <m.span
                                         key={synergy.id}
                                         className={cn(
                                             'synergy-pill',
@@ -87,7 +87,7 @@ export default function DeckHud({
                                         transition={synergyTransition}
                                     >
                                         {synergy.label}
-                                    </motion.span>
+                                    </m.span>
                                 ))
                             ) : (
                                 <span key="empty-synergies" className="home-card-meta">

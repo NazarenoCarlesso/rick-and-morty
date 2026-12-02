@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { motion, useReducedMotion, type Transition } from 'motion/react'
+import { m, useReducedMotion, type Transition } from 'motion/react'
 import { calculateMatchReward, type MatchState } from '@rick-and-morty/shared'
 import { BoltIcon, LocalFireDepartmentIcon, ReplayIcon } from '@/components'
 import { cn } from '@/utils'
@@ -65,7 +65,7 @@ export default function BattleResultModal({
 
     return (
         <div className="battle-modal-backdrop" role="dialog" aria-modal="true">
-            <motion.div
+            <m.div
                 className={cn('glass battle-modal', `battle-modal-${outcome}`)}
                 initial={shouldReduceMotion ? false : MODAL_INITIAL}
                 animate={MODAL_ANIMATE}
@@ -75,21 +75,21 @@ export default function BattleResultModal({
                     {endReasonLabel}
                 </span>
 
-                <motion.h2
+                <m.h2
                     className={cn('wm battle-finish-title', `battle-finish-${outcome}`)}
                     initial={shouldReduceMotion ? false : TITLE_INITIAL}
                     animate={TITLE_ANIMATE}
                     transition={shouldReduceMotion ? { duration: 0 } : TITLE_SPRING}
                 >
                     <span className={outcomeAnimationClass}>{outcomeLabel}</span>
-                </motion.h2>
+                </m.h2>
 
                 <p className="home-card-meta" style={{ fontSize: 14 }}>
                     Final HP: You {match.playerHp} HP vs {match.opponentName} {match.opponentHp} HP
                 </p>
 
                 {rewardSummary && (
-                    <motion.div
+                    <m.div
                         className="battle-reward-box"
                         initial={shouldReduceMotion ? false : REWARD_INITIAL}
                         animate={REWARD_ANIMATE}
@@ -118,7 +118,7 @@ export default function BattleResultModal({
                                 </span>
                             )}
                         </div>
-                    </motion.div>
+                    </m.div>
                 )}
 
                 <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -130,7 +130,7 @@ export default function BattleResultModal({
                         Open Packs
                     </Link>
                 </div>
-            </motion.div>
+            </m.div>
         </div>
     )
 }

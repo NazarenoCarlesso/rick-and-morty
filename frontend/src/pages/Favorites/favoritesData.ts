@@ -4,7 +4,7 @@ import type {
     FavoritesFilter,
     GameCard as GameCardType
 } from '@rick-and-morty/shared'
-import type { PortalSelectOption } from '@/components/PortalSelect'
+import type { PortalSelectOption } from '@/components'
 
 export type OrderChoice = FavoritesFilter['order'] | 'Power'
 export type RarityFilter = 'All' | CardRarity

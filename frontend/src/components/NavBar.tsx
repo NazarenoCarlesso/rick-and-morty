@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router'
-import { BoltIcon, LocalFireDepartmentIcon, WaterDropIcon } from './Icons'
 import { useAppSelector } from '@/redux'
+import { cn } from '@/utils'
+import { BoltIcon, LocalFireDepartmentIcon, WaterDropIcon } from './Icons'
 
 export default function NavBar() {
     const profile = useAppSelector((state) => state.progression.profile)
@@ -31,7 +32,7 @@ export default function NavBar() {
                     </NavLink>
                     {streak > 0 && (
                         <NavLink
-                            className={`hud-streak-pill${isHotStreak ? ' hud-streak-hot' : ''}`}
+                            className={cn('hud-streak-pill', isHotStreak && 'hud-streak-hot')}
                             to="/battle"
                             title={`Active win streak: ${streak}`}
                         >

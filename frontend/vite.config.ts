@@ -18,6 +18,47 @@ export default defineConfig({
         }
     },
     plugins: [react()],
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks(id) {
+                    if (!id.includes('node_modules')) return
+                    if (
+                        id.includes('/react/') ||
+                        id.includes('/react-dom/') ||
+                        id.includes('/react-router/') ||
+                        id.includes('/scheduler/') ||
+                        id.includes('\\react\\') ||
+                        id.includes('\\react-dom\\') ||
+                        id.includes('\\react-router\\') ||
+                        id.includes('\\scheduler\\')
+                    ) {
+                        return 'vendor-react'
+                    }
+                    if (
+                        id.includes('/@reduxjs/') ||
+                        id.includes('/react-redux/') ||
+                        id.includes('/redux/') ||
+                        id.includes('/immer/') ||
+                        id.includes('\\@reduxjs\\') ||
+                        id.includes('\\react-redux\\') ||
+                        id.includes('\\redux\\') ||
+                        id.includes('\\immer\\')
+                    ) {
+                        return 'vendor-redux'
+                    }
+                    if (
+                        id.includes('/motion') ||
+                        id.includes('/framer-motion') ||
+                        id.includes('\\motion') ||
+                        id.includes('\\framer-motion')
+                    ) {
+                        return 'vendor-motion'
+                    }
+                }
+            }
+        }
+    },
     test: {
         environment: 'jsdom',
         coverage: {

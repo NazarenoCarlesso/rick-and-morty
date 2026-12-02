@@ -1,4 +1,4 @@
-import { motion, useReducedMotion, type Transition } from 'motion/react'
+import { m, useReducedMotion, type Transition } from 'motion/react'
 import {
     DUPLICATE_CARD_REFUND,
     type GameCard as GameCardType,
@@ -43,7 +43,7 @@ export default function PackRevealGrid({ cards, packResult }: PackRevealGridProp
 
             <div className="packs-reveal-grid">
                 {cards.map((card, index) => (
-                    <motion.div
+                    <m.div
                         key={`${pulledKey}-${card.id}`}
                         initial={cardInitial}
                         animate={CARD_ANIMATE}
@@ -54,7 +54,7 @@ export default function PackRevealGrid({ cards, packResult }: PackRevealGridProp
                             compact
                             ribbon={newCardSet.has(card.id) ? NEW_RIBBON : DUP_RIBBON}
                         />
-                    </motion.div>
+                    </m.div>
                 ))}
             </div>
         </section>

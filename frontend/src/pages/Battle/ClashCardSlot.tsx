@@ -1,4 +1,4 @@
-import { motion, type Transition } from 'motion/react'
+import { m, type Transition } from 'motion/react'
 import type { TurnResult } from '@rick-and-morty/shared'
 import { GameCard } from '@/components'
 import { cn } from '@/utils'
@@ -59,7 +59,7 @@ export default function ClashCardSlot({
     }
 
     return (
-        <motion.div
+        <m.div
             key={`${side}-${turnResult.turn}`}
             className={wrapClass}
             initial={shouldReduceMotion ? false : { opacity: 0, x: initialX, scale: 0.96 }}
@@ -74,6 +74,6 @@ export default function ClashCardSlot({
                 <span className={outcomePillClass}>{isWinner ? 'Winner' : 'Defeated'}</span>
             )}
             <GameCard card={card} glowVariant={side} linkToDetail={false} />
-        </motion.div>
+        </m.div>
     )
 }

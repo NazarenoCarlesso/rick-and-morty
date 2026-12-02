@@ -1,4 +1,4 @@
-import { motion, useReducedMotion, type Transition } from 'motion/react'
+import { m, useReducedMotion, type Transition } from 'motion/react'
 import { getActiveDimension, type MatchState, type TurnResult } from '@rick-and-morty/shared'
 import { cn } from '@/utils'
 import ClashCardSlot from './ClashCardSlot'
@@ -66,7 +66,7 @@ export default function BattleClashStage({ match, lastTurnResult }: BattleClashS
                             <span className="battle-breakdown-rival">Rival:</span>{' '}
                             {formatBreakdown(lastTurnResult.opponentBreakdown)}
                         </p>
-                        <motion.p
+                        <m.p
                             key={`dmg-${lastTurnResult.turn}`}
                             className={damageBannerClass}
                             initial={shouldReduceMotion ? false : DAMAGE_INITIAL}
@@ -74,7 +74,7 @@ export default function BattleClashStage({ match, lastTurnResult }: BattleClashS
                             transition={shouldReduceMotion ? { duration: 0 } : DAMAGE_SPRING}
                         >
                             {damageBannerText}
-                        </motion.p>
+                        </m.p>
                     </>
                 ) : (
                     <>

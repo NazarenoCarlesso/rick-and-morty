@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { motion, useReducedMotion, type Transition } from 'motion/react'
+import { m, useReducedMotion, type Transition } from 'motion/react'
 import type { CharacterDetail, GameCard as GameCardType } from '@rick-and-morty/shared'
 import { FavoriteBorderIcon, FavoriteIcon } from '@/components'
 import { cn } from '@/utils'
@@ -47,7 +47,7 @@ export default function DetailDossier({
 
     return (
         <section className="glass detail-info" aria-labelledby="character-name">
-            <motion.div
+            <m.div
                 key={character.id}
                 initial={shouldReduceMotion ? false : DOSSIER_INITIAL}
                 animate={DOSSIER_ANIMATE}
@@ -109,7 +109,7 @@ export default function DetailDossier({
                         onClick={onToggleFavorite}
                     >
                         <span>{isFav ? 'Favorited' : 'Favorite'}</span>
-                        <motion.span
+                        <m.span
                             key={isFav ? 'fav-on' : 'fav-off'}
                             style={{ display: 'inline-flex', alignItems: 'center' }}
                             initial={false}
@@ -121,10 +121,10 @@ export default function DetailDossier({
                             ) : (
                                 <FavoriteBorderIcon size={20} />
                             )}
-                        </motion.span>
+                        </m.span>
                     </button>
                 </div>
-            </motion.div>
+            </m.div>
         </section>
     )
 }

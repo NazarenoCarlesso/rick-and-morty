@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { motion, useReducedMotion, type Variants } from 'motion/react'
+import { m, useReducedMotion, type Variants } from 'motion/react'
 import { DECK_SIZE, PORTAL_PACK_COST } from '@rick-and-morty/shared'
 import { BoosterPackIcon, CrossedSwordsIcon, FeatureCard, StyleIcon } from '@/components'
 import { useAppSelector } from '@/redux'
@@ -42,7 +42,7 @@ export default function Home() {
             <div className="home-content">
                 <HomeHero />
 
-                <motion.section
+                <m.section
                     className="home-cards"
                     aria-label="Multiverse Card Battler modes"
                     variants={CARD_LIST_VARIANTS}
@@ -71,7 +71,7 @@ export default function Home() {
                             }
                         />
                     ))}
-                </motion.section>
+                </m.section>
             </div>
         </main>
     )

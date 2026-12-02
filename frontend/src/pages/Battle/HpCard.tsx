@@ -1,4 +1,4 @@
-import { motion, type Transition } from 'motion/react'
+import { m, type Transition } from 'motion/react'
 import { STARTING_HP, type MatchState } from '@rick-and-morty/shared'
 import { PersonIcon, SmartToyIcon } from '@/components'
 import { cn } from '@/utils'
@@ -48,7 +48,7 @@ export default function HpCard({
     )
 
     const hpBadge = (
-        <motion.span
+        <m.span
             key={`${side}-${hp}`}
             className={isPlayer ? 'battle-score-player' : 'battle-score-opponent'}
             initial={false}
@@ -56,7 +56,7 @@ export default function HpCard({
             transition={HP_TRANSITION}
         >
             {hp} / {STARTING_HP} HP
-        </motion.span>
+        </m.span>
     )
 
     return (

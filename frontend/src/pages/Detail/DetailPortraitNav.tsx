@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { motion, useReducedMotion, type Transition } from 'motion/react'
+import { m, useReducedMotion, type Transition } from 'motion/react'
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components'
 
 const PORTRAIT_INITIAL = { opacity: 0, scale: 0.94 } as const
@@ -41,7 +41,7 @@ export default function DetailPortraitNav({
                 <span className="detail-portal-glow" />
                 <span className="detail-portal-outer" />
                 <span className="detail-portal-core">
-                    <motion.img
+                    <m.img
                         key={characterId}
                         src={image}
                         alt={`${name} portrait`}

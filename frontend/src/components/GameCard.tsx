@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { Link } from 'react-router'
 import type { CardTrait, GameCard as GameCardType } from '@rick-and-morty/shared'
 import { applyTilt3D, cn, getTraitMeta, resetTilt3D } from '@/utils'
@@ -68,25 +68,39 @@ export default function GameCard({
 
     const TraitIcon = traitMeta.Icon
     const traitClassName = TRAIT_STYLE_CLASS[card.trait]
+    const isInteractive = Boolean(onClick && !playedLabel)
+
+    const handleMouseMove = isInteractive
+        ? (event: MouseEvent<HTMLElement>) => applyTilt3D(event, 18)
+        : undefined
+
+    const handleKeyDown = isInteractive
+        ? (event: KeyboardEvent<HTMLElement>) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  onClick?.()
+              }
+          }
+        : undefined
+
+    const handleActionClick = (event: MouseEvent<HTMLButtonElement>): void => {
+        event.stopPropagation()
+        onAction?.()
+    }
+
+    const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>): void => {
+        event.stopPropagation()
+    }
 
     return (
         <article
             className={rootClasses}
-            onMouseMove={playedLabel ? undefined : (event) => applyTilt3D(event, 18)}
+            onMouseMove={handleMouseMove}
             onMouseLeave={resetTilt3D}
             onClick={playedLabel ? undefined : onClick}
             role={onClick ? 'button' : undefined}
-            tabIndex={onClick && !playedLabel ? 0 : undefined}
-            onKeyDown={
-                onClick && !playedLabel
-                    ? (event) => {
-                          if (event.key === 'Enter' || event.key === ' ') {
-                              event.preventDefault()
-                              onClick()
-                          }
-                      }
-                    : undefined
-            }
+            tabIndex={isInteractive ? 0 : undefined}
+            onKeyDown={handleKeyDown}
         >
             {ribbon && (
                 <span
@@ -109,7 +123,7 @@ export default function GameCard({
                             className={styles.name}
                             to={`/detail/${card.id}`}
                             title={card.name}
-                            onClick={(event) => event.stopPropagation()}
+                            onClick={handleLinkClick}
                         >
                             {card.name}
                         </Link>
@@ -158,11 +172,8 @@ export default function GameCard({
                         {onAction && actionLabel && (
                             <button
                                 type="button"
-                                className={`${styles.iconBtn} ${actionDanger ? styles.iconBtnDanger : ''}`}
-                                onClick={(event) => {
-                                    event.stopPropagation()
-                                    onAction()
-                                }}
+                                className={cn(styles.iconBtn, actionDanger && styles.iconBtnDanger)}
+                                onClick={handleActionClick}
                                 aria-label={actionLabel}
                                 title={actionLabel}
                             >

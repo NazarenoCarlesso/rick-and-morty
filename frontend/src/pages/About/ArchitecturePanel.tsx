@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion, useReducedMotion, type Transition } from 'motion/react'
+import { m, useReducedMotion, type Transition } from 'motion/react'
 import { adapters } from '@/adapters'
 import { cn } from '@/utils'
 import AboutHudCard from './AboutHudCard'
@@ -53,14 +53,14 @@ export default function ArchitecturePanel() {
             </div>
 
             <div className="about-tech-inspector" aria-live="polite">
-                <motion.div
+                <m.div
                     key={activeTech.name}
                     initial={inspectorInitial}
                     animate={INSPECTOR_ANIMATE}
                     transition={inspectorTransition}
                 >
                     <strong>{activeTech.name}:</strong> {activeTech.role}
-                </motion.div>
+                </m.div>
             </div>
 
             <ul className="about-highlights">

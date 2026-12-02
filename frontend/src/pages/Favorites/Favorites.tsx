@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { AnimatePresence, motion, useReducedMotion, type Transition } from 'motion/react'
+import { AnimatePresence, m, useReducedMotion, type Transition } from 'motion/react'
 import { GameCard, PortalCarousel } from '@/components'
 import { useFavoritesVault } from '@/hooks'
 import FavoritesFilterBar from './FavoritesFilterBar'
@@ -50,7 +50,7 @@ export default function Favorites() {
                 <AnimatePresence initial={false} mode="popLayout">
                     {vault.filteredCards.length > 0 ? (
                         vault.filteredCards.map((card, index) => (
-                            <motion.div
+                            <m.div
                                 key={card.id}
                                 style={{ flex: '0 0 auto' }}
                                 initial={shouldReduceMotion ? false : CARD_INITIAL}
@@ -65,10 +65,10 @@ export default function Favorites() {
                                     actionLabel={`Remove ${card.name} from favorites`}
                                     actionDanger
                                 />
-                            </motion.div>
+                            </m.div>
                         ))
                     ) : (
-                        <motion.div
+                        <m.div
                             key="favorites-empty"
                             className="favorites-empty-inline"
                             role="status"
@@ -91,7 +91,7 @@ export default function Favorites() {
                                     Reset Filters
                                 </button>
                             )}
-                        </motion.div>
+                        </m.div>
                     )}
                 </AnimatePresence>
             </PortalCarousel>

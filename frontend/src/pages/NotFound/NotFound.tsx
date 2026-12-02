@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router'
-import { motion, useReducedMotion, type Transition } from 'motion/react'
+import { m, useReducedMotion, type Transition } from 'motion/react'
 import { CrossedSwordsIcon } from '@/components'
 import { cn } from '@/utils'
 import styles from './NotFound.module.css'
@@ -19,7 +19,7 @@ export default function NotFound() {
 
     return (
         <main className={cn('r', styles.page)}>
-            <motion.section
+            <m.section
                 className={cn('glass about-card-hud', styles.card)}
                 aria-labelledby="not-found-title"
                 initial={shouldReduceMotion ? false : CARD_INITIAL}
@@ -54,7 +54,7 @@ export default function NotFound() {
                         <span>Enter Arena</span>
                     </Link>
                 </div>
-            </motion.section>
+            </m.section>
         </main>
     )
 }

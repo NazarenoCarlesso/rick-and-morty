@@ -36,7 +36,11 @@ export {
 } from './Icons'
 export { default as NavBar } from './NavBar'
 export { default as PageHeader, type PageHeaderProps, type PageHeaderRule } from './PageHeader'
-export { default as Portal } from './Portal'
 export { default as PortalCarousel } from './PortalCarousel'
-export { default as PortalSelect } from './PortalSelect'
+export {
+    default as PortalSelect,
+    type PortalSelectOption,
+    type PortalSelectProps
+} from './PortalSelect'
+export { default as RouteFallback } from './RouteFallback'
 export { default as Watermark } from './Watermark'
