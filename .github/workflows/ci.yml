@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -15,6 +18,7 @@ jobs:
   shared:
     name: Shared & Typecheck
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,6 +41,7 @@ jobs:
   backend:
     name: Backend (PostgreSQL)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     services:
       postgres:
         image: postgres:16-alpine
@@ -73,11 +78,7 @@ jobs:
         run: npm run db:push -w backend
 
       - name: Run backend integration tests
-        run: >-
-          npx tsx --test --test-concurrency=1
-          backend/src/test/routes/favorites.routes.test.ts
-          backend/src/test/routes/progression.routes.test.ts
-          backend/src/test/routes/battle.routes.test.ts
+        run: npm test -w backend
 
       - name: Build backend
         run: npm run build -w backend
@@ -85,6 +86,7 @@ jobs:
   frontend:
     name: Frontend (Test, Lint & Build)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       VITE_DATA_SOURCE: static
       VITE_RICK_AND_MORTY_API_URL: https://rickandmortyapi.com

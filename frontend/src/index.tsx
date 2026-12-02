@@ -15,7 +15,7 @@ const root = createRoot(container)
 
 root.render(
     <Provider store={store}>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
             <App />
         </BrowserRouter>
     </Provider>
