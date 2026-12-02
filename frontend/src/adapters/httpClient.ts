@@ -1,3 +1,13 @@
+export class HttpError extends Error {
+    readonly status: number
+
+    constructor(message: string, status: number) {
+        super(message)
+        this.name = 'HttpError'
+        this.status = status
+    }
+}
+
 export interface HttpClient {
     get<T>(path: string): Promise<T>
     post<T>(path: string, body?: unknown): Promise<T>
@@ -24,7 +34,7 @@ export function createHttpClient(baseUrl: string): HttpClient {
         if (!response.ok) {
             const errorBody = typeof data === 'object' && data !== null ? (data as { error?: string }) : null
             const message = errorBody?.error || `Request failed with status ${response.status}`
-            throw new Error(message)
+            throw new HttpError(message, response.status)
         }
 
         return data as T
