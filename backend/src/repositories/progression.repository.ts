@@ -4,6 +4,7 @@ import { db } from '../db/client.js'
 import { profilesTable } from '../db/schema.js'
 
 const DEFAULT_PROFILE_ID = 'default'
+const LEGACY_STARTER_KEY = '1,2,3,4,5,47,242,331'
 
 function toProfile(row: typeof profilesTable.$inferSelect): PlayerProfile {
     return {
@@ -28,7 +29,18 @@ export const progressionRepository = {
             .where(eq(profilesTable.id, DEFAULT_PROFILE_ID))
             .limit(1)
 
-        if (existing) return toProfile(existing)
+        if (existing) {
+            const loaded = toProfile(existing)
+            if (loaded.activeDeckIds.join(',') === LEGACY_STARTER_KEY) {
+                const initial = createInitialProfile()
+                return this.save({
+                    ...loaded,
+                    ownedCardIds: [...new Set([...initial.ownedCardIds, ...loaded.ownedCardIds])],
+                    activeDeckIds: [...initial.activeDeckIds]
+                })
+            }
+            return loaded
+        }
 
         const initial = createInitialProfile()
         return this.save(initial)

@@ -1,15 +1,31 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import { Route, Routes, useLocation, useNavigate } from 'react-router'
 import { createTheme, ThemeProvider } from '@mui/material'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
-import type { Character } from '@rick-and-morty/shared'
 import { charactersAdapter } from './adapters'
 import { fetchFavorites, fetchProfile, useAppDispatch } from './redux'
 import { NavBar } from './components'
-import { About, Deck, Detail, Error, Favorites, Home, SignIn } from './pages'
+import { About, Battle, Deck, Detail, Error, Favorites, Home, Packs, SignIn } from './pages'
+
+type AmbientScene = 'home' | 'battle' | 'deck' | 'packs' | 'favorites' | 'detail' | 'about'
+
+const ROUTE_SCENES: Record<string, AmbientScene> = {
+    '': 'home',
+    home: 'home',
+    battle: 'battle',
+    deck: 'deck',
+    packs: 'packs',
+    favorites: 'favorites',
+    detail: 'detail',
+    about: 'about'
+}
+
+function getAmbientScene(pathname: string): AmbientScene {
+    const segment = pathname.split('/')[1] ?? ''
+    return ROUTE_SCENES[segment] ?? 'home'
+}
 
 export default function App() {
-    const [characters, setCharacters] = useState<Character[]>([])
     const dispatch = useAppDispatch()
     const navigate = useNavigate()
     const location = useLocation()
@@ -19,80 +35,74 @@ export default function App() {
     useEffect(() => {
         dispatch(fetchFavorites())
         dispatch(fetchProfile())
-        const initialDeck = [127, 156, 163, 372, 472, 473, 580, 618, 619, 624, 625, 667, 809]
-        initialDeck.forEach((c) => {
-            void onSearch(c)
-        })
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, [dispatch])
 
     const onLogin = (): void => {
-        navigate('/home')
+        navigate('/')
     }
 
     const onSearch = async (character: number | string): Promise<boolean> => {
         try {
-            const data = await charactersAdapter.getById(character)
-            if (characters.some((c) => c.id === data.id)) {
-                window.alert('Ya tienes a ese personaje')
-                return false
-            }
-            setCharacters((oldChars) => [...oldChars, data])
+            await charactersAdapter.getById(character)
             return true
         } catch {
-            window.alert('No hay personajes con ese ID')
             return false
         }
     }
 
-    const onClose = (characterId: number): void => {
-        setCharacters((oldChars) => oldChars.filter((c) => c.id !== characterId))
-    }
-
-    const nav = pathname === '/' ? null : <NavBar />
-    const shellClass = pathname === '/' ? 'app-shell' : 'app-shell r'
-    const backgroundClass = pathname.startsWith('/detail/')
-        ? 'detail-background'
-        : ''
+    const isSignIn = pathname === '/signin'
+    const nav = isSignIn ? null : <NavBar />
+    const shellClass = isSignIn ? 'app-shell' : 'app-shell r'
+    const ambientScene = getAmbientScene(pathname)
 
     const theme = createTheme({
         palette: {
             mode: 'dark',
             primary: {
-                main: '#00a507',
+                main: '#00a507'
             },
             secondary: {
-                main: '#00a507',
+                main: '#00a507'
             },
             text: {
-                primary: '#00d809',
-            },
-        },
+                primary: '#00d809'
+            }
+        }
     })
 
     return (
         <ThemeProvider theme={theme}>
             <MotionConfig reducedMotion="user">
-                <div className={`${shellClass}${backgroundClass ? ` ${backgroundClass}` : ''}`}>
-                    {pathname === '/home' && (
-                        <div className="portal home-background-portal" aria-hidden="true" />
+                <div className={shellClass}>
+                    {!isSignIn && (
+                        <div className="ambient-bg" data-scene={ambientScene} aria-hidden="true">
+                            <div className="ambient-orb ambient-orb-primary">
+                                <div className="ambient-orb-core" />
+                            </div>
+                            <div className="ambient-orb ambient-orb-secondary">
+                                <div className="ambient-orb-core ambient-orb-core-reverse" />
+                            </div>
+                        </div>
                     )}
                     {nav}
                     <AnimatePresence mode="wait" initial={false}>
                         <motion.div
-                            key={location.pathname}
+                            key={ambientScene}
                             initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: -8 }}
                             transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: 'easeOut' }}
                         >
                             <Routes location={location}>
-                                <Route path="/" element={<SignIn onLogin={onLogin} />} />
+                                <Route path="/" element={<Home onSearch={onSearch} />} />
                                 <Route path="/home" element={<Home onSearch={onSearch} />} />
-                                <Route path="/deck" element={<Deck onSearch={onSearch} characters={characters} close={onClose} />} />
+                                <Route path="/battle" element={<Battle />} />
+                                <Route path="/deck" element={<Deck />} />
+                                <Route path="/packs" element={<Packs />} />
                                 <Route path="/favorites" element={<Favorites />} />
                                 <Route path="/about" element={<About />} />
                                 <Route path="/detail/:id" element={<Detail />} />
+                                <Route path="/signin" element={<SignIn onLogin={onLogin} />} />
                                 <Route path="/*" element={<Error />} />
                             </Routes>
                         </motion.div>

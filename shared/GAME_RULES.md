@@ -115,10 +115,10 @@ Each match draws **`4` distinct dimensions** from the pool of `6`. The active di
 
 | Preset | IDs (Rick & Morty API) | Theme |
 | :--- | :--- | :--- |
-| **Starter Deck** | `[1, 2, 3, 4, 5, 47, 242, 331]` | Balanced Earth & allies starter deck |
-| **Smith Family** | `[1, 2, 3, 4, 5, 118, 242, 329]` | Human + Earth synergy |
-| **Citadel of Ricks** | `[1, 2, 15, 22, 48, 72, 119, 265]` | High-rarity Ricks & Mortys |
-| **Galactic Aliens** | `[47, 244, 331, 107, 179, 240, 306, 372]` | Alien Squad synergy |
+| **Starter Deck** | `[1, 2, 47, 242, 331, 244, 7, 265]` | Balanced Earth & allies starter deck (`18/20` Energy) |
+| **Smith Family** | `[1, 3, 4, 38, 58, 7, 107, 265]` | Human + Earth synergy (`20/20` Energy) |
+| **Citadel of Ricks** | `[1, 2, 118, 22, 15, 48, 72, 119]` | Ricks & Mortys across the Curve (`16/20` Energy) |
+| **Galactic Aliens** | `[47, 331, 244, 15, 196, 213, 372, 306]` | Alien Swarm synergy (`11/20` Energy) |
 
 ---
 

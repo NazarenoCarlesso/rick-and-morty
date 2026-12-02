@@ -36,10 +36,17 @@ export function toCharacterDetail(raw: unknown): CharacterDetail {
         ? data.origin
         : { name: 'unknown' }) as CharacterLocationRef
 
+    const episodeCount = Array.isArray(data.episode) && data.episode.length > 0
+        ? data.episode.length
+        : typeof data.episodeCount === 'number' && data.episodeCount >= 1
+            ? Math.floor(data.episodeCount)
+            : 1
+
     return {
         ...base,
         type: typeof data.type === 'string' ? data.type : '',
         location: { name: location.name || 'unknown', url: location.url },
-        origin: { name: origin.name || 'unknown', url: origin.url }
+        origin: { name: origin.name || 'unknown', url: origin.url },
+        episodeCount
     }
 }

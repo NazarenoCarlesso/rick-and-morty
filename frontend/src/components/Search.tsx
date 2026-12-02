@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import SearchIcon from '@mui/icons-material/Search'
+import { MAX_CHARACTER_ID } from '@rick-and-morty/shared'
+import { CrossedSwordsIcon } from './Icons'
 
 export interface SearchProps {
     onSearch: (character: number | string) => Promise<boolean>
@@ -15,7 +17,7 @@ export default function Search({ onSearch }: SearchProps) {
         if (!characterId) return
 
         const added = await onSearch(characterId)
-        if (added) navigate('/deck')
+        if (added) navigate(`/detail/${characterId}`)
     }
 
     return (
@@ -28,29 +30,47 @@ export default function Search({ onSearch }: SearchProps) {
                 <span className="home-star home-star-three" />
                 <span className="home-star home-star-four" />
             </div>
-            <div className="home-hero-copy">
-                <p className="home-eyebrow">The multiverse, indexed</p>
+            <div className="home-hero-copy home-hero-copy-battler">
+                <p className="home-eyebrow home-eyebrow-live">
+                    <span className="home-eyebrow-dot" aria-hidden="true" />
+                    The multiverse, indexed &amp; weaponized
+                </p>
                 <h1>
                     Find every <span className="wm">Rick</span>,
                     <br />
                     every <span className="wm">Morty</span>.
                 </h1>
-                <form className="home-search" onSubmit={handleSubmit}>
-                    <label className="sr-only" htmlFor="character-search">Search characters by ID</label>
-                    <SearchIcon className="home-search-icon" aria-hidden="true" />
-                    <input
-                        id="character-search"
-                        type="number"
-                        min="1"
-                        inputMode="numeric"
-                        placeholder="Search characters..."
-                        value={characterId}
-                        onChange={(event) => setCharacterId(event.target.value)}
-                    />
-                    <button className="btn home-search-button" type="submit">
-                        Search
-                    </button>
-                </form>
+                <p className="home-subtitle">
+                    Collect iconic variants, activate species &amp; origin synergies, and duel across shifting dimensions for Portal Fluid stakes.
+                </p>
+
+                <div className="home-hero-controls">
+                    <form className="home-search home-search-compact" onSubmit={handleSubmit}>
+                        <label className="sr-only" htmlFor="character-search">Inspect character by ID</label>
+                        <SearchIcon className="home-search-icon" aria-hidden="true" />
+                        <input
+                            id="character-search"
+                            type="number"
+                            min="1"
+                            max={MAX_CHARACTER_ID}
+                            inputMode="numeric"
+                            placeholder="Inspect ID (1–826)..."
+                            value={characterId}
+                            onChange={(event) => setCharacterId(event.target.value)}
+                        />
+                        <button className="btn home-search-button" type="submit">
+                            Inspect
+                        </button>
+                    </form>
+
+                    <Link className="btn home-hero-cta" to="/battle">
+                        <CrossedSwordsIcon size={15} />
+                        Play Battle
+                    </Link>
+                    <Link className="btn g home-hero-cta" to="/deck">
+                        Deck
+                    </Link>
+                </div>
             </div>
         </section>
     )

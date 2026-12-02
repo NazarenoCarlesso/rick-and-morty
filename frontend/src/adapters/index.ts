@@ -2,6 +2,7 @@ import type {
     BattleAdapter,
     CharactersAdapter,
     FavoritesAdapter,
+    GameCard,
     ProgressionAdapter
 } from '@rick-and-morty/shared'
 import { createHttpClient } from './httpClient'
@@ -25,6 +26,7 @@ export interface AppAdapters {
     characters: CharactersAdapter
     progression: ProgressionAdapter
     battle: BattleAdapter
+    resolveGameCards: (cardIds: number[]) => Promise<GameCard[]>
 }
 
 const DATA_SOURCE: DataSourceMode = import.meta.env.VITE_DATA_SOURCE === 'api' ? 'api' : 'static'
@@ -38,27 +40,31 @@ export function createAdapters({
 }: { dataSource?: DataSourceMode; baseUrl?: string; publicApiUrl?: string } = {}): AppAdapters {
     if (dataSource === 'api') {
         const httpClient = createHttpClient(baseUrl)
+        const characters = createHttpCharactersAdapter(httpClient)
+        const resolveGameCards = createPublicGameCardResolver((id) => characters.getDetail(id))
         return {
             mode: 'api',
             favorites: createHttpFavoritesAdapter(httpClient),
-            characters: createHttpCharactersAdapter(httpClient),
+            characters,
             progression: createHttpProgressionAdapter(httpClient),
-            battle: createHttpBattleAdapter(httpClient)
+            battle: createHttpBattleAdapter(httpClient),
+            resolveGameCards
         }
     }
 
     const publicHttpClient = createHttpClient(publicApiUrl)
     const characters = createPublicCharactersAdapter(publicHttpClient)
-    const resolveCards = createPublicGameCardResolver((id) => characters.getDetail(id))
-    const progression = createLocalProgressionAdapter({ resolveCards })
-    const battle = createLocalBattleAdapter({ progression, resolveCards })
+    const resolveGameCards = createPublicGameCardResolver((id) => characters.getDetail(id))
+    const progression = createLocalProgressionAdapter({ resolveCards: resolveGameCards })
+    const battle = createLocalBattleAdapter({ progression, resolveCards: resolveGameCards })
 
     return {
         mode: 'static',
         favorites: createLocalFavoritesAdapter(),
         characters,
         progression,
-        battle
+        battle,
+        resolveGameCards
     }
 }
 
@@ -67,3 +73,8 @@ export const favoritesAdapter = adapters.favorites
 export const charactersAdapter = adapters.characters
 export const progressionAdapter = adapters.progression
 export const battleAdapter = adapters.battle
+export const resolveGameCards = adapters.resolveGameCards
+export {
+    resolveTopFeaturedEpisode,
+    type TopEpisodeSummary
+} from './characters/resolveTopEpisode'
