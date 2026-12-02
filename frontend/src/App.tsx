@@ -4,7 +4,7 @@ import { createTheme, ThemeProvider } from '@mui/material'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
 import { charactersAdapter } from './adapters'
 import { fetchFavorites, fetchProfile, useAppDispatch } from './redux'
-import { NavBar } from './components'
+import { NavBar, Watermark } from './components'
 import { About, Battle, Deck, Detail, Error, Favorites, Home, Packs, SignIn } from './pages'
 
 type AmbientScene = 'home' | 'battle' | 'deck' | 'packs' | 'favorites' | 'detail' | 'about'
@@ -107,6 +107,7 @@ export default function App() {
                             </Routes>
                         </motion.div>
                     </AnimatePresence>
+                    <Watermark />
                 </div>
             </MotionConfig>
         </ThemeProvider>

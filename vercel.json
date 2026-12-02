@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "npm install",
-  "buildCommand": "npm install --no-save @rollup/rollup-linux-x64-gnu && VITE_DATA_SOURCE=static VITE_RICK_AND_MORTY_API_URL=https://rickandmortyapi.com npm run build:frontend",
+  "buildCommand": "npm install --no-save @rollup/rollup-linux-x64-gnu && VITE_DATA_SOURCE=static VITE_RICK_AND_MORTY_API_URL=https://rickandmortyapi.com VITE_APP_ENV=$([ \"$VERCEL_ENV\" = \"preview\" ] && echo dev || echo prd) npm run build:frontend",
   "outputDirectory": "frontend/dist",
   "rewrites": [
     {
