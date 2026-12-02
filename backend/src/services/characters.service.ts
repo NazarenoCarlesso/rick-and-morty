@@ -1,5 +1,7 @@
 import {
     deriveGameCard,
+    normalizeSearchLimit,
+    parseCharacterSearchQuery,
     toCharacter,
     toCharacterDetail,
     type Character,
@@ -21,10 +23,20 @@ export interface RawRickAndMortyCharacter {
     episode?: string[]
 }
 
+const SEARCH_CACHE_TTL_MS = 5 * 60 * 1000
+const SEARCH_CACHE_MAX_ENTRIES = 100
+
+interface SearchCacheEntry {
+    items: Character[]
+    expiresAt: number
+}
+
 const characterCache = new Map<number, RawRickAndMortyCharacter>()
+const searchCache = new Map<string, SearchCacheEntry>()
 
 export function clearCharacterCache(): void {
     characterCache.clear()
+    searchCache.clear()
 }
 
 export function seedCharacterCache(items: readonly RawRickAndMortyCharacter[]): void {
@@ -100,4 +112,57 @@ export async function getGameCardsByIds(ids: readonly number[]): Promise<GameCar
         const episodeCount = Array.isArray(raw.episode) && raw.episode.length > 0 ? raw.episode.length : 1
         return deriveGameCard(detail, episodeCount)
     })
+}
+
+function setSearchCacheEntry(key: string, items: Character[]): void {
+    if (searchCache.size >= SEARCH_CACHE_MAX_ENTRIES) {
+        const oldestKey = searchCache.keys().next().value
+        if (oldestKey !== undefined) {
+            searchCache.delete(oldestKey)
+        }
+    }
+    searchCache.set(key, {
+        items,
+        expiresAt: Date.now() + SEARCH_CACHE_TTL_MS
+    })
+}
+
+export async function searchCharacters(query: string, limit?: number): Promise<Character[]> {
+    const parsed = parseCharacterSearchQuery(query)
+    if (parsed.kind === 'empty') return []
+
+    const maxItems = normalizeSearchLimit(limit)
+
+    if (parsed.kind === 'id') {
+        const character = await getCharacterSummaryById(parsed.id)
+        return [character]
+    }
+
+    const cacheKey = parsed.name.toLowerCase()
+    const cached = searchCache.get(cacheKey)
+    if (cached && cached.expiresAt > Date.now()) {
+        return cached.items.slice(0, maxItems)
+    }
+
+    const url = new URL('/api/character', env.rickAndMortyApiUrl)
+    url.searchParams.set('name', parsed.name)
+
+    const response = await fetch(url)
+    if (response.status === 404) {
+        setSearchCacheEntry(cacheKey, [])
+        return []
+    }
+    if (!response.ok) {
+        throw new Error(`Upstream API error: ${response.status}`)
+    }
+
+    const payload = (await response.json()) as { results?: RawRickAndMortyCharacter[] }
+    const rawResults = Array.isArray(payload.results) ? payload.results : []
+    for (const item of rawResults) {
+        characterCache.set(item.id, item)
+    }
+
+    const mapped = rawResults.map((item) => toCharacter(item))
+    setSearchCacheEntry(cacheKey, mapped)
+    return mapped.slice(0, maxItems)
 }

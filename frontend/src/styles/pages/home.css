@@ -16,13 +16,14 @@
 
 .home-hero {
   position: relative;
+  z-index: 2;
   isolation: isolate;
   display: flex;
   align-items: center;
   min-height: 366px;
   padding: 56px 44px;
   border-radius: 22px;
-  overflow: hidden
+  overflow: visible
 }
 
 .home-hero-copy {
@@ -90,16 +91,6 @@
 .home-search input::placeholder {
   color: #6b8174;
   opacity: 1
-}
-
-.home-search input::-webkit-inner-spin-button,
-.home-search input::-webkit-outer-spin-button {
-  margin: 0;
-  -webkit-appearance: none
-}
-
-.home-search input[type=number] {
-  -moz-appearance: textfield
 }
 
 .home-search-button {
@@ -279,6 +270,8 @@
 }
 
 .home-hero-art {
+  overflow: hidden;
+  border-radius: inherit;
   background:
     linear-gradient(
       90deg,
@@ -339,25 +332,170 @@
   margin-top: 24px;
 }
 
+.home-search-wrapper {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 320px;
+}
+
 .home-search-compact {
-  flex: 1 1 240px;
-  max-width: 280px;
-  width: auto;
+  width: 100%;
+  height: 50px;
   min-height: 50px;
-  padding: 5px 5px 5px 15px;
+  padding: 4px 4px 4px 14px;
   gap: 8px;
+  box-sizing: border-box;
 }
 
 .home-search-compact input {
   font-size: 14px;
+  line-height: 1.2;
+}
+
+.home-search-compact input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.home-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(159, 216, 180, 0.75);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.home-search-clear:hover,
+.home-search-clear:focus-visible {
+  color: #39ff88;
+  background: rgba(57, 255, 136, 0.14);
+}
+
+.home-search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(57, 255, 136, 0.28);
+  background: rgba(6, 22, 14, 0.96);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(57, 255, 136, 0.12);
+}
+
+.home-search-dropdown-inner {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(57, 255, 136, 0.35) transparent;
+}
+
+.home-search-dropdown-inner::-webkit-scrollbar {
+  width: 6px;
+}
+
+.home-search-dropdown-inner::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0;
+}
+
+.home-search-dropdown-inner::-webkit-scrollbar-thumb {
+  background: rgba(57, 255, 136, 0.32);
+  border-radius: 999px;
+}
+
+.home-search-dropdown-inner::-webkit-scrollbar-thumb:hover {
+  background: rgba(57, 255, 136, 0.55);
+}
+
+.home-search-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: #d9ffe8;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.home-search-option:hover,
+.home-search-option.is-active {
+  background: rgba(57, 255, 136, 0.12);
+  border-color: rgba(57, 255, 136, 0.34);
+}
+
+.home-search-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(57, 255, 136, 0.35);
+}
+
+.home-search-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.home-search-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e6fff0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-search-sub {
+  font-size: 11px;
+  color: #8cc9a4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-search-status {
+  margin: 0;
+  padding: 12px 10px;
+  font-size: 13px;
+  color: #9fd8b4;
+  text-align: center;
+}
+
+.home-search-status-error {
+  color: #ff8f8f;
 }
 
 .home-search-compact .home-search-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
   min-width: 82px;
-  height: 40px;
-  min-height: 40px;
+  height: auto;
+  min-height: 0;
+  margin: 0;
   padding: 0 16px;
   font-size: 12px;
+  line-height: 1;
 }
 
 .home-hero-cta {

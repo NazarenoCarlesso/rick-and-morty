@@ -1,9 +1,42 @@
-import { MAX_CHARACTER_ID } from './constants.js'
-import type { Character, CharacterDetail, CharacterLocationRef } from './types.js'
+import {
+    DEFAULT_SEARCH_LIMIT,
+    MAX_CHARACTER_ID,
+    MAX_SEARCH_LIMIT,
+    MIN_SEARCH_QUERY_LENGTH
+} from './constants.js'
+import type {
+    Character,
+    CharacterDetail,
+    CharacterLocationRef,
+    CharacterSearchQuery
+} from './types.js'
 
 export function isValidCharacterId(id: unknown): boolean {
     const parsed = Number(id)
     return Number.isInteger(parsed) && parsed >= 1 && parsed <= MAX_CHARACTER_ID
+}
+
+export function parseCharacterSearchQuery(input: string): CharacterSearchQuery {
+    const trimmed = input.trim()
+    if (!trimmed) return { kind: 'empty' }
+
+    if (/^\d+$/.test(trimmed)) {
+        const id = Number(trimmed)
+        return isValidCharacterId(id) ? { kind: 'id', id } : { kind: 'empty' }
+    }
+
+    if (trimmed.length < MIN_SEARCH_QUERY_LENGTH) {
+        return { kind: 'empty' }
+    }
+
+    return { kind: 'name', name: trimmed }
+}
+
+export function normalizeSearchLimit(limit?: number): number {
+    if (typeof limit !== 'number' || !Number.isFinite(limit)) {
+        return DEFAULT_SEARCH_LIMIT
+    }
+    return Math.min(MAX_SEARCH_LIMIT, Math.max(1, Math.floor(limit)))
 }
 
 export function toCharacter(raw: unknown): Character {
