@@ -1,6 +1,7 @@
 {
   "name": "rick-and-morty-api",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "private": true,
   "main": "dist/index.js",
   "type": "module",
   "engines": {
@@ -18,7 +19,7 @@
     "db:studio": "drizzle-kit studio"
   },
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@rick-and-morty/shared": "*",
     "cors": "^2.8.6",

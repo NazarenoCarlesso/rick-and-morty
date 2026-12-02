@@ -2,6 +2,7 @@
   "name": "rick-and-morty",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "@emotion/react": "^11.10.5",
