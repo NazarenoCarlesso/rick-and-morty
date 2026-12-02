@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { hasFavorite, type Favorite, type FavoriteInput } from '@rick-and-morty/shared'
-import { favoritesAdapter } from '../../adapters'
+import { favoritesAdapter } from '@/adapters'
 
 export interface FavoritesState {
     items: Favorite[]
@@ -28,6 +28,28 @@ export const deleteFav = createAsyncThunk<number, number>(
     'favorites/delete',
     async (id) => favoritesAdapter.remove(id)
 )
+
+export const toggleFav = createAsyncThunk<
+    void,
+    FavoriteInput,
+    { state: { favorites: FavoritesState } }
+>('favorites/toggle', async (character, { dispatch, getState }) => {
+    const id = Number(character.id)
+    if (hasFavorite(getState().favorites.items, id)) {
+        await dispatch(deleteFav(id))
+    } else {
+        await dispatch(
+            addFav({
+                id,
+                name: character.name,
+                image: character.image,
+                species: character.species,
+                gender: character.gender,
+                status: character.status
+            })
+        )
+    }
+})
 
 const favoritesSlice = createSlice({
     name: 'favorites',

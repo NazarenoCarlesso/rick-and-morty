@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 import type { CardTrait } from '@rick-and-morty/shared'
-import { BoltIcon, LocalFireDepartmentIcon, ShieldIcon, type IconProps } from '../components/Icons'
+import { BoltIcon, LocalFireDepartmentIcon, ShieldIcon, type IconProps } from '@/components/Icons'
 
 export interface TraitMeta {
     shortName: string

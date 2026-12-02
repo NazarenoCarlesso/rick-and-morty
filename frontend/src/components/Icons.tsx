@@ -78,6 +78,14 @@ export function BoosterPackIcon({ size = 19, className }: IconProps) {
     )
 }
 
+export function AddIcon(props: IconProps) {
+    return (
+        <FilledIcon {...props}>
+            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+        </FilledIcon>
+    )
+}
+
 export function AutoFixHighIcon(props: IconProps) {
     return (
         <FilledIcon {...props}>
@@ -106,6 +114,14 @@ export function ChevronRightIcon(props: IconProps) {
     return (
         <FilledIcon {...props}>
             <path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+        </FilledIcon>
+    )
+}
+
+export function CloseIcon(props: IconProps) {
+    return (
+        <FilledIcon {...props}>
+            <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
         </FilledIcon>
     )
 }
@@ -166,6 +182,14 @@ export function LocalFireDepartmentIcon(props: IconProps) {
     )
 }
 
+export function NorthEastIcon(props: IconProps) {
+    return (
+        <FilledIcon {...props}>
+            <path d="M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5H9z" />
+        </FilledIcon>
+    )
+}
+
 export function PersonIcon(props: IconProps) {
     return (
         <FilledIcon {...props}>
@@ -218,6 +242,14 @@ export function SmartToyIcon(props: IconProps) {
     return (
         <FilledIcon {...props}>
             <path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3zM7.5 11.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S9.83 13 9 13s-1.5-.67-1.5-1.5zM16 17H8v-2h8v2zm-1-4c-.83 0-1.5-.67-1.5-1.5S14.17 10 15 10s1.5.67 1.5 1.5S15.83 13 15 13z" />
+        </FilledIcon>
+    )
+}
+
+export function SparkleStarIcon(props: IconProps) {
+    return (
+        <FilledIcon {...props}>
+            <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
         </FilledIcon>
     )
 }

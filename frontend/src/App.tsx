@@ -1,10 +1,9 @@
 import { useEffect } from 'react'
-import { Route, Routes, useLocation, useNavigate } from 'react-router'
+import { Route, Routes, useLocation } from 'react-router'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
-import { charactersAdapter } from './adapters'
 import { fetchFavorites, fetchProfile, useAppDispatch } from './redux'
 import { NavBar, Watermark } from './components'
-import { About, Battle, Deck, Detail, Error, Favorites, Home, Packs, SignIn } from './pages'
+import { About, Battle, Deck, Detail, Favorites, Home, NotFound, Packs, SignIn } from './pages'
 
 type AmbientScene = 'home' | 'battle' | 'deck' | 'packs' | 'favorites' | 'detail' | 'about'
 
@@ -26,7 +25,6 @@ function getAmbientScene(pathname: string): AmbientScene {
 
 export default function App() {
     const dispatch = useAppDispatch()
-    const navigate = useNavigate()
     const location = useLocation()
     const { pathname } = location
     const shouldReduceMotion = useReducedMotion()
@@ -35,19 +33,6 @@ export default function App() {
         dispatch(fetchFavorites())
         dispatch(fetchProfile())
     }, [dispatch])
-
-    const onLogin = (): void => {
-        navigate('/')
-    }
-
-    const onSearch = async (character: number | string): Promise<boolean> => {
-        try {
-            await charactersAdapter.getById(character)
-            return true
-        } catch {
-            return false
-        }
-    }
 
     const isSignIn = pathname === '/signin'
     const nav = isSignIn ? null : <NavBar />
@@ -77,16 +62,16 @@ export default function App() {
                         transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: 'easeOut' }}
                     >
                         <Routes location={location}>
-                            <Route path="/" element={<Home onSearch={onSearch} />} />
-                            <Route path="/home" element={<Home onSearch={onSearch} />} />
+                            <Route path="/" element={<Home />} />
+                            <Route path="/home" element={<Home />} />
                             <Route path="/battle" element={<Battle />} />
                             <Route path="/deck" element={<Deck />} />
                             <Route path="/packs" element={<Packs />} />
                             <Route path="/favorites" element={<Favorites />} />
                             <Route path="/about" element={<About />} />
                             <Route path="/detail/:id" element={<Detail />} />
-                            <Route path="/signin" element={<SignIn onLogin={onLogin} />} />
-                            <Route path="/*" element={<Error />} />
+                            <Route path="/signin" element={<SignIn />} />
+                            <Route path="*" element={<NotFound />} />
                         </Routes>
                     </motion.div>
                 </AnimatePresence>

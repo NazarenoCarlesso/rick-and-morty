@@ -74,6 +74,11 @@ export const charactersAdapter = adapters.characters
 export const progressionAdapter = adapters.progression
 export const battleAdapter = adapters.battle
 export const resolveGameCards = adapters.resolveGameCards
+
+export function getCharacterAvatarUrl(id: number): string {
+    return `${PUBLIC_API_URL}/api/character/avatar/${id}.jpeg`
+}
+
 export {
     resolveTopFeaturedEpisode,
     type TopEpisodeSummary

@@ -1506,7 +1506,7 @@ body {
 /* ===== About ===== */
 .r.about-page {
   min-height: calc(100vh - 80px);
-  padding: 64px 5vw 72px;
+  padding: 28px 5vw 72px;
   overflow: hidden;
   background: transparent
 }
@@ -1519,9 +1519,7 @@ body {
 }
 
 .about-heading {
-  max-width: 720px;
-  margin: 0 auto 38px;
-  text-align: center
+  margin-bottom: 36px;
 }
 
 .about-eyebrow {
@@ -1531,20 +1529,6 @@ body {
   font-weight: 700;
   letter-spacing: .2em;
   text-transform: uppercase
-}
-
-.about-heading h1 {
-  margin: 0 0 12px;
-  color: #d9ffe8;
-  font-size: clamp(36px, 5vw, 54px);
-  line-height: 1.1
-}
-
-.about-heading>p:last-child {
-  margin: 0;
-  color: #9fd8b4;
-  font-size: 16px;
-  line-height: 1.6
 }
 
 .about-cards {
@@ -1602,7 +1586,7 @@ body {
 
 @media(max-width:800px) {
   .r.about-page {
-    padding: 48px 4vw 56px
+    padding: 28px 4vw 56px
   }
 
   .about-heading {
@@ -1626,15 +1610,7 @@ body {
 
 @media(max-width:480px) {
   .r.about-page {
-    padding: 36px 16px 44px
-  }
-
-  .about-heading h1 {
-    font-size: 36px
-  }
-
-  .about-heading>p:last-child {
-    font-size: 15px
+    padding: 24px 16px 44px
   }
 
   .about-card h2 {

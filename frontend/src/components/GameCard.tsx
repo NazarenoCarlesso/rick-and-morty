@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import type { CardTrait, GameCard as GameCardType } from '@rick-and-morty/shared'
-import { getTraitMeta } from '../utils/traits'
+import { applyTilt3D, cn, getTraitMeta, resetTilt3D } from '@/utils'
+import { AddIcon, CloseIcon } from './Icons'
 import styles from './GameCard.module.css'
 
 export interface GameCardProps {
@@ -39,37 +40,12 @@ export default function GameCard({
     actionDanger = false,
     linkToDetail = true
 }: GameCardProps) {
-    const cardRef = useRef<HTMLElement>(null)
     const [imgError, setImgError] = useState(false)
     const traitMeta = getTraitMeta(card.trait)
 
     useEffect(() => {
         setImgError(false)
     }, [card.image])
-
-    const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
-        if (playedLabel || !cardRef.current) return
-        const rect = cardRef.current.getBoundingClientRect()
-        if (rect.width === 0 || rect.height === 0) return
-
-        const x = (event.clientX - rect.left) / rect.width
-        const y = (event.clientY - rect.top) / rect.height
-        const rotateX = ((0.5 - y) * 18).toFixed(2)
-        const rotateY = ((x - 0.5) * 18).toFixed(2)
-
-        cardRef.current.style.setProperty('--rx', `${rotateX}deg`)
-        cardRef.current.style.setProperty('--ry', `${rotateY}deg`)
-        cardRef.current.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`)
-        cardRef.current.style.setProperty('--my', `${(y * 100).toFixed(1)}%`)
-    }
-
-    const handleMouseLeave = () => {
-        if (!cardRef.current) return
-        cardRef.current.style.setProperty('--rx', '0deg')
-        cardRef.current.style.setProperty('--ry', '0deg')
-        cardRef.current.style.setProperty('--mx', '50%')
-        cardRef.current.style.setProperty('--my', '50%')
-    }
     const rarityColorClass =
         card.rarity === 'legendary'
             ? styles.rarityLegendary
@@ -79,28 +55,25 @@ export default function GameCard({
                     ? styles.rarityRare
                     : styles.rarityCommon
 
-    const rootClasses = [
+    const rootClasses = cn(
         styles.divContainer,
         styles[card.rarity],
-        compact ? styles.compact : '',
-        onClick && !playedLabel ? styles.clickable : '',
-        selected ? styles.selected : '',
-        playedLabel ? styles.played : '',
-        glowVariant === 'player' ? styles.playerGlow : '',
-        glowVariant === 'opponent' ? styles.opponentGlow : ''
-    ]
-        .filter(Boolean)
-        .join(' ')
+        compact && styles.compact,
+        onClick && !playedLabel && styles.clickable,
+        selected && styles.selected,
+        Boolean(playedLabel) && styles.played,
+        glowVariant === 'player' && styles.playerGlow,
+        glowVariant === 'opponent' && styles.opponentGlow
+    )
 
     const TraitIcon = traitMeta.Icon
     const traitClassName = TRAIT_STYLE_CLASS[card.trait]
 
     return (
         <article
-            ref={cardRef}
             className={rootClasses}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
+            onMouseMove={playedLabel ? undefined : (event) => applyTilt3D(event, 18)}
+            onMouseLeave={resetTilt3D}
             onClick={playedLabel ? undefined : onClick}
             role={onClick ? 'button' : undefined}
             tabIndex={onClick && !playedLabel ? 0 : undefined}
@@ -193,7 +166,7 @@ export default function GameCard({
                                 aria-label={actionLabel}
                                 title={actionLabel}
                             >
-                                {actionDanger ? '×' : '+'}
+                                {actionDanger ? <CloseIcon size={14} /> : <AddIcon size={14} />}
                             </button>
                         )}
                     </div>

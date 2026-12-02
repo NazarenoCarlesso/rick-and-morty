@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router'
 import { BoltIcon, LocalFireDepartmentIcon, WaterDropIcon } from './Icons'
-import { useAppSelector } from '../redux'
+import { useAppSelector } from '@/redux'
 
 export default function NavBar() {
     const profile = useAppSelector((state) => state.progression.profile)

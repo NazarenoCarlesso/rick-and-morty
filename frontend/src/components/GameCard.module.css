@@ -426,17 +426,18 @@
 }
 
 .iconBtn {
-    display: grid;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 22px;
     height: 22px;
-    place-items: center;
     padding: 0;
     border: 1px solid rgba(80, 255, 150, 0.28);
     border-radius: 6px;
     background: rgba(14, 43, 27, 0.72);
     color: #8ebda0;
     cursor: pointer;
-    font: 700 15px/1 'Space Grotesk', sans-serif;
+    line-height: 0;
     transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
 }
 

@@ -1132,7 +1132,7 @@
 
 /* ===== Battle Arena ===== */
 .battle-page {
-  padding: 20px 32px 60px;
+  padding: 28px 32px 60px;
 }
 
 .battle-inner {
@@ -1143,21 +1143,6 @@
   gap: 24px;
   position: relative;
   z-index: 2;
-}
-
-.battle-lobby-header {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.battle-lobby-header h1 {
-  margin: 0 0 6px;
-  font-size: clamp(30px, 4vw, 44px);
-  color: #f2fff7;
 }
 
 .battle-presets-grid {
@@ -1887,19 +1872,6 @@
   align-items: center;
   gap: 24px;
   text-align: center;
-}
-
-.packs-rules-pill {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  padding: 10px 20px;
-  border-radius: 99px;
-  font-size: 13px;
-  background: rgba(8, 30, 18, 0.85);
-  border: 1px solid rgba(80, 255, 150, 0.3);
-  color: #cdebd8;
 }
 
 .pack-capsule {

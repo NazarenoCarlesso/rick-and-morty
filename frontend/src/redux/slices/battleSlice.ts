@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import type { MatchState, PlayTurnOutput, TurnResult } from '@rick-and-morty/shared'
-import { battleAdapter } from '../../adapters'
+import { battleAdapter } from '@/adapters'
 
 export interface BattleState {
     match: MatchState | null
