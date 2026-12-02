@@ -1,7 +1,5 @@
 import { NavLink } from 'react-router'
-import BoltIcon from '@mui/icons-material/Bolt'
-import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment'
-import WaterDropIcon from '@mui/icons-material/WaterDrop'
+import { BoltIcon, LocalFireDepartmentIcon, WaterDropIcon } from './Icons'
 import { useAppSelector } from '../redux'
 
 export default function NavBar() {

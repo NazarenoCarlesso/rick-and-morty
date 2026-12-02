@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
-import SaveIcon from '@mui/icons-material/Save'
 import {
     DECK_SIZE,
     MAX_DECK_COST,
@@ -11,7 +9,7 @@ import {
     type GameCard as GameCardType
 } from '@rick-and-morty/shared'
 import { resolveGameCards } from '../adapters'
-import { GameCard, PortalCarousel } from '../components'
+import { AutoFixHighIcon, GameCard, PortalCarousel, SaveIcon } from '../components'
 import { saveActiveDeck, useAppDispatch, useAppSelector } from '../redux'
 
 function autoOptimizeDeck(ownedCards: GameCardType[]): number[] {
@@ -235,7 +233,7 @@ export default function Deck() {
                         disabled={!validation.valid || !hasUnsavedChanges}
                         onClick={handleSave}
                     >
-                        <SaveIcon fontSize="small" />
+                        <SaveIcon size={20} />
                         <span>Save Squad</span>
                     </button>
                 </section>
@@ -323,7 +321,7 @@ export default function Deck() {
                                         className="btn g"
                                         onClick={handleAutoOptimize}
                                     >
-                                        <AutoFixHighIcon fontSize="small" />
+                                        <AutoFixHighIcon size={20} />
                                         <span>Auto-Optimize</span>
                                     </button>
                                     <Link className="btn" to="/packs">

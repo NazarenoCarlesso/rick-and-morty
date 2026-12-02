@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import SearchIcon from '@mui/icons-material/Search'
 import {
     DEFAULT_FAVORITES_FILTER,
     deriveGameCard,
@@ -11,7 +10,7 @@ import {
     type GameCard as GameCardType
 } from '@rick-and-morty/shared'
 import { resolveGameCards, resolveTopFeaturedEpisode, type TopEpisodeSummary } from '../adapters'
-import { GameCard, PortalCarousel, PortalSelect } from '../components'
+import { GameCard, PortalCarousel, PortalSelect, SearchIcon } from '../components'
 import { deleteFav, useAppDispatch, useAppSelector } from '../redux'
 
 type OrderChoice = FavoritesFilter['order'] | 'Power'
@@ -268,7 +267,7 @@ export default function Favorites() {
                 <section className="glass favorites-filter-bar" aria-label="Filter favorites">
                     <div className="favorites-filter-top">
                         <div className="favorites-search-wrap">
-                            <SearchIcon className="favorites-search-icon" aria-hidden="true" />
+                            <SearchIcon className="favorites-search-icon" />
                             <input
                                 type="search"
                                 className="favorites-search-input"

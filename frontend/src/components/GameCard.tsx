@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router'
-import BoltIcon from '@mui/icons-material/Bolt'
-import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment'
-import ShieldIcon from '@mui/icons-material/Shield'
 import type { CardTrait, GameCard as GameCardType } from '@rick-and-morty/shared'
+import { getTraitMeta } from '../utils/traits'
 import styles from './GameCard.module.css'
 
 export interface GameCardProps {
@@ -21,31 +19,10 @@ export interface GameCardProps {
     linkToDetail?: boolean
 }
 
-export function getTraitMeta(trait: CardTrait): {
-    label: string
-    description: string
-    className: string
-} {
-    switch (trait) {
-        case 'steady':
-            return {
-                label: 'Steady +1',
-                description: 'Constant +1 PWR in every clash.',
-                className: styles.traitSteady
-            }
-        case 'last_breath':
-            return {
-                label: 'Last Breath',
-                description: 'If defeated, grants +2 PWR carry-over to your next played card.',
-                className: styles.traitLastBreath
-            }
-        case 'chaos':
-            return {
-                label: 'Chaos +0..3',
-                description: 'Rolls +0 to +3 random PWR on reveal (+2 extra on Planet Squanch).',
-                className: styles.traitChaos
-            }
-    }
+const TRAIT_STYLE_CLASS: Record<CardTrait, string> = {
+    steady: styles.traitSteady,
+    last_breath: styles.traitLastBreath,
+    chaos: styles.traitChaos
 }
 
 export default function GameCard({
@@ -115,12 +92,8 @@ export default function GameCard({
         .filter(Boolean)
         .join(' ')
 
-    const TraitIcon =
-        card.trait === 'steady'
-            ? ShieldIcon
-            : card.trait === 'last_breath'
-                ? LocalFireDepartmentIcon
-                : BoltIcon
+    const TraitIcon = traitMeta.Icon
+    const traitClassName = TRAIT_STYLE_CLASS[card.trait]
 
     return (
         <article
@@ -194,7 +167,7 @@ export default function GameCard({
 
                 <div className={styles.metaRow}>
                     <span
-                        className={`${styles.traitPill} ${traitMeta.className}`}
+                        className={`${styles.traitPill} ${traitClassName}`}
                         title={traitMeta.description}
                     >
                         <TraitIcon className={styles.traitIcon} />

@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
 import { motion, useReducedMotion, type Variants } from 'motion/react'
-import StyleIcon from '@mui/icons-material/Style'
 import {
     DECK_SIZE,
     MAX_DECK_COST,
@@ -9,7 +8,7 @@ import {
     PORTAL_PACK_SIZE,
     STARTING_HP
 } from '@rick-and-morty/shared'
-import { BoosterPackIcon, CrossedSwordsIcon, Search } from '../components'
+import { BoosterPackIcon, CrossedSwordsIcon, Search, StyleIcon } from '../components'
 import { useAppSelector } from '../redux'
 
 const cardListVariants: Variants = {
@@ -85,7 +84,7 @@ export default function Home({ onSearch }: HomeProps) {
                     >
                         <div className="home-card-top">
                             <span className="home-card-icon" aria-hidden="true">
-                                <StyleIcon fontSize="small" />
+                                <StyleIcon size={20} />
                             </span>
                             <span className="home-card-badge">
                                 {deckCount}/{DECK_SIZE} CARDS · {MAX_DECK_COST} MAX ENERGY

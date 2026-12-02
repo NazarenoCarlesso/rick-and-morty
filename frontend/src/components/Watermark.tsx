@@ -1,4 +1,4 @@
-import CodeIcon from '@mui/icons-material/Code'
+import { CodeIcon } from './Icons'
 import styles from './Watermark.module.css'
 
 const DEVELOPER_NAME = 'Nazareno Carlesso'
@@ -16,7 +16,7 @@ export default function Watermark() {
                 ·
             </span>
             <span className={styles.author}>
-                <CodeIcon className={styles.codeIcon} aria-hidden="true" />
+                <CodeIcon className={styles.codeIcon} />
                 <span>{DEVELOPER_NAME}</span>
             </span>
         </aside>

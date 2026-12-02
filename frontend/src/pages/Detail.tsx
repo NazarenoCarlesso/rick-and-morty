@@ -1,21 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { motion, useReducedMotion } from 'motion/react'
-import BoltIcon from '@mui/icons-material/Bolt'
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
-import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import FavoriteIcon from '@mui/icons-material/Favorite'
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
-import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment'
-import ShieldIcon from '@mui/icons-material/Shield'
 import {
     MAX_CHARACTER_ID,
     deriveGameCard,
     type CharacterDetail
 } from '@rick-and-morty/shared'
 import { charactersAdapter } from '../adapters'
-import { CrossedSwordsIcon, getTraitMeta } from '../components'
+import {
+    BoltIcon,
+    ChevronLeftIcon,
+    ChevronRightIcon,
+    CrossedSwordsIcon,
+    FavoriteBorderIcon,
+    FavoriteIcon
+} from '../components'
 import { addFav, deleteFav, useAppDispatch, useAppSelector } from '../redux'
+import { getTraitMeta } from '../utils/traits'
 
 export default function Detail() {
     const { id } = useParams<{ id: string }>()
@@ -87,18 +88,8 @@ export default function Detail() {
 
     const gameCard = character ? deriveGameCard(character, character.episodeCount) : null
     const traitMeta = gameCard ? getTraitMeta(gameCard.trait) : null
-    const TraitIcon =
-        gameCard?.trait === 'steady'
-            ? ShieldIcon
-            : gameCard?.trait === 'last_breath'
-                ? LocalFireDepartmentIcon
-                : BoltIcon
-    const traitShortName =
-        gameCard?.trait === 'steady'
-            ? 'Steady'
-            : gameCard?.trait === 'last_breath'
-                ? 'Last Breath'
-                : 'Chaos'
+    const TraitIcon = traitMeta?.Icon ?? BoltIcon
+    const traitShortName = traitMeta?.shortName ?? 'Chaos'
 
     const handleToggleFavorite = (): void => {
         if (!character) return
@@ -232,9 +223,9 @@ export default function Detail() {
                                         transition={{ duration: 0.24, ease: 'easeOut' }}
                                     >
                                         {isFav ? (
-                                            <FavoriteIcon fontSize="small" />
+                                            <FavoriteIcon size={20} />
                                         ) : (
-                                            <FavoriteBorderIcon fontSize="small" />
+                                            <FavoriteBorderIcon size={20} />
                                         )}
                                     </motion.span>
                                 </button>
@@ -249,7 +240,7 @@ export default function Detail() {
                             aria-label="Previous character"
                             title="Previous character (←)"
                         >
-                            <ChevronLeftIcon />
+                            <ChevronLeftIcon size={24} />
                         </Link>
                         <div className="detail-portrait-frame">
                             <span className="detail-portal-glow" />
@@ -272,7 +263,7 @@ export default function Detail() {
                             aria-label="Next character"
                             title="Next character (→)"
                         >
-                            <ChevronRightIcon />
+                            <ChevronRightIcon size={24} />
                         </Link>
                     </div>
                 </div>

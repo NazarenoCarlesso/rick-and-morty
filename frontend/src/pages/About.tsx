@@ -1,7 +1,5 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import GitHubIcon from '@mui/icons-material/GitHub'
-import StarIcon from '@mui/icons-material/Star'
 import {
     DECK_SIZE,
     DUPLICATE_CARD_REFUND,
@@ -13,6 +11,7 @@ import {
     TURNS_PER_DIMENSION
 } from '@rick-and-morty/shared'
 import { adapters } from '../adapters'
+import { GitHubIcon, StarIcon } from '../components'
 
 const TECH_STACK: { name: string; role: string }[] = [
     {
@@ -116,7 +115,7 @@ export default function About() {
                             rel="noreferrer"
                         >
                             <span>Visit my GitHub</span>
-                            <GitHubIcon fontSize="small" />
+                            <GitHubIcon size={20} />
                         </a>
                     </article>
 
@@ -135,7 +134,7 @@ export default function About() {
                             rel="noreferrer"
                         >
                             <span>Explore the repo</span>
-                            <StarIcon fontSize="small" />
+                            <StarIcon size={20} />
                         </a>
                     </article>
                 </motion.section>

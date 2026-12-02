@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import SearchIcon from '@mui/icons-material/Search'
 import { MAX_CHARACTER_ID } from '@rick-and-morty/shared'
-import { CrossedSwordsIcon } from './Icons'
+import { CrossedSwordsIcon, SearchIcon } from './Icons'
 
 export interface SearchProps {
     onSearch: (character: number | string) => Promise<boolean>
@@ -47,7 +46,7 @@ export default function Search({ onSearch }: SearchProps) {
                 <div className="home-hero-controls">
                     <form className="home-search home-search-compact" onSubmit={handleSubmit}>
                         <label className="sr-only" htmlFor="character-search">Inspect character by ID</label>
-                        <SearchIcon className="home-search-icon" aria-hidden="true" />
+                        <SearchIcon className="home-search-icon" />
                         <input
                             id="character-search"
                             type="number"

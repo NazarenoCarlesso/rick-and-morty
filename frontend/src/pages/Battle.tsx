@@ -2,13 +2,6 @@ import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { motion, useReducedMotion } from 'motion/react'
 import ScrollContainer from 'react-indiana-drag-scroll'
-import BoltIcon from '@mui/icons-material/Bolt'
-import FlagIcon from '@mui/icons-material/Flag'
-import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment'
-import PersonIcon from '@mui/icons-material/Person'
-import PublicIcon from '@mui/icons-material/Public'
-import ReplayIcon from '@mui/icons-material/Replay'
-import SmartToyIcon from '@mui/icons-material/SmartToy'
 import {
     MAX_TURNS,
     OPPONENT_PRESETS,
@@ -19,7 +12,17 @@ import {
     getNextDimension,
     type PowerBreakdown
 } from '@rick-and-morty/shared'
-import { CrossedSwordsIcon, GameCard } from '../components'
+import {
+    BoltIcon,
+    CrossedSwordsIcon,
+    FlagIcon,
+    GameCard,
+    LocalFireDepartmentIcon,
+    PersonIcon,
+    PublicIcon,
+    ReplayIcon,
+    SmartToyIcon
+} from '../components'
 import {
     fetchProfile,
     playBattleTurn,
@@ -238,7 +241,7 @@ export default function Battle() {
                             Turn {match.currentTurn} / {MAX_TURNS}
                         </span>
                         <h2 className="battle-dimension-name">
-                            <PublicIcon fontSize="small" />
+                            <PublicIcon size={20} />
                             <span>{activeDimension.name}</span>
                         </h2>
                         <p className="battle-dimension-rule">
@@ -595,7 +598,7 @@ export default function Battle() {
 
                         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
                             <button type="button" className="btn" onClick={handleReset}>
-                                <ReplayIcon fontSize="small" />
+                                <ReplayIcon size={20} />
                                 <span>Play Again</span>
                             </button>
                             <Link className="btn g" to="/packs" onClick={handleReset}>
