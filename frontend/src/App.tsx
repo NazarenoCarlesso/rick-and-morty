@@ -9,7 +9,7 @@ import {
     useReducedMotion,
     type Transition
 } from 'motion/react'
-import { NavBar, Watermark } from '@/components'
+import { ErrorBoundary, NavBar, Watermark } from '@/components'
 import { fetchFavorites, fetchProfile, useAppDispatch } from '@/redux'
 import { AppRouter, getAmbientScene } from '@/router'
 import { cn } from '@/utils'
@@ -61,7 +61,9 @@ export default function App() {
                             exit={shouldReduceMotion ? PAGE_EXIT_REDUCED : PAGE_EXIT}
                             transition={pageTransition}
                         >
-                            <AppRouter location={location} />
+                            <ErrorBoundary key={pathname}>
+                                <AppRouter location={location} />
+                            </ErrorBoundary>
                         </m.div>
                     </AnimatePresence>
                     <Watermark />

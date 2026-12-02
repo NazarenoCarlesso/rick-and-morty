@@ -1,3 +1,4 @@
+export { default as ErrorBoundary, type ErrorBoundaryProps } from './ErrorBoundary'
 export {
     default as FeatureCard,
     type FeatureBadgeVariant,
