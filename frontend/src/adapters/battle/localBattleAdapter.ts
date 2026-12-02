@@ -2,6 +2,7 @@ import {
     OPPONENT_PRESETS,
     createMatch as createDomainMatch,
     playTurn as playDomainTurn,
+    surrenderMatch as surrenderDomainMatch,
     type BattleAdapter,
     type GameCard,
     type MatchState,
@@ -65,6 +66,18 @@ export function createLocalBattleAdapter({
             }
 
             return output
+        },
+
+        async surrenderMatch(matchId: string): Promise<MatchState> {
+            const current = matches.get(matchId)
+            if (!current) {
+                throw new Error('Match not found')
+            }
+
+            const finished = surrenderDomainMatch(current)
+            matches.set(matchId, finished)
+            await progression.recordMatchResult('opponent', 'surrender')
+            return finished
         }
     }
 }

@@ -1,5 +1,5 @@
 import { DomainError } from '../errors.js'
-import type { MatchWinner, RandomFn } from '../battle/types.js'
+import type { MatchEndReason, MatchWinner, RandomFn } from '../battle/types.js'
 import type { GameCard } from '../cards/types.js'
 import { MAX_CHARACTER_ID } from '../characters/constants.js'
 import { validateDeck, validateDeckOwnership } from '../decks/deck.js'
@@ -39,8 +39,17 @@ export function createInitialProfile(): PlayerProfile {
 
 export function calculateMatchReward(
     winner: MatchWinner,
-    nextStreak: number
+    nextStreak: number,
+    endReason?: MatchEndReason
 ): MatchRewardBreakdown {
+    if (endReason === 'surrender') {
+        return {
+            baseReward: 0,
+            streakBonus: 0,
+            totalReward: 0
+        }
+    }
+
     if (winner === 'player') {
         const streakBonus = nextStreak >= STREAK_BONUS_THRESHOLD ? STREAK_BONUS_REWARD : 0
         return {
@@ -67,10 +76,11 @@ export function calculateMatchReward(
 
 export function applyMatchResult(
     profile: PlayerProfile,
-    winner: MatchWinner
+    winner: MatchWinner,
+    endReason?: MatchEndReason
 ): MatchRewardResult {
     const nextStreak = winner === 'player' ? profile.stats.currentStreak + 1 : 0
-    const reward = calculateMatchReward(winner, nextStreak)
+    const reward = calculateMatchReward(winner, nextStreak, endReason)
 
     const nextProfile: PlayerProfile = {
         ...profile,

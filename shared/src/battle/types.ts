@@ -3,7 +3,7 @@ import type { Synergy } from '../decks/types.js'
 
 export type MatchWinner = 'player' | 'opponent' | 'draw'
 export type MatchStatus = 'in_progress' | 'finished'
-export type MatchEndReason = 'ko' | 'deck_exhausted' | null
+export type MatchEndReason = 'ko' | 'deck_exhausted' | 'surrender' | null
 export type DimensionEffectId =
     | 'boost_humans'
     | 'boost_aliens'
@@ -79,4 +79,5 @@ export interface PlayTurnOutput {
 export interface BattleAdapter {
     createMatch(opponentPresetId?: string): Promise<MatchState>
     playTurn(matchId: string, cardId: number): Promise<PlayTurnOutput>
+    surrenderMatch(matchId: string): Promise<MatchState>
 }

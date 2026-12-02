@@ -60,3 +60,20 @@ export const playTurnHandler = async (
         next(error)
     }
 }
+
+export const surrenderMatchHandler = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+): Promise<void> => {
+    try {
+        const match = await battleService.surrenderMatch(String(req.params.id))
+        if (!match) {
+            res.status(404).json({ error: 'Match not found' })
+            return
+        }
+        res.status(200).json(match)
+    } catch (error) {
+        next(error)
+    }
+}

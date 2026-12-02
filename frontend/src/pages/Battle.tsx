@@ -25,6 +25,7 @@ import {
     playBattleTurn,
     resetBattle,
     startBattleMatch,
+    surrenderBattleMatch,
     useAppDispatch,
     useAppSelector
 } from '../redux'
@@ -62,6 +63,11 @@ export default function Battle() {
     const handlePlayCard = (cardId: number): void => {
         if (!match || match.status !== 'in_progress' || status === 'loading') return
         dispatch(playBattleTurn({ matchId: match.id, cardId }))
+    }
+
+    const handleSurrender = (): void => {
+        if (!match || match.status !== 'in_progress' || status === 'loading') return
+        dispatch(surrenderBattleMatch(match.id))
     }
 
     const handleReset = (): void => {
@@ -175,7 +181,7 @@ export default function Battle() {
 
     const rewardSummary =
         isFinished && match.winner
-            ? calculateMatchReward(match.winner, currentStreak)
+            ? calculateMatchReward(match.winner, currentStreak, match.endReason ?? undefined)
             : null
 
     return (
@@ -467,8 +473,9 @@ export default function Battle() {
                             <button
                                 type="button"
                                 className="battle-surrender-btn"
-                                disabled
-                                title="Surrender — coming soon"
+                                disabled={status === 'loading'}
+                                onClick={handleSurrender}
+                                title="Forfeit this match (0 PF reward)"
                             >
                                 <FlagIcon className="battle-surrender-icon" />
                                 <span>Surrender</span>
@@ -515,7 +522,11 @@ export default function Battle() {
                             }`}
                             style={{ alignSelf: 'center' }}
                         >
-                            {match.endReason === 'ko' ? 'KO Finish' : 'Deck Exhausted · Turn 8'}
+                            {match.endReason === 'ko'
+                                ? 'KO Finish'
+                                : match.endReason === 'surrender'
+                                    ? 'Surrendered'
+                                    : 'Deck Exhausted · Turn 8'}
                         </span>
                         <motion.h2
                             className={`wm battle-finish-title battle-finish-${match.winner ?? 'draw'}`}

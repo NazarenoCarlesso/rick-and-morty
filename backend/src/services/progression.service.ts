@@ -3,6 +3,7 @@ import {
     applyMatchResult,
     openPortalPack,
     updateActiveDeck,
+    type MatchEndReason,
     type MatchRewardResult,
     type MatchWinner,
     type OpenPackResult,
@@ -35,9 +36,12 @@ export const progressionService = {
         return progressionRepository.save(updated)
     },
 
-    async recordMatchResult(winner: MatchWinner): Promise<MatchRewardResult> {
+    async recordMatchResult(
+        winner: MatchWinner,
+        endReason?: MatchEndReason
+    ): Promise<MatchRewardResult> {
         const current = await progressionRepository.get()
-        const result = applyMatchResult(current, winner)
+        const result = applyMatchResult(current, winner, endReason)
         await progressionRepository.save(result.profile)
         return result
     }

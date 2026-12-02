@@ -276,3 +276,16 @@ export function playTurn(
 
     return { match: nextMatch, turnResult }
 }
+
+export function surrenderMatch(match: MatchState): MatchState {
+    if (match.status !== 'in_progress') {
+        throw new DomainError('MATCH_FINISHED', 'Match is already finished')
+    }
+
+    return {
+        ...match,
+        status: 'finished',
+        endReason: 'surrender',
+        winner: 'opponent'
+    }
+}

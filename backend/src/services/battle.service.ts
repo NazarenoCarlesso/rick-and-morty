@@ -3,6 +3,7 @@ import {
     OPPONENT_PRESETS,
     createMatch,
     playTurn,
+    surrenderMatch,
     type MatchRewardBreakdown,
     type MatchState,
     type OpponentPreset,
@@ -65,5 +66,16 @@ export const battleService = {
         }
 
         return { match, turnResult, reward }
+    },
+
+    async surrenderMatch(matchId: string): Promise<MatchState | null> {
+        const current = await battleRepository.findById(matchId)
+        if (!current) return null
+
+        const finished = surrenderMatch(current)
+        await battleRepository.save(finished)
+        await progressionService.recordMatchResult('opponent', 'surrender')
+
+        return finished
     }
 }

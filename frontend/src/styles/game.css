@@ -1507,6 +1507,17 @@
   transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 
+.battle-surrender-btn:hover:not(:disabled) {
+  border-color: rgba(248, 113, 113, 0.72);
+  background: rgba(127, 29, 29, 0.48);
+  color: #fecaca;
+  box-shadow: 0 0 14px rgba(248, 113, 113, 0.28);
+}
+
+.battle-surrender-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 .battle-surrender-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;

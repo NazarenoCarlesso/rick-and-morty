@@ -1,4 +1,4 @@
-import type { MatchWinner } from '../battle/types.js'
+import type { MatchEndReason, MatchWinner } from '../battle/types.js'
 
 export interface PlayerStats {
     wins: number
@@ -38,5 +38,5 @@ export interface ProgressionAdapter {
     getProfile(): Promise<PlayerProfile>
     openPack(): Promise<OpenPackResult>
     saveDeck(cardIds: number[]): Promise<PlayerProfile>
-    recordMatchResult(winner: MatchWinner): Promise<MatchRewardResult>
+    recordMatchResult(winner: MatchWinner, endReason?: MatchEndReason): Promise<MatchRewardResult>
 }

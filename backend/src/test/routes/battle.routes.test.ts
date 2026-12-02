@@ -113,4 +113,30 @@ describe('Battle routes', () => {
             INITIAL_PORTAL_FLUID + latest.reward.totalReward
         )
     })
+
+    it('surrenders an in-progress match with 0 PF reward, records a loss, and blocks re-surrender', async () => {
+        const created = await agent
+            .post('/api/battle/matches')
+            .send({ opponentPresetId: 'smith-family' })
+        assert.equal(created.status, 201)
+        const matchId: string = created.body.id
+
+        const surrendered = await agent.post(`/api/battle/matches/${matchId}/surrender`)
+        assert.equal(surrendered.status, 200)
+        assert.equal(surrendered.body.status, 'finished')
+        assert.equal(surrendered.body.endReason, 'surrender')
+        assert.equal(surrendered.body.winner, 'opponent')
+
+        const profileAfter = await agent.get('/api/progression/profile')
+        assert.equal(profileAfter.body.portalFluid, INITIAL_PORTAL_FLUID)
+        assert.equal(profileAfter.body.stats.losses, 1)
+        assert.equal(profileAfter.body.stats.currentStreak, 0)
+
+        const secondSurrender = await agent.post(`/api/battle/matches/${matchId}/surrender`)
+        assert.equal(secondSurrender.status, 409)
+        assert.equal(secondSurrender.body.code, 'MATCH_FINISHED')
+
+        const missing = await agent.post('/api/battle/matches/non-existent/surrender')
+        assert.equal(missing.status, 404)
+    })
 })

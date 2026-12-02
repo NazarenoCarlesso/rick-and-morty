@@ -6,14 +6,17 @@ import {
     LAST_BREATH_BONUS,
     MAX_TURNS,
     STARTING_HP,
+    applyMatchResult,
     chooseAiCard,
+    createInitialProfile,
     createMatch,
     getActiveDimension,
     getDimensionBonus,
     getNextDimension,
     getTraitBonus,
     isDomainError,
-    playTurn
+    playTurn,
+    surrenderMatch
 } from '../../dist/index.js'
 import { makeGameCard, makeValidDeck } from '../fixtures/gameFixtures.js'
 
@@ -198,5 +201,35 @@ describe('shared/battle', () => {
         assert.equal(chooseAiCard(cards, invertDim, [], 0).id, 1)
         assert.equal(chooseAiCard(cards, normalDim, [], 0).id, 2)
         assert.throws(() => chooseAiCard([], normalDim, [], 0), /No available cards/)
+    })
+
+    it('surrenders an in-progress match with opponent as winner and awards 0 PF', () => {
+        const match = createMatch({
+            id: 'match-surrender',
+            playerDeck: makeValidDeck(1),
+            opponentDeck: makeValidDeck(100),
+            rng: () => 0
+        })
+
+        const finished = surrenderMatch(match)
+        assert.equal(finished.status, 'finished')
+        assert.equal(finished.endReason, 'surrender')
+        assert.equal(finished.winner, 'opponent')
+
+        assert.throws(
+            () => surrenderMatch(finished),
+            (err) => isDomainError(err) && err.code === 'MATCH_FINISHED'
+        )
+
+        const profile = {
+            ...createInitialProfile(),
+            stats: { wins: 3, losses: 0, draws: 0, currentStreak: 3, bestStreak: 3 }
+        }
+        const { profile: updated, reward } = applyMatchResult(profile, 'opponent', 'surrender')
+        assert.equal(reward.totalReward, 0)
+        assert.equal(updated.portalFluid, profile.portalFluid)
+        assert.equal(updated.stats.losses, 1)
+        assert.equal(updated.stats.currentStreak, 0)
+        assert.equal(updated.stats.bestStreak, 3)
     })
 })
