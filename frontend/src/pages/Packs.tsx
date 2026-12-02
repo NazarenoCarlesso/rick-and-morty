@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import {
     DUPLICATE_CARD_REFUND,
     PORTAL_PACK_COST,
@@ -8,18 +8,46 @@ import {
     type GameCard as GameCardType
 } from '@rick-and-morty/shared'
 import { resolveGameCards } from '../adapters'
-import { BoosterPackIcon, GameCard } from '../components'
+import { GameCard } from '../components'
 import { openPack, useAppDispatch, useAppSelector } from '../redux'
 
 export default function Packs() {
     const dispatch = useAppDispatch()
+    const shouldReduceMotion = useReducedMotion()
     const { profile, lastPackResult, error } = useAppSelector((state) => state.progression)
 
     const [opening, setOpening] = useState(false)
     const [revealedCards, setRevealedCards] = useState<GameCardType[]>([])
+    const [shaking, setShaking] = useState(false)
+    const packRef = useRef<HTMLDivElement>(null)
+
+    const handlePackMouseMove = (event: MouseEvent<HTMLDivElement>) => {
+        if (!packRef.current) return
+        const rect = packRef.current.getBoundingClientRect()
+        if (rect.width === 0 || rect.height === 0) return
+
+        const x = (event.clientX - rect.left) / rect.width
+        const y = (event.clientY - rect.top) / rect.height
+        const rotateX = ((0.5 - y) * 14).toFixed(2)
+        const rotateY = ((x - 0.5) * 14).toFixed(2)
+
+        packRef.current.style.setProperty('--rx', `${rotateX}deg`)
+        packRef.current.style.setProperty('--ry', `${rotateY}deg`)
+        packRef.current.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`)
+        packRef.current.style.setProperty('--my', `${(y * 100).toFixed(1)}%`)
+    }
+
+    const handlePackMouseLeave = () => {
+        if (!packRef.current) return
+        packRef.current.style.setProperty('--rx', '0deg')
+        packRef.current.style.setProperty('--ry', '0deg')
+        packRef.current.style.setProperty('--mx', '50%')
+        packRef.current.style.setProperty('--my', '50%')
+    }
 
     const portalFluid = profile?.portalFluid ?? 0
     const canAfford = portalFluid >= PORTAL_PACK_COST
+    const missingPf = Math.max(0, PORTAL_PACK_COST - portalFluid)
 
     const pulledKey = lastPackResult?.pulledCardIds.join(',') ?? ''
 
@@ -41,7 +69,14 @@ export default function Packs() {
     }, [pulledKey, lastPackResult])
 
     const handleOpenPack = async (): Promise<void> => {
-        if (!canAfford || opening) return
+        if (opening) return
+        if (!canAfford) {
+            if (!shouldReduceMotion) {
+                setShaking(false)
+                requestAnimationFrame(() => setShaking(true))
+            }
+            return
+        }
         setOpening(true)
         await dispatch(openPack())
         setOpening(false)
@@ -64,7 +99,7 @@ export default function Packs() {
                         <span>|</span>
                         <span>
                             Contains:{' '}
-                            <strong style={{ color: '#fde047' }}>
+                            <strong style={{ color: '#bef264' }}>
                                 {PORTAL_PACK_SIZE} Cards (1 Featured Guaranteed)
                             </strong>
                         </span>
@@ -76,40 +111,70 @@ export default function Packs() {
                     </div>
                 </header>
 
-                <motion.div
-                    className="pack-capsule"
-                    whileHover={canAfford ? { scale: 1.03, y: -4 } : undefined}
-                    transition={{ duration: 0.25 }}
+                <div
+                    ref={packRef}
+                    className={`pack-capsule${canAfford && !opening ? ' pack-capsule-ready' : ''}${
+                        shaking ? ' pack-capsule-shake' : ''
+                    }`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={
+                        canAfford
+                            ? `Open Portal Pack - Series 1 (${PORTAL_PACK_COST} PF)`
+                            : `Portal Pack locked — need ${missingPf} more Portal Fluid`
+                    }
+                    onMouseMove={handlePackMouseMove}
+                    onMouseLeave={handlePackMouseLeave}
+                    onAnimationEnd={() => setShaking(false)}
+                    onClick={() => void handleOpenPack()}
+                    onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault()
+                            void handleOpenPack()
+                        }
+                    }}
                 >
+                    <div className="pack-sheen" aria-hidden="true" />
+
                     <div className="pack-capsule-top">
-                        <span>SERIES 1</span>
-                        <span>{PORTAL_PACK_SIZE} CARDS</span>
+                        <span className="pack-series-label">Series 1</span>
+                        <span className="pack-cards-label">{PORTAL_PACK_SIZE} Cards</span>
                     </div>
 
-                    <div className="pack-vortex" aria-hidden="true">
-                        <div className="pack-vortex-inner">
-                            <BoosterPackIcon size={34} />
+                    <div className="pack-vortex-area" aria-hidden="true">
+                        <div className="pack-ambient-aura" />
+                        <div className="pack-ring-outer" />
+                        <div className="pack-core">
+                            <div className="pack-ticket-icon">
+                                <svg
+                                    className="pack-ticket-star"
+                                    viewBox="0 0 24 24"
+                                    fill="currentColor"
+                                >
+                                    <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+                                </svg>
+                            </div>
                         </div>
+                        <span className="pack-sparkle-dot pack-dot-1" />
+                        <span className="pack-sparkle-dot pack-dot-2" />
+                        <span className="pack-sparkle-dot pack-dot-3" />
                     </div>
 
-                    <div>
-                        <div className="wm" style={{ fontSize: 22 }}>
-                            PORTAL PACK
-                        </div>
-                        <div style={{ fontSize: 12, color: '#9fd8b4', marginTop: 4 }}>
-                            Multiverse Edition
-                        </div>
+                    <div className="pack-titles">
+                        <div className="pack-title">PORTAL PACK</div>
+                        <div className="pack-subtitle">Multiverse Edition</div>
                     </div>
 
-                    <span className="home-card-badge">1 Guaranteed Featured</span>
-                </motion.div>
+                    <span className="pack-guaranteed-badge">1 Guaranteed Featured</span>
+                </div>
 
                 <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
                     <button
                         type="button"
-                        className="btn"
-                        disabled={!canAfford || opening}
-                        onClick={handleOpenPack}
+                        className={`btn${!canAfford ? ' btn-locked' : ''}`}
+                        disabled={opening}
+                        aria-disabled={!canAfford || opening}
+                        onClick={() => void handleOpenPack()}
                     >
                         {opening
                             ? 'Opening Portal...'
@@ -148,9 +213,17 @@ export default function Packs() {
                                 return (
                                     <motion.div
                                         key={`${pulledKey}-${card.id}`}
-                                        initial={{ opacity: 0, y: 18 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        transition={{ delay: idx * 0.08 }}
+                                        initial={
+                                            shouldReduceMotion
+                                                ? false
+                                                : { opacity: 0, y: 16, scale: 0.92 }
+                                        }
+                                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                                        transition={{
+                                            duration: shouldReduceMotion ? 0 : 0.28,
+                                            delay: shouldReduceMotion ? 0 : idx * 0.06,
+                                            ease: [0.22, 1, 0.36, 1]
+                                        }}
                                     >
                                         <GameCard
                                             card={card}

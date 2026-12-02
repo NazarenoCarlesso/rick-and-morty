@@ -74,3 +74,7 @@ export const charactersAdapter = adapters.characters
 export const progressionAdapter = adapters.progression
 export const battleAdapter = adapters.battle
 export const resolveGameCards = adapters.resolveGameCards
+export {
+    resolveTopFeaturedEpisode,
+    type TopEpisodeSummary
+} from './characters/resolveTopEpisode'

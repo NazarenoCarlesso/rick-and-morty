@@ -87,7 +87,7 @@ export default function App() {
                     {nav}
                     <AnimatePresence mode="wait" initial={false}>
                         <motion.div
-                            key={location.pathname}
+                            key={ambientScene}
                             initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: -8 }}

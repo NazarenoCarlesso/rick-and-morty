@@ -146,6 +146,20 @@ body {
   box-shadow: 0 0 36px #39ff88aa
 }
 
+.btn:active:not(:disabled):not(.btn-locked) {
+  transform: translateY(0) scale(0.97);
+  filter: brightness(0.94);
+  transition-duration: .08s
+}
+
+.btn:disabled,
+.btn:disabled:hover {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none
+}
+
 .btn.g {
   background: transparent;
   color: #7dff9f;

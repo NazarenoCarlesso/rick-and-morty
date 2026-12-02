@@ -1,9 +1,14 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
+import ScrollContainer from 'react-indiana-drag-scroll'
 import BoltIcon from '@mui/icons-material/Bolt'
+import FlagIcon from '@mui/icons-material/Flag'
+import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment'
+import PersonIcon from '@mui/icons-material/Person'
 import PublicIcon from '@mui/icons-material/Public'
 import ReplayIcon from '@mui/icons-material/Replay'
+import SmartToyIcon from '@mui/icons-material/SmartToy'
 import {
     MAX_TURNS,
     OPPONENT_PRESETS,
@@ -14,7 +19,7 @@ import {
     getNextDimension,
     type PowerBreakdown
 } from '@rick-and-morty/shared'
-import { GameCard, Portal } from '../components'
+import { CrossedSwordsIcon, GameCard } from '../components'
 import {
     fetchProfile,
     playBattleTurn,
@@ -23,6 +28,9 @@ import {
     useAppDispatch,
     useAppSelector
 } from '../redux'
+
+const PUBLIC_API_URL = import.meta.env.VITE_RICK_AND_MORTY_API_URL || 'https://rickandmortyapi.com'
+const WIN_REWARD_PF = calculateMatchReward('player', 0).baseReward
 
 function formatBreakdown(b: PowerBreakdown): string {
     const parts = [`Base ${b.basePower}`]
@@ -35,6 +43,7 @@ function formatBreakdown(b: PowerBreakdown): string {
 
 export default function Battle() {
     const dispatch = useAppDispatch()
+    const shouldReduceMotion = useReducedMotion()
     const { match, lastTurnResult, status, error } = useAppSelector((state) => state.battle)
     const profile = useAppSelector((state) => state.progression.profile)
 
@@ -62,17 +71,26 @@ export default function Battle() {
     if (!match) {
         return (
             <main className="r battle-page">
-                <Portal position="left" />
-                <Portal position="right" />
-
                 <div className="battle-inner">
-                    <header className="about-heading">
+                    <header className="battle-lobby-header">
                         <p className="about-eyebrow">Multiverse Battle Arena</p>
                         <h1>Choose Your Rival</h1>
-                        <p>
-                            20 HP per player · 8 turns max · Dimensions rotate every {TURNS_PER_DIMENSION} turns.
-                            Deal direct HP damage by overpowering your rival.
-                        </p>
+                        <div className="packs-rules-pill">
+                            <span>
+                                Health: <strong style={{ color: '#ff8585' }}>{STARTING_HP} HP</strong>
+                            </span>
+                            <span>|</span>
+                            <span>
+                                Match: <strong style={{ color: '#39ff88' }}>{MAX_TURNS} Turns Max</strong>
+                            </span>
+                            <span>|</span>
+                            <span>
+                                Dimensions:{' '}
+                                <strong style={{ color: '#bef264' }}>
+                                    Rotate Every {TURNS_PER_DIMENSION} Turns
+                                </strong>
+                            </span>
+                        </div>
                     </header>
 
                     {error && (
@@ -84,28 +102,48 @@ export default function Battle() {
                     <section className="battle-presets-grid" aria-label="Rival presets">
                         {OPPONENT_PRESETS.map((preset) => (
                             <article key={preset.id} className="glass h battle-preset-card">
-                                <span className="home-card-badge home-card-badge-danger">
-                                    {STARTING_HP} HP RIVAL
-                                </span>
+                                <div className="home-card-top">
+                                    <div className="battle-rival-avatars" aria-hidden="true">
+                                        {preset.cardIds.slice(0, 3).map((cardId) => (
+                                            <span key={cardId} className="battle-rival-avatar">
+                                                <img
+                                                    src={`${PUBLIC_API_URL}/api/character/avatar/${cardId}.jpeg`}
+                                                    alt=""
+                                                    loading="lazy"
+                                                    onError={(event) => {
+                                                        event.currentTarget.style.display = 'none'
+                                                    }}
+                                                />
+                                            </span>
+                                        ))}
+                                    </div>
+                                    <span className="home-card-badge home-card-badge-danger">
+                                        {STARTING_HP} HP Rival
+                                    </span>
+                                </div>
+
                                 <h2>{preset.name}</h2>
                                 <p>{preset.description}</p>
-                                <button
-                                    type="button"
-                                    className="btn"
-                                    disabled={status === 'loading'}
-                                    onClick={() => handleStartMatch(preset.id)}
-                                >
-                                    <BoltIcon
-                                        fontSize="small"
-                                        style={{ verticalAlign: 'middle', marginRight: 4 }}
-                                    />
-                                    {status === 'loading' ? 'Opening Portal...' : 'Start Duel'}
-                                </button>
+
+                                <div className="home-card-footer">
+                                    <span className="home-card-meta">+{WIN_REWARD_PF} PF Win</span>
+                                    <button
+                                        type="button"
+                                        className="btn home-card-button"
+                                        disabled={status === 'loading'}
+                                        onClick={() => handleStartMatch(preset.id)}
+                                    >
+                                        <CrossedSwordsIcon size={15} />
+                                        <span>
+                                            {status === 'loading' ? 'Opening...' : 'Start Duel'}
+                                        </span>
+                                    </button>
+                                </div>
                             </article>
                         ))}
                     </section>
 
-                    <div style={{ textAlign: 'center', marginTop: 8 }}>
+                    <div style={{ textAlign: 'center', marginTop: 12 }}>
                         <button
                             type="button"
                             className="btn g"
@@ -132,21 +170,37 @@ export default function Battle() {
         match.turns.map((turn) => [turn.playerCard.id, turn.turn])
     )
 
+    const currentStreak = profile?.stats.currentStreak ?? 0
+    const isHotStreak = currentStreak >= 5
+
     const rewardSummary =
         isFinished && match.winner
-            ? calculateMatchReward(match.winner, profile?.stats.currentStreak ?? 0)
+            ? calculateMatchReward(match.winner, currentStreak)
             : null
 
     return (
         <main className="r battle-page">
             <div className="battle-inner">
                 <section className="battle-hud" aria-label="Battle status">
-                    <div className="glass battle-hp-card">
+                    <div className="glass battle-hp-card battle-hp-card-player">
                         <div className="battle-hp-top">
-                            <span>YOU (Active Squad)</span>
-                            <span className="battle-score-player">
-                                {match.playerHp} / {STARTING_HP} HP
+                            <span className="battle-side-name battle-side-player">
+                                <PersonIcon className="battle-side-icon" />
+                                <span>YOU (Active Squad)</span>
                             </span>
+                            <motion.span
+                                key={`php-${match.playerHp}`}
+                                className="battle-score-player"
+                                initial={false}
+                                animate={
+                                    shouldReduceMotion || match.playerHp === STARTING_HP
+                                        ? { scale: 1 }
+                                        : { scale: [1, 1.24, 1] }
+                                }
+                                transition={{ duration: 0.32, ease: 'easeOut' }}
+                            >
+                                {match.playerHp} / {STARTING_HP} HP
+                            </motion.span>
                         </div>
                         <div className="battle-hp-bar">
                             <div
@@ -154,19 +208,19 @@ export default function Battle() {
                                 style={{ width: `${playerHpPct}%` }}
                             />
                         </div>
-                        <div className="deck-synergies">
+                        <div className="battle-synergies-row">
                             {match.playerSynergies.map((syn) => (
                                 <span
                                     key={syn.id}
-                                    className={`synergy-pill ${
-                                        syn.type === 'origin' ? 'synergy-pill-origin' : ''
+                                    className={`battle-syn-tag ${
+                                        syn.type === 'origin' ? 'battle-syn-origin' : ''
                                     }`}
                                 >
                                     {syn.label}
                                 </span>
                             ))}
                             {match.playerCarryOverBonus > 0 && (
-                                <span className="synergy-pill synergy-pill-origin">
+                                <span className="battle-syn-tag battle-syn-origin">
                                     Last Breath +{match.playerCarryOverBonus} PWR Next
                                 </span>
                             )}
@@ -178,13 +232,13 @@ export default function Battle() {
                             Turn {match.currentTurn} / {MAX_TURNS}
                         </span>
                         <h2 className="battle-dimension-name">
-                            <PublicIcon
-                                fontSize="small"
-                                style={{ verticalAlign: 'middle', marginRight: 6 }}
-                            />
-                            {activeDimension.name}
+                            <PublicIcon fontSize="small" />
+                            <span>{activeDimension.name}</span>
                         </h2>
-                        <p className="battle-dimension-rule">{activeDimension.description}</p>
+                        <p className="battle-dimension-rule">
+                            <span className="battle-rule-prefix">Active Rule:</span>{' '}
+                            <strong>{activeDimension.description}</strong>
+                        </p>
                         {nextDimension && (
                             <span className="battle-next-dim">
                                 NEXT: {nextDimension.name} (in {turnsUntilRotation} turn
@@ -193,11 +247,24 @@ export default function Battle() {
                         )}
                     </div>
 
-                    <div className="glass battle-hp-card">
+                    <div className="glass battle-hp-card battle-hp-card-opponent">
                         <div className="battle-hp-top">
-                            <span>RIVAL: {match.opponentName}</span>
-                            <span className="battle-score-opponent">
+                            <motion.span
+                                key={`ohp-${match.opponentHp}`}
+                                className="battle-score-opponent"
+                                initial={false}
+                                animate={
+                                    shouldReduceMotion || match.opponentHp === STARTING_HP
+                                        ? { scale: 1 }
+                                        : { scale: [1, 1.24, 1] }
+                                }
+                                transition={{ duration: 0.32, ease: 'easeOut' }}
+                            >
                                 {match.opponentHp} / {STARTING_HP} HP
+                            </motion.span>
+                            <span className="battle-side-name battle-side-opponent">
+                                <SmartToyIcon className="battle-side-icon" />
+                                <span>RIVAL: {match.opponentName}</span>
                             </span>
                         </div>
                         <div className="battle-hp-bar">
@@ -206,12 +273,14 @@ export default function Battle() {
                                 style={{ width: `${opponentHpPct}%` }}
                             />
                         </div>
-                        <div className="deck-synergies">
+                        <div className="battle-synergies-row battle-synergies-row-right">
                             {match.opponentSynergies.map((syn) => (
                                 <span
                                     key={syn.id}
-                                    className={`synergy-pill ${
-                                        syn.type === 'origin' ? 'synergy-pill-origin' : ''
+                                    className={`battle-syn-tag ${
+                                        syn.type === 'origin'
+                                            ? 'battle-syn-origin'
+                                            : 'battle-syn-opponent'
                                     }`}
                                 >
                                     {syn.label}
@@ -231,9 +300,37 @@ export default function Battle() {
                     {lastTurnResult ? (
                         <motion.div
                             key={`p-${lastTurnResult.turn}`}
-                            initial={{ opacity: 0, x: -24 }}
-                            animate={{ opacity: 1, x: 0 }}
+                            className={`battle-clash-card-wrap battle-clash-card-player ${
+                                lastTurnResult.winner === 'player'
+                                    ? 'battle-card-winner'
+                                    : lastTurnResult.winner === 'opponent'
+                                        ? 'battle-card-loser'
+                                        : ''
+                            }`}
+                            initial={shouldReduceMotion ? false : { opacity: 0, x: -24, scale: 0.96 }}
+                            animate={{
+                                opacity: lastTurnResult.winner === 'opponent' ? 0.62 : 1,
+                                x: 0,
+                                scale:
+                                    lastTurnResult.winner === 'player'
+                                        ? 1.04
+                                        : lastTurnResult.winner === 'opponent'
+                                            ? 0.94
+                                            : 1
+                            }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
                         >
+                            {lastTurnResult.winner !== 'draw' && (
+                                <span
+                                    className={`battle-outcome-pill ${
+                                        lastTurnResult.winner === 'player'
+                                            ? 'battle-outcome-win'
+                                            : 'battle-outcome-loss'
+                                    }`}
+                                >
+                                    {lastTurnResult.winner === 'player' ? 'Winner' : 'Defeated'}
+                                </span>
+                            )}
                             <GameCard
                                 card={lastTurnResult.playerCard}
                                 glowVariant="player"
@@ -241,8 +338,9 @@ export default function Battle() {
                             />
                         </motion.div>
                     ) : (
-                        <div className="battle-clash-placeholder">
-                            Select a card from your squad below to launch Turn 1.
+                        <div className="battle-clash-placeholder battle-clash-placeholder-player">
+                            <span className="battle-slot-tag battle-slot-tag-player">Your Play</span>
+                            <p>Select a card from your squad below to launch Turn 1.</p>
                         </div>
                     )}
 
@@ -262,12 +360,15 @@ export default function Battle() {
                                     </span>
                                 </div>
                                 <p className="battle-breakdown-line">
-                                    You: {formatBreakdown(lastTurnResult.playerBreakdown)}
+                                    <span className="battle-breakdown-you">You:</span>{' '}
+                                    {formatBreakdown(lastTurnResult.playerBreakdown)}
                                 </p>
                                 <p className="battle-breakdown-line">
-                                    Rival: {formatBreakdown(lastTurnResult.opponentBreakdown)}
+                                    <span className="battle-breakdown-rival">Rival:</span>{' '}
+                                    {formatBreakdown(lastTurnResult.opponentBreakdown)}
                                 </p>
-                                <p
+                                <motion.p
+                                    key={`dmg-${lastTurnResult.turn}`}
                                     className={`battle-damage-banner ${
                                         lastTurnResult.winner === 'player'
                                             ? 'battle-damage-win'
@@ -275,13 +376,22 @@ export default function Battle() {
                                                 ? 'battle-damage-loss'
                                                 : 'battle-damage-draw'
                                     }`}
+                                    initial={
+                                        shouldReduceMotion ? false : { opacity: 0, scale: 0.78, y: 6 }
+                                    }
+                                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                                    transition={
+                                        shouldReduceMotion
+                                            ? { duration: 0 }
+                                            : { type: 'spring', stiffness: 380, damping: 20 }
+                                    }
                                 >
                                     {lastTurnResult.winner === 'player'
                                         ? `-${lastTurnResult.damage} HP INFLICTED!`
                                         : lastTurnResult.winner === 'opponent'
                                             ? `-${lastTurnResult.damage} HP TAKEN!`
                                             : 'CLASH TIED · 0 DAMAGE'}
-                                </p>
+                                </motion.p>
                             </>
                         ) : (
                             <>
@@ -299,9 +409,37 @@ export default function Battle() {
                     {lastTurnResult ? (
                         <motion.div
                             key={`o-${lastTurnResult.turn}`}
-                            initial={{ opacity: 0, x: 24 }}
-                            animate={{ opacity: 1, x: 0 }}
+                            className={`battle-clash-card-wrap battle-clash-card-opponent ${
+                                lastTurnResult.winner === 'opponent'
+                                    ? 'battle-card-winner'
+                                    : lastTurnResult.winner === 'player'
+                                        ? 'battle-card-loser'
+                                        : ''
+                            }`}
+                            initial={shouldReduceMotion ? false : { opacity: 0, x: 24, scale: 0.96 }}
+                            animate={{
+                                opacity: lastTurnResult.winner === 'player' ? 0.62 : 1,
+                                x: 0,
+                                scale:
+                                    lastTurnResult.winner === 'opponent'
+                                        ? 1.04
+                                        : lastTurnResult.winner === 'player'
+                                            ? 0.94
+                                            : 1
+                            }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
                         >
+                            {lastTurnResult.winner !== 'draw' && (
+                                <span
+                                    className={`battle-outcome-pill ${
+                                        lastTurnResult.winner === 'opponent'
+                                            ? 'battle-outcome-win'
+                                            : 'battle-outcome-loss'
+                                    }`}
+                                >
+                                    {lastTurnResult.winner === 'opponent' ? 'Winner' : 'Defeated'}
+                                </span>
+                            )}
                             <GameCard
                                 card={lastTurnResult.opponentCard}
                                 glowVariant="opponent"
@@ -309,21 +447,35 @@ export default function Battle() {
                             />
                         </motion.div>
                     ) : (
-                        <div className="battle-clash-placeholder">
-                            {match.opponentName} is choosing a counter card...
+                        <div className="battle-clash-placeholder battle-clash-placeholder-opponent">
+                            <span className="battle-slot-tag battle-slot-tag-opponent">Rival Play</span>
+                            <p>{match.opponentName} is choosing a counter card...</p>
                         </div>
                     )}
                 </section>
 
                 <section className="battle-hand-section" aria-label="Your battle squad">
-                    <h3>
-                        Your Battle Squad (
-                        {isFinished
-                            ? 'Match Complete'
-                            : `Select a card for Turn ${match.currentTurn}`}
-                        )
-                    </h3>
-                    <div className="battle-hand-grid">
+                    <div className="battle-hand-header">
+                        <h3>
+                            Your Battle Squad (
+                            {isFinished
+                                ? 'Match Complete'
+                                : `Select a card for Turn ${match.currentTurn}`}
+                            )
+                        </h3>
+                        {!isFinished && (
+                            <button
+                                type="button"
+                                className="battle-surrender-btn"
+                                disabled
+                                title="Surrender — coming soon"
+                            >
+                                <FlagIcon className="battle-surrender-icon" />
+                                <span>Surrender</span>
+                            </button>
+                        )}
+                    </div>
+                    <ScrollContainer className="battle-hand-grid">
                         {match.playerDeck.map((card) => {
                             const usedOnTurn = playedTurnByCardId.get(card.id)
                             return (
@@ -341,50 +493,99 @@ export default function Battle() {
                                 />
                             )
                         })}
-                    </div>
+                    </ScrollContainer>
                 </section>
             </div>
 
             {isFinished && (
                 <div className="battle-modal-backdrop" role="dialog" aria-modal="true">
                     <motion.div
-                        className="glass battle-modal"
-                        initial={{ opacity: 0, scale: 0.94 }}
+                        className={`glass battle-modal battle-modal-${match.winner ?? 'draw'}`}
+                        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
                         animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: shouldReduceMotion ? 0 : 0.24, ease: 'easeOut' }}
                     >
-                        <span className="home-card-badge" style={{ alignSelf: 'center' }}>
+                        <span
+                            className={`home-card-badge${
+                                match.winner === 'opponent'
+                                    ? ' home-card-badge-danger'
+                                    : match.winner === 'player'
+                                        ? ' home-card-badge-gold'
+                                        : ''
+                            }`}
+                            style={{ alignSelf: 'center' }}
+                        >
                             {match.endReason === 'ko' ? 'KO Finish' : 'Deck Exhausted · Turn 8'}
                         </span>
-                        <h2 className="wm" style={{ margin: 0, fontSize: 38 }}>
-                            {match.winner === 'player'
-                                ? 'VICTORY'
-                                : match.winner === 'opponent'
-                                    ? 'DEFEAT'
-                                    : 'DRAW'}
-                        </h2>
+                        <motion.h2
+                            className={`wm battle-finish-title battle-finish-${match.winner ?? 'draw'}`}
+                            initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.62, y: 12 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            transition={
+                                shouldReduceMotion
+                                    ? { duration: 0 }
+                                    : { type: 'spring', stiffness: 320, damping: 18, delay: 0.08 }
+                            }
+                        >
+                            <span
+                                className={
+                                    match.winner === 'player'
+                                        ? 'battle-victory-float'
+                                        : match.winner === 'opponent'
+                                            ? 'battle-defeat-pulse'
+                                            : 'battle-draw-pulse'
+                                }
+                            >
+                                {match.winner === 'player'
+                                    ? 'VICTORY'
+                                    : match.winner === 'opponent'
+                                        ? 'DEFEAT'
+                                        : 'DRAW'}
+                            </span>
+                        </motion.h2>
                         <p className="home-card-meta" style={{ fontSize: 14 }}>
                             Final HP: You {match.playerHp} HP vs {match.opponentName} {match.opponentHp} HP
                         </p>
 
                         {rewardSummary && (
-                            <div className="battle-reward-box">
+                            <motion.div
+                                className="battle-reward-box"
+                                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                    duration: shouldReduceMotion ? 0 : 0.25,
+                                    delay: shouldReduceMotion ? 0 : 0.22
+                                }}
+                            >
                                 <span>Match Reward</span>
-                                <strong style={{ color: '#39ff88' }}>
-                                    +{rewardSummary.totalReward} PF
-                                    {rewardSummary.streakBonus > 0
-                                        ? ` (incl. +${rewardSummary.streakBonus} Streak)`
-                                        : ''}
-                                </strong>
-                            </div>
+                                <div className="battle-reward-values">
+                                    <strong className="battle-reward-base">
+                                        +{rewardSummary.baseReward} PF
+                                    </strong>
+                                    {rewardSummary.streakBonus > 0 && (
+                                        <span
+                                            className={`battle-streak-bonus ${
+                                                isHotStreak
+                                                    ? 'battle-streak-bonus-hot'
+                                                    : 'battle-streak-bonus-warm'
+                                            }`}
+                                        >
+                                            {isHotStreak ? (
+                                                <LocalFireDepartmentIcon className="battle-streak-bonus-icon" />
+                                            ) : (
+                                                <BoltIcon className="battle-streak-bonus-icon" />
+                                            )}
+                                            <span>+{rewardSummary.streakBonus} PF Streak Bonus</span>
+                                        </span>
+                                    )}
+                                </div>
+                            </motion.div>
                         )}
 
                         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
                             <button type="button" className="btn" onClick={handleReset}>
-                                <ReplayIcon
-                                    fontSize="small"
-                                    style={{ verticalAlign: 'middle', marginRight: 6 }}
-                                />
-                                Play Again
+                                <ReplayIcon fontSize="small" />
+                                <span>Play Again</span>
                             </button>
                             <Link className="btn g" to="/packs" onClick={handleReset}>
                                 Open Packs
