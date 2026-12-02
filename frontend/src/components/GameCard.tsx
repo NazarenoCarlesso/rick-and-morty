@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import type { CardTrait, GameCard as GameCardType } from '@rick-and-morty/shared'
 import { applyTilt3D, cn, getTraitMeta, resetTilt3D } from '@/utils'
 import { AddIcon, CloseIcon } from './Icons'
-import styles from './GameCard.module.css'
+import styles from '@/styles/components/GameCard.module.css'
 
 export interface GameCardProps {
     card: GameCardType

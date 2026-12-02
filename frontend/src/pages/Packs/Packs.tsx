@@ -11,6 +11,7 @@ import { resolveGameCards } from '@/adapters'
 import { PageHeader, type PageHeaderRule } from '@/components'
 import { openPack, useAppDispatch, useAppSelector } from '@/redux'
 import { cn } from '@/utils'
+import '@/styles/pages/packs.css'
 import PackCapsule from './PackCapsule'
 import PackRevealGrid from './PackRevealGrid'
 

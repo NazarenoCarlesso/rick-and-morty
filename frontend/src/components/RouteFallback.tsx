@@ -1,4 +1,4 @@
-import styles from './RouteFallback.module.css'
+import styles from '@/styles/components/RouteFallback.module.css'
 
 export default function RouteFallback() {
     return (

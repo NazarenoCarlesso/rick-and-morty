@@ -2,6 +2,7 @@ import { useParams } from 'react-router'
 import { deriveGameCard } from '@rick-and-morty/shared'
 import { useCharacterDetail } from '@/hooks'
 import { toggleFav, useAppDispatch, useAppSelector } from '@/redux'
+import '@/styles/pages/detail.css'
 import DetailDossier from './DetailDossier'
 import DetailPortraitNav from './DetailPortraitNav'
 

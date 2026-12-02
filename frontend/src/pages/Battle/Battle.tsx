@@ -8,6 +8,7 @@ import {
     useAppDispatch,
     useAppSelector
 } from '@/redux'
+import '@/styles/pages/battle.css'
 import BattleClashStage from './BattleClashStage'
 import BattleHand from './BattleHand'
 import BattleHud from './BattleHud'

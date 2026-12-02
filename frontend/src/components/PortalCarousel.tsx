@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import ScrollContainer from 'react-indiana-drag-scroll'
+import '@/styles/components/portal-carousel.css'
 import Portal from './Portal'
 
 export interface PortalCarouselProps {

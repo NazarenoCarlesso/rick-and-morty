@@ -1,6 +1,7 @@
 import { m, useReducedMotion, type Transition } from 'motion/react'
 import { GitHubIcon, NorthEastIcon, PageHeader, StarIcon } from '@/components'
 import { cn } from '@/utils'
+import '@/styles/pages/about.css'
 import AboutHudCard from './AboutHudCard'
 import ArchitecturePanel from './ArchitecturePanel'
 import { OVERVIEW_CARDS, QUICK_RULES, type OverviewActionIcon } from './aboutData'

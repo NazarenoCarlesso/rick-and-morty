@@ -3,6 +3,7 @@ import { DECK_SIZE } from '@rick-and-morty/shared'
 import { GameCard, PortalCarousel } from '@/components'
 import { useDeckBuilder } from '@/hooks'
 import { cn } from '@/utils'
+import '@/styles/pages/deck.css'
 import DeckCollection from './DeckCollection'
 import DeckHud from './DeckHud'
 

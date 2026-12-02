@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { validate, type Credentials } from '@/utils'
+import '@/styles/pages/signin.css'
 
 const INITIAL_USER: Credentials = { username: 'user@user.com', password: 'password0' }
 

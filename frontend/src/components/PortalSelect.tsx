@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { AnimatePresence, m, useReducedMotion, type Transition } from 'motion/react'
 import { cn } from '@/utils'
+import '@/styles/components/portal-select.css'
 import { KeyboardArrowDownIcon } from './Icons'
 
 const MENU_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]

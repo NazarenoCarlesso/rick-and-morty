@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router'
 import { m, useReducedMotion, type Transition } from 'motion/react'
 import { CrossedSwordsIcon } from '@/components'
 import { cn } from '@/utils'
-import styles from './NotFound.module.css'
+import styles from '@/styles/pages/NotFound.module.css'
 
 const CARD_INITIAL = { opacity: 0, y: 14, scale: 0.97 } as const
 const CARD_ANIMATE = { opacity: 1, y: 0, scale: 1 } as const

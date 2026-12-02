@@ -1,5 +1,5 @@
 import { CodeIcon } from './Icons'
-import styles from './Watermark.module.css'
+import styles from '@/styles/components/Watermark.module.css'
 
 const DEVELOPER_NAME = 'Nazareno Carlesso'
 

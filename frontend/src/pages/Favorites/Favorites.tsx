@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { AnimatePresence, m, useReducedMotion, type Transition } from 'motion/react'
 import { GameCard, PortalCarousel } from '@/components'
 import { useFavoritesVault } from '@/hooks'
+import '@/styles/pages/favorites.css'
 import FavoritesFilterBar from './FavoritesFilterBar'
 import FavoritesHeader from './FavoritesHeader'
 

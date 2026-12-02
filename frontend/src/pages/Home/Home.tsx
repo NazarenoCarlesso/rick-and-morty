@@ -3,6 +3,7 @@ import { m, useReducedMotion, type Variants } from 'motion/react'
 import { DECK_SIZE, PORTAL_PACK_COST } from '@rick-and-morty/shared'
 import { BoosterPackIcon, CrossedSwordsIcon, FeatureCard, StyleIcon } from '@/components'
 import { useAppSelector } from '@/redux'
+import '@/styles/pages/home.css'
 import HomeHero from './HomeHero'
 import { getHomeModeCards, type HomeModeIcon } from './homeData'
 

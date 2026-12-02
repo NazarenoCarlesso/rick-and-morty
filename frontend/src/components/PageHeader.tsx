@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import { cn } from '@/utils'
-import styles from './PageHeader.module.css'
+import styles from '@/styles/components/PageHeader.module.css'
 
 export interface PageHeaderRule {
     label: string

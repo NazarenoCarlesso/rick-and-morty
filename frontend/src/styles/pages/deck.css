@@ -1,0 +1,218 @@
+/* ===== Deck Architect ===== */
+.deck-architect-page {
+  padding: 20px 0 60px;
+}
+
+.deck-architect-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.deck-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  min-height: 88px;
+  padding: 18px 24px;
+}
+
+.deck-hud-metrics {
+  display: flex;
+  align-items: stretch;
+  gap: 22px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.deck-hud-divider {
+  width: 1px;
+  align-self: stretch;
+  background: rgba(80, 255, 150, 0.16);
+  flex-shrink: 0;
+}
+
+.deck-metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.deck-metric-squad {
+  min-width: 84px;
+}
+
+.deck-metric-energy {
+  min-width: 136px;
+}
+
+.deck-synergies-block {
+  flex: 1 1 240px;
+  min-width: 220px;
+}
+
+.deck-metric-label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #82b898;
+  white-space: nowrap;
+}
+
+.deck-metric-value {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #e6fff0;
+  transition: color 0.2s ease;
+}
+
+.deck-metric-over {
+  color: #f87171;
+}
+
+.deck-energy-bar {
+  width: 132px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  box-shadow: inset 0 0 8px rgba(56, 189, 248, 0.2);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.deck-energy-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 55%, #7dd3fc 100%);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
+  transition: width 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.deck-energy-fill-over {
+  background: linear-gradient(90deg, #fb923c, #ef4444);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.7);
+}
+
+.deck-synergies {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.deck-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 22px;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.deck-status-slot {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+.deck-status-slot .deck-feedback {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+}
+
+.deck-feedback-neutral {
+  background: rgba(10, 34, 21, 0.48);
+  border: 1px solid rgba(80, 255, 150, 0.14);
+  color: #82b898;
+}
+
+.synergy-pill {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: rgba(57, 255, 136, 0.14);
+  border: 1px solid rgba(57, 255, 136, 0.35);
+  color: #7dff9f;
+}
+
+@media (max-width: 860px) {
+  .deck-hud-divider {
+    display: none;
+  }
+}
+
+.synergy-pill-origin {
+  background: rgba(250, 204, 21, 0.14);
+  border-color: rgba(250, 204, 21, 0.38);
+  color: #fde047;
+}
+
+.deck-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.deck-filter-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 240px;
+  max-width: 420px;
+}
+
+.deck-filter-input {
+  width: 100%;
+  padding: 12px 40px 12px 18px;
+  border-radius: 99px;
+  border: 1px solid rgba(80, 255, 150, 0.35);
+  background: rgba(6, 24, 14, 0.8);
+  color: #e6fff0;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.deck-filter-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.deck-filter-input:focus {
+  outline: none;
+  border-color: #39ff88;
+}
+
+
+.deck-collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 16px;
+}
