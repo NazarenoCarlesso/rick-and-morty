@@ -1,0 +1,64 @@
+.watermark {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(57, 255, 136, 0.22);
+  background: rgba(4, 17, 10, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: rgba(182, 232, 202, 0.8);
+  pointer-events: none;
+  user-select: none;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #39ff88;
+  box-shadow: 0 0 8px rgba(57, 255, 136, 0.85);
+  flex-shrink: 0;
+}
+
+.version {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #bef264;
+}
+
+.sep {
+  color: rgba(130, 184, 152, 0.5);
+}
+
+.author {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: rgba(217, 255, 232, 0.82);
+}
+
+.codeIcon {
+  font-size: 13px !important;
+  color: #39ff88;
+}
+
+@media (max-width: 600px) {
+  .watermark {
+    right: 10px;
+    bottom: 10px;
+    padding: 4px 9px;
+    font-size: 10px;
+  }
+}

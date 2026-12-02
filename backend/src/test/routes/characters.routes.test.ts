@@ -1,12 +1,49 @@
 import assert from 'node:assert/strict'
-import { describe, it } from 'node:test'
+import { afterEach, beforeEach, describe, it } from 'node:test'
 import request from 'supertest'
 import Server from '../../server.js'
+import {
+    clearCharacterCache,
+    seedCharacterCache,
+    type RawRickAndMortyCharacter
+} from '../../services/characters.service.js'
 
 const server = new Server()
 const agent = request(server.app)
 
+const RICK_SANCHEZ: RawRickAndMortyCharacter = {
+    id: 1,
+    name: 'Rick Sanchez',
+    image: 'https://rickandmortyapi.com/api/character/avatar/1.jpeg',
+    gender: 'Male',
+    species: 'Human',
+    status: 'Alive',
+    type: '',
+    origin: { name: 'Earth (C-137)', url: '' },
+    location: { name: 'Citadel of Ricks', url: '' },
+    episode: ['ep-1', 'ep-2', 'ep-3']
+}
+
+const originalFetch = globalThis.fetch
+
 describe('Characters & Health routes', () => {
+    beforeEach(() => {
+        clearCharacterCache()
+        seedCharacterCache([RICK_SANCHEZ])
+        globalThis.fetch = (async () =>
+            new Response(
+                JSON.stringify({
+                    info: { count: 826, pages: 42, next: null, prev: null },
+                    results: [RICK_SANCHEZ]
+                }),
+                { status: 200, headers: { 'content-type': 'application/json' } }
+            )) as typeof fetch
+    })
+
+    afterEach(() => {
+        globalThis.fetch = originalFetch
+        clearCharacterCache()
+    })
     it('returns 200 on GET /api/health and 404 JSON on unknown routes', async () => {
         const health = await agent.get('/api/health')
         assert.equal(health.status, 200)

@@ -20,7 +20,7 @@ const TECH_STACK: { name: string; role: string }[] = [
         role: 'End-to-end strict typing across the monorepo — shared domain kernel, Express API, and React UI.'
     },
     {
-        name: 'React 19',
+        name: 'React 18',
         role: 'Component architecture with React Router v7, Motion animations, and CSS Modules.'
     },
     {
