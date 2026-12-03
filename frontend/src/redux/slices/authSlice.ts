@@ -53,6 +53,24 @@ export const registerUser = createAsyncThunk<
     }
 })
 
+export const loginWithGoogle = createAsyncThunk<AuthUser, void, { rejectValue: string }>(
+    'auth/loginWithGoogle',
+    async (_, { dispatch, rejectWithValue }) => {
+        if (!authAdapter.loginWithGoogle) {
+            return rejectWithValue('Google sign-in is not available in this mode')
+        }
+        try {
+            const user = await authAdapter.loginWithGoogle()
+            dispatch(resetBattle())
+            dispatch(fetchProfile())
+            dispatch(fetchFavorites())
+            return user
+        } catch (error) {
+            return rejectWithValue(error instanceof Error ? error.message : 'Google sign-in failed')
+        }
+    }
+)
+
 export const logoutUser = createAsyncThunk<void>('auth/logout', async (_, { dispatch }) => {
     await authAdapter.logout()
     dispatch(resetBattle())
@@ -103,6 +121,19 @@ const authSlice = createSlice({
             .addCase(registerUser.rejected, (state, action) => {
                 state.status = 'failed'
                 state.error = action.payload ?? action.error.message ?? 'Registration failed'
+            })
+            .addCase(loginWithGoogle.pending, (state) => {
+                state.status = 'loading'
+                state.error = null
+            })
+            .addCase(loginWithGoogle.fulfilled, (state, action) => {
+                state.user = action.payload
+                state.status = 'succeeded'
+                state.error = null
+            })
+            .addCase(loginWithGoogle.rejected, (state, action) => {
+                state.status = 'failed'
+                state.error = action.payload ?? action.error.message ?? 'Google sign-in failed'
             })
             .addCase(logoutUser.fulfilled, (state) => {
                 state.user = null

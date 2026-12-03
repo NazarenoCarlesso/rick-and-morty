@@ -9,6 +9,9 @@ import type {
 import { createHttpClient } from './httpClient'
 import { createHttpAuthAdapter } from './auth/httpAuthAdapter'
 import { createStaticAuthAdapter } from './auth/staticAuthAdapter'
+import { createFirebaseAuthAdapter } from './firebase/firebaseAuthAdapter'
+import { createFirebaseFavoritesAdapter } from './firebase/firebaseFavoritesAdapter'
+import { createFirebaseProgressionAdapter } from './firebase/firebaseProgressionAdapter'
 import { createHttpFavoritesAdapter } from './favorites/httpFavoritesAdapter'
 import { createLocalFavoritesAdapter } from './favorites/localFavoritesAdapter'
 import { createHttpCharactersAdapter } from './characters/httpCharactersAdapter'
@@ -21,7 +24,7 @@ import {
 import { createHttpBattleAdapter } from './battle/httpBattleAdapter'
 import { createLocalBattleAdapter } from './battle/localBattleAdapter'
 
-export type DataSourceMode = 'api' | 'static'
+export type DataSourceMode = 'api' | 'static' | 'firebase'
 
 export interface AppAdapters {
     mode: DataSourceMode
@@ -33,7 +36,9 @@ export interface AppAdapters {
     resolveGameCards: (cardIds: number[]) => Promise<GameCard[]>
 }
 
-const DATA_SOURCE: DataSourceMode = import.meta.env.VITE_DATA_SOURCE === 'api' ? 'api' : 'static'
+const RAW_DATA_SOURCE = import.meta.env.VITE_DATA_SOURCE
+const DATA_SOURCE: DataSourceMode =
+    RAW_DATA_SOURCE === 'api' || RAW_DATA_SOURCE === 'firebase' ? RAW_DATA_SOURCE : 'static'
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
 const PUBLIC_API_URL = import.meta.env.VITE_RICK_AND_MORTY_API_URL || 'https://rickandmortyapi.com'
 
@@ -60,15 +65,37 @@ export function createAdapters({
     const publicHttpClient = createHttpClient(publicApiUrl)
     const characters = createPublicCharactersAdapter(publicHttpClient)
     const resolveGameCards = createPublicGameCardResolver((id) => characters.getDetail(id))
-    const progression = createLocalProgressionAdapter({ resolveCards: resolveGameCards })
-    const battle = createLocalBattleAdapter({ progression, resolveCards: resolveGameCards })
+    const localProgression = createLocalProgressionAdapter({ resolveCards: resolveGameCards })
+    const localFavorites = createLocalFavoritesAdapter()
+
+    if (dataSource === 'firebase') {
+        const progression = createFirebaseProgressionAdapter({
+            fallback: localProgression,
+            resolveCards: resolveGameCards
+        })
+        const battle = createLocalBattleAdapter({ progression, resolveCards: resolveGameCards })
+        return {
+            mode: 'firebase',
+            auth: createFirebaseAuthAdapter(),
+            favorites: createFirebaseFavoritesAdapter({ fallback: localFavorites }),
+            characters,
+            progression,
+            battle,
+            resolveGameCards
+        }
+    }
+
+    const battle = createLocalBattleAdapter({
+        progression: localProgression,
+        resolveCards: resolveGameCards
+    })
 
     return {
         mode: 'static',
         auth: createStaticAuthAdapter(),
-        favorites: createLocalFavoritesAdapter(),
+        favorites: localFavorites,
         characters,
-        progression,
+        progression: localProgression,
         battle,
         resolveGameCards
     }

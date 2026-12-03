@@ -94,6 +94,28 @@
   text-align: center;
 }
 
+.signin-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #6b8174;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.signin-divider::before,
+.signin-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(57, 255, 136, 0.2);
+}
+
+.signin-google {
+  width: 100%;
+}
+
 .signin-guest-link {
   display: block;
   text-align: center;

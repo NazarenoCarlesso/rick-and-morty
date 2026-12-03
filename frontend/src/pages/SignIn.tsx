@@ -1,8 +1,10 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { authAdapter } from '@/adapters'
 import {
     clearAuthError,
     loginUser,
+    loginWithGoogle,
     registerUser,
     useAppDispatch,
     useAppSelector
@@ -26,6 +28,7 @@ export default function SignIn() {
 
     const isRegister = mode === 'register'
     const isSubmitting = authStatus === 'loading'
+    const supportsGoogle = typeof authAdapter.loginWithGoogle === 'function'
     const errors = validate(user)
 
     const hasUsernameError = user.username.length > 0 && errors.username.length > 0
@@ -75,6 +78,14 @@ export default function SignIn() {
               )
 
         if (loginUser.fulfilled.match(action) || registerUser.fulfilled.match(action)) {
+            navigate('/')
+        }
+    }
+
+    const handleGoogleSignIn = async (): Promise<void> => {
+        if (isSubmitting) return
+        const action = await dispatch(loginWithGoogle())
+        if (loginWithGoogle.fulfilled.match(action)) {
             navigate('/')
         }
     }
@@ -193,6 +204,22 @@ export default function SignIn() {
                               ? 'Create account'
                               : 'Sign in'}
                     </button>
+
+                    {supportsGoogle && (
+                        <>
+                            <div className="signin-divider" aria-hidden="true">
+                                <span>or</span>
+                            </div>
+                            <button
+                                type="button"
+                                className="btn g signin-google"
+                                disabled={isSubmitting}
+                                onClick={handleGoogleSignIn}
+                            >
+                                Continue with Google
+                            </button>
+                        </>
+                    )}
 
                     <Link className="signin-guest-link" to="/">
                         Continue as Guest
