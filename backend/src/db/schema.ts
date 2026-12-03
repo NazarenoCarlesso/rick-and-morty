@@ -1,18 +1,37 @@
-import { integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+import { integer, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core'
 import type { MatchState } from '@rick-and-morty/shared'
 
-export const favoritesTable = pgTable('favorites', {
-    id: integer('id').primaryKey(),
-    name: text('name').notNull(),
-    image: text('image').notNull(),
-    species: text('species').notNull(),
-    gender: text('gender').notNull(),
-    status: text('status').notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+export const usersTable = pgTable('users', {
+    id: text('id').primaryKey(),
+    email: text('email').notNull().unique(),
+    displayName: text('display_name').notNull(),
+    avatarUrl: text('avatar_url'),
+    passwordHash: text('password_hash').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull()
 })
 
+export const favoritesTable = pgTable(
+    'favorites',
+    {
+        userId: text('user_id')
+            .notNull()
+            .references(() => usersTable.id, { onDelete: 'cascade' }),
+        id: integer('id').notNull(),
+        name: text('name').notNull(),
+        image: text('image').notNull(),
+        species: text('species').notNull(),
+        gender: text('gender').notNull(),
+        status: text('status').notNull(),
+        createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+    },
+    (table) => [primaryKey({ columns: [table.userId, table.id] })]
+)
+
 export const profilesTable = pgTable('profiles', {
-    id: text('id').primaryKey(),
+    id: text('id')
+        .primaryKey()
+        .references(() => usersTable.id, { onDelete: 'cascade' }),
     portalFluid: integer('portal_fluid').notNull(),
     ownedCardIds: jsonb('owned_card_ids').$type<number[]>().notNull(),
     activeDeckIds: jsonb('active_deck_ids').$type<number[]>().notNull(),
@@ -26,6 +45,9 @@ export const profilesTable = pgTable('profiles', {
 
 export const matchesTable = pgTable('matches', {
     id: text('id').primaryKey(),
+    userId: text('user_id')
+        .notNull()
+        .references(() => usersTable.id, { onDelete: 'cascade' }),
     opponentName: text('opponent_name').notNull(),
     status: text('status').notNull(),
     endReason: text('end_reason'),

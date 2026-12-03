@@ -2,12 +2,12 @@ import type { NextFunction, Request, Response } from 'express'
 import { progressionService } from '../services/progression.service.js'
 
 export const getProfile = async (
-    _req: Request,
+    req: Request,
     res: Response,
     next: NextFunction
 ): Promise<void> => {
     try {
-        const profile = await progressionService.getProfile()
+        const profile = await progressionService.getProfile(req.userId)
         res.status(200).json(profile)
     } catch (error) {
         next(error)
@@ -19,12 +19,12 @@ export const getPresets = (_req: Request, res: Response): void => {
 }
 
 export const openPack = async (
-    _req: Request,
+    req: Request,
     res: Response,
     next: NextFunction
 ): Promise<void> => {
     try {
-        const result = await progressionService.openPack()
+        const result = await progressionService.openPack(req.userId)
         res.status(200).json(result)
     } catch (error) {
         next(error)
@@ -43,7 +43,7 @@ export const saveDeck = async (
     }
 
     try {
-        const updated = await progressionService.saveDeck(rawIds.map(Number))
+        const updated = await progressionService.saveDeck(rawIds.map(Number), req.userId)
         res.status(200).json(updated)
     } catch (error) {
         next(error)

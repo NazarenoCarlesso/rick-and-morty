@@ -21,7 +21,7 @@ export const getFavorites = async (
         const status = getQueryString(req.query.status)
         const order = getQueryString(req.query.order) as FavoritesOrder | undefined
 
-        const all = await favoritesRepository.findAll()
+        const all = await favoritesRepository.findAll(req.userId)
         const result = filterAndSortFavorites(all, { gender, species, status, order })
         res.status(200).json(result)
     } catch (error) {
@@ -36,13 +36,13 @@ export const setFavorites = async (
 ): Promise<void> => {
     try {
         const character = normalizeFavorite(req.body)
-        const existing = await favoritesRepository.findAll()
+        const existing = await favoritesRepository.findAll(req.userId)
         if (hasFavorite(existing, character.id)) {
             res.status(409).json({ error: 'Character is already in favorites' })
             return
         }
 
-        const created = await favoritesRepository.create(character)
+        const created = await favoritesRepository.create(character, req.userId)
         res.status(201).json(created)
     } catch (error) {
         next(error)
@@ -61,7 +61,7 @@ export const deleteFavorite = async (
     }
 
     try {
-        const deleted = await favoritesRepository.deleteById(id)
+        const deleted = await favoritesRepository.deleteById(id, req.userId)
         if (!deleted) {
             res.status(404).json({ error: 'Favorite not found' })
             return

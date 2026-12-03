@@ -1,7 +1,8 @@
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq } from 'drizzle-orm'
 import type { Favorite } from '@rick-and-morty/shared'
 import { db } from '../db/client.js'
 import { favoritesTable } from '../db/schema.js'
+import { DEFAULT_USER_ID, usersRepository } from './users.repository.js'
 
 function toFavorite(row: typeof favoritesTable.$inferSelect): Favorite {
     return {
@@ -15,27 +16,33 @@ function toFavorite(row: typeof favoritesTable.$inferSelect): Favorite {
 }
 
 export const favoritesRepository = {
-    async findAll(): Promise<Favorite[]> {
+    async findAll(userId: string = DEFAULT_USER_ID): Promise<Favorite[]> {
         const rows = await db
             .select()
             .from(favoritesTable)
+            .where(eq(favoritesTable.userId, userId))
             .orderBy(asc(favoritesTable.createdAt))
         return rows.map(toFavorite)
     },
 
-    async findById(id: number): Promise<Favorite | undefined> {
+    async findById(id: number, userId: string = DEFAULT_USER_ID): Promise<Favorite | undefined> {
         const [row] = await db
             .select()
             .from(favoritesTable)
-            .where(eq(favoritesTable.id, id))
+            .where(and(eq(favoritesTable.userId, userId), eq(favoritesTable.id, id)))
             .limit(1)
         return row ? toFavorite(row) : undefined
     },
 
-    async create(character: Favorite): Promise<Favorite> {
+    async create(character: Favorite, userId: string = DEFAULT_USER_ID): Promise<Favorite> {
+        if (userId === DEFAULT_USER_ID) {
+            await usersRepository.ensureDefaultUser()
+        }
+
         const [inserted] = await db
             .insert(favoritesTable)
             .values({
+                userId,
                 id: character.id,
                 name: character.name,
                 image: character.image,
@@ -47,10 +54,10 @@ export const favoritesRepository = {
         return toFavorite(inserted)
     },
 
-    async deleteById(id: number): Promise<Favorite | undefined> {
+    async deleteById(id: number, userId: string = DEFAULT_USER_ID): Promise<Favorite | undefined> {
         const [deleted] = await db
             .delete(favoritesTable)
-            .where(eq(favoritesTable.id, id))
+            .where(and(eq(favoritesTable.userId, userId), eq(favoritesTable.id, id)))
             .returning()
         return deleted ? toFavorite(deleted) : undefined
     },
