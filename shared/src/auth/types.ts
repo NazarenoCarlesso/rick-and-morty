@@ -20,5 +20,6 @@ export interface AuthAdapter {
     getCurrentUser(): Promise<AuthUser | null>
     register(credentials: RegisterCredentials): Promise<AuthUser>
     login(credentials: LoginCredentials): Promise<AuthUser>
+    loginWithGoogle?(): Promise<AuthUser>
     logout(): Promise<void>
 }

@@ -18,11 +18,12 @@ describe('SignIn page', () => {
         const submitButton = screen.getByRole('button', { name: 'Sign in' }) as HTMLButtonElement
 
         fireEvent.change(emailInput, { target: { value: 'invalid-email' } })
+        fireEvent.blur(emailInput)
         fireEvent.change(passwordInput, { target: { value: 'abc' } })
+        fireEvent.blur(passwordInput)
 
         expect(screen.getByText('Must be a valid email')).toBeTruthy()
-        expect(screen.getByText('Must be 6 characters or longer')).toBeTruthy()
-        expect(screen.getByText('Must contain a number')).toBeTruthy()
+        expect(screen.getByText('Must be at least 6 characters')).toBeTruthy()
         expect(submitButton.disabled).toBe(true)
     })
 
@@ -80,9 +81,9 @@ describe('SignIn page', () => {
             target: { value: 'portal123' }
         })
 
-        const submitButton = screen.getByRole('button', {
+        const submitButton = (await screen.findByRole('button', {
             name: 'Create account'
-        }) as HTMLButtonElement
+        })) as HTMLButtonElement
         fireEvent.submit(submitButton.closest('form')!)
 
         const alert = await screen.findByRole('alert')

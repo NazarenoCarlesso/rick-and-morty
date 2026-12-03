@@ -3,7 +3,7 @@ import type { AuthUser, LoginCredentials, RegisterCredentials } from '@rick-and-
 import { authAdapter } from '@/adapters'
 import { resetBattle } from './battleSlice'
 import { fetchFavorites } from './favoritesSlice'
-import { fetchProfile } from './progressionSlice'
+import { clearLastPackResult, fetchProfile } from './progressionSlice'
 
 export interface AuthState {
     user: AuthUser | null
@@ -28,6 +28,7 @@ export const loginUser = createAsyncThunk<AuthUser, LoginCredentials, { rejectVa
         try {
             const user = await authAdapter.login(credentials)
             dispatch(resetBattle())
+            dispatch(clearLastPackResult())
             dispatch(fetchProfile())
             dispatch(fetchFavorites())
             return user
@@ -45,6 +46,7 @@ export const registerUser = createAsyncThunk<
     try {
         const user = await authAdapter.register(credentials)
         dispatch(resetBattle())
+        dispatch(clearLastPackResult())
         dispatch(fetchProfile())
         dispatch(fetchFavorites())
         return user
@@ -53,9 +55,29 @@ export const registerUser = createAsyncThunk<
     }
 })
 
+export const loginWithGoogle = createAsyncThunk<AuthUser, void, { rejectValue: string }>(
+    'auth/loginWithGoogle',
+    async (_, { dispatch, rejectWithValue }) => {
+        if (!authAdapter.loginWithGoogle) {
+            return rejectWithValue('Google sign-in is not available in this mode')
+        }
+        try {
+            const user = await authAdapter.loginWithGoogle()
+            dispatch(resetBattle())
+            dispatch(clearLastPackResult())
+            dispatch(fetchProfile())
+            dispatch(fetchFavorites())
+            return user
+        } catch (error) {
+            return rejectWithValue(error instanceof Error ? error.message : 'Google sign-in failed')
+        }
+    }
+)
+
 export const logoutUser = createAsyncThunk<void>('auth/logout', async (_, { dispatch }) => {
     await authAdapter.logout()
     dispatch(resetBattle())
+    dispatch(clearLastPackResult())
     dispatch(fetchProfile())
     dispatch(fetchFavorites())
 })
@@ -103,6 +125,19 @@ const authSlice = createSlice({
             .addCase(registerUser.rejected, (state, action) => {
                 state.status = 'failed'
                 state.error = action.payload ?? action.error.message ?? 'Registration failed'
+            })
+            .addCase(loginWithGoogle.pending, (state) => {
+                state.status = 'loading'
+                state.error = null
+            })
+            .addCase(loginWithGoogle.fulfilled, (state, action) => {
+                state.user = action.payload
+                state.status = 'succeeded'
+                state.error = null
+            })
+            .addCase(loginWithGoogle.rejected, (state, action) => {
+                state.status = 'failed'
+                state.error = action.payload ?? action.error.message ?? 'Google sign-in failed'
             })
             .addCase(logoutUser.fulfilled, (state) => {
                 state.user = null

@@ -4,6 +4,7 @@ export { useAppDispatch, useAppSelector } from './hooks'
 export {
     fetchCurrentUser,
     loginUser,
+    loginWithGoogle,
     registerUser,
     logoutUser,
     clearAuthError
