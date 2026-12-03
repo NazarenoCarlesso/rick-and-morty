@@ -4,11 +4,13 @@ import { render } from '@testing-library/react'
 import { LazyMotion, domAnimation } from 'motion/react'
 import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router'
+import authReducer from '@/redux/slices/authSlice'
 import battleReducer from '@/redux/slices/battleSlice'
 import favoritesReducer from '@/redux/slices/favoritesSlice'
 import progressionReducer from '@/redux/slices/progressionSlice'
 
 const rootReducer = combineReducers({
+    auth: authReducer,
     favorites: favoritesReducer,
     progression: progressionReducer,
     battle: battleReducer

@@ -1,4 +1,5 @@
 import type {
+    AuthAdapter,
     BattleAdapter,
     CharactersAdapter,
     FavoritesAdapter,
@@ -6,6 +7,8 @@ import type {
     ProgressionAdapter
 } from '@rick-and-morty/shared'
 import { createHttpClient } from './httpClient'
+import { createHttpAuthAdapter } from './auth/httpAuthAdapter'
+import { createStaticAuthAdapter } from './auth/staticAuthAdapter'
 import { createHttpFavoritesAdapter } from './favorites/httpFavoritesAdapter'
 import { createLocalFavoritesAdapter } from './favorites/localFavoritesAdapter'
 import { createHttpCharactersAdapter } from './characters/httpCharactersAdapter'
@@ -22,6 +25,7 @@ export type DataSourceMode = 'api' | 'static'
 
 export interface AppAdapters {
     mode: DataSourceMode
+    auth: AuthAdapter
     favorites: FavoritesAdapter
     characters: CharactersAdapter
     progression: ProgressionAdapter
@@ -39,11 +43,12 @@ export function createAdapters({
     publicApiUrl = PUBLIC_API_URL
 }: { dataSource?: DataSourceMode; baseUrl?: string; publicApiUrl?: string } = {}): AppAdapters {
     if (dataSource === 'api') {
-        const httpClient = createHttpClient(baseUrl)
+        const httpClient = createHttpClient(baseUrl, { credentials: 'include' })
         const characters = createHttpCharactersAdapter(httpClient)
         const resolveGameCards = createPublicGameCardResolver((id) => characters.getDetail(id))
         return {
             mode: 'api',
+            auth: createHttpAuthAdapter(httpClient),
             favorites: createHttpFavoritesAdapter(httpClient),
             characters,
             progression: createHttpProgressionAdapter(httpClient),
@@ -60,6 +65,7 @@ export function createAdapters({
 
     return {
         mode: 'static',
+        auth: createStaticAuthAdapter(),
         favorites: createLocalFavoritesAdapter(),
         characters,
         progression,
@@ -69,6 +75,7 @@ export function createAdapters({
 }
 
 export const adapters = createAdapters()
+export const authAdapter = adapters.auth
 export const favoritesAdapter = adapters.favorites
 export const charactersAdapter = adapters.characters
 export const progressionAdapter = adapters.progression

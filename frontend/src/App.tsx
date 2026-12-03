@@ -10,7 +10,7 @@ import {
     type Transition
 } from 'motion/react'
 import { ErrorBoundary, NavBar, Watermark } from '@/components'
-import { fetchFavorites, fetchProfile, useAppDispatch } from '@/redux'
+import { fetchCurrentUser, fetchFavorites, fetchProfile, useAppDispatch } from '@/redux'
 import { AppRouter, getAmbientScene } from '@/router'
 import { cn } from '@/utils'
 
@@ -26,6 +26,7 @@ export default function App() {
     const shouldReduceMotion = Boolean(useReducedMotion())
 
     useEffect(() => {
+        dispatch(fetchCurrentUser())
         dispatch(fetchFavorites())
         dispatch(fetchProfile())
     }, [dispatch])

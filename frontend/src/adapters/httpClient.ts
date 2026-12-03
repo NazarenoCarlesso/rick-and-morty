@@ -15,17 +15,26 @@ export interface HttpClient {
     delete<T>(path: string): Promise<T>
 }
 
-export function createHttpClient(baseUrl: string): HttpClient {
+export interface HttpClientOptions {
+    credentials?: RequestCredentials
+}
+
+export function createHttpClient(baseUrl: string, clientOptions: HttpClientOptions = {}): HttpClient {
     const normalizedBaseUrl = (baseUrl || '').replace(/\/$/, '')
 
     async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
         const response = await fetch(`${normalizedBaseUrl}${path}`, {
+            ...(clientOptions.credentials ? { credentials: clientOptions.credentials } : {}),
             headers: {
                 'Content-Type': 'application/json',
                 ...options.headers
             },
             ...options
         })
+
+        if (response.status === 204) {
+            return undefined as T
+        }
 
         const contentType = response.headers.get('content-type') || ''
         const isJson = contentType.includes('application/json')

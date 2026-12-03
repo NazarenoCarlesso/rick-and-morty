@@ -1,28 +1,82 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
-import { validate, type Credentials } from '@/utils'
+import { Link, useNavigate } from 'react-router'
+import {
+    clearAuthError,
+    loginUser,
+    registerUser,
+    useAppDispatch,
+    useAppSelector
+} from '@/redux'
+import { cn, validate, type Credentials } from '@/utils'
 import '@/styles/pages/signin.css'
 
-const INITIAL_USER: Credentials = { username: 'user@user.com', password: 'password0' }
+type AuthMode = 'login' | 'register'
+
+const INITIAL_USER: Credentials = { username: '', password: '' }
 
 export default function SignIn() {
     const navigate = useNavigate()
+    const dispatch = useAppDispatch()
+    const authStatus = useAppSelector((state) => state.auth.status)
+    const authError = useAppSelector((state) => state.auth.error)
+
+    const [mode, setMode] = useState<AuthMode>('login')
+    const [displayName, setDisplayName] = useState('')
     const [user, setUser] = useState<Credentials>(INITIAL_USER)
+
+    const isRegister = mode === 'register'
+    const isSubmitting = authStatus === 'loading'
     const errors = validate(user)
 
-    const hasUsernameError = errors.username.length > 0
-    const hasPasswordError = errors.password.length > 0
-    const isSubmitDisabled = hasUsernameError || hasPasswordError
+    const hasUsernameError = user.username.length > 0 && errors.username.length > 0
+    const hasPasswordError = user.password.length > 0 && errors.password.length > 0
+    const hasDisplayNameError = isRegister && displayName.trim().length < 2
+
+    const isSubmitDisabled =
+        isSubmitting ||
+        errors.username.length > 0 ||
+        errors.password.length > 0 ||
+        hasDisplayNameError
+
+    const switchMode = (nextMode: AuthMode): void => {
+        if (nextMode === mode) return
+        setMode(nextMode)
+        dispatch(clearAuthError())
+    }
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
         const { name, value } = event.target
+        if (authError) dispatch(clearAuthError())
         setUser((currentUser) => ({ ...currentUser, [name]: value }))
     }
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+    const handleDisplayNameChange = (event: ChangeEvent<HTMLInputElement>): void => {
+        if (authError) dispatch(clearAuthError())
+        setDisplayName(event.target.value)
+    }
+
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
         event.preventDefault()
         if (isSubmitDisabled) return
-        navigate('/')
+
+        const action = isRegister
+            ? await dispatch(
+                  registerUser({
+                      email: user.username.trim(),
+                      password: user.password,
+                      displayName: displayName.trim()
+                  })
+              )
+            : await dispatch(
+                  loginUser({
+                      email: user.username.trim(),
+                      password: user.password
+                  })
+              )
+
+        if (loginUser.fulfilled.match(action) || registerUser.fulfilled.match(action)) {
+            navigate('/')
+        }
     }
 
     return (
@@ -32,10 +86,56 @@ export default function SignIn() {
             <section className="glass signin-card in" aria-labelledby="signin-title">
                 <header className="signin-header">
                     <h1 id="signin-title" className="wm signin-title">Rick and Morty</h1>
-                    <p className="signin-subtitle">Sign in to your deck</p>
+                    <p className="signin-subtitle">
+                        {isRegister ? 'Create your multiverse account' : 'Sign in to your deck'}
+                    </p>
                 </header>
 
+                <div className="signin-tabs" role="tablist" aria-label="Authentication mode">
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={!isRegister}
+                        className={cn('signin-tab', !isRegister && 'is-active')}
+                        onClick={() => switchMode('login')}
+                    >
+                        Sign in
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={isRegister}
+                        className={cn('signin-tab', isRegister && 'is-active')}
+                        onClick={() => switchMode('register')}
+                    >
+                        Create account
+                    </button>
+                </div>
+
+                {authError && (
+                    <p className="signin-alert" role="alert">
+                        {authError}
+                    </p>
+                )}
+
                 <form className="signin-form" onSubmit={handleSubmit}>
+                    {isRegister && (
+                        <div className="signin-field">
+                            <label htmlFor="displayName">Display name</label>
+                            <input
+                                id="displayName"
+                                name="displayName"
+                                type="text"
+                                autoComplete="nickname"
+                                placeholder="Rick C-137"
+                                value={displayName}
+                                onChange={handleDisplayNameChange}
+                                aria-invalid={displayName.length > 0 && hasDisplayNameError}
+                                required
+                            />
+                        </div>
+                    )}
+
                     <div className="signin-field">
                         <label htmlFor="username">Email</label>
                         <input
@@ -43,6 +143,7 @@ export default function SignIn() {
                             name="username"
                             type="email"
                             autoComplete="username"
+                            placeholder="rick@citadel.io"
                             value={user.username}
                             onChange={handleChange}
                             aria-invalid={hasUsernameError}
@@ -64,7 +165,8 @@ export default function SignIn() {
                             id="password"
                             name="password"
                             type="password"
-                            autoComplete="current-password"
+                            autoComplete={isRegister ? 'new-password' : 'current-password'}
+                            placeholder="Min. 6 characters + 1 number"
                             value={user.password}
                             onChange={handleChange}
                             aria-invalid={hasPasswordError}
@@ -80,18 +182,21 @@ export default function SignIn() {
                         )}
                     </div>
 
-                    <label className="signin-remember">
-                        <input type="checkbox" name="remember" />
-                        <span>Remember me</span>
-                    </label>
-
                     <button
                         className="btn signin-submit"
                         type="submit"
                         disabled={isSubmitDisabled}
                     >
-                        Sign in
+                        {isSubmitting
+                            ? 'Connecting...'
+                            : isRegister
+                              ? 'Create account'
+                              : 'Sign in'}
                     </button>
+
+                    <Link className="signin-guest-link" to="/">
+                        Continue as Guest
+                    </Link>
                 </form>
             </section>
         </main>
