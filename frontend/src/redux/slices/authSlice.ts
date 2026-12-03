@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import type { AuthUser, LoginCredentials, RegisterCredentials } from '@rick-and-morty/shared'
 import { authAdapter } from '@/adapters'
+import { resetBattle } from './battleSlice'
 import { fetchFavorites } from './favoritesSlice'
 import { fetchProfile } from './progressionSlice'
 
@@ -26,6 +27,7 @@ export const loginUser = createAsyncThunk<AuthUser, LoginCredentials, { rejectVa
     async (credentials, { dispatch, rejectWithValue }) => {
         try {
             const user = await authAdapter.login(credentials)
+            dispatch(resetBattle())
             dispatch(fetchProfile())
             dispatch(fetchFavorites())
             return user
@@ -42,6 +44,7 @@ export const registerUser = createAsyncThunk<
 >('auth/register', async (credentials, { dispatch, rejectWithValue }) => {
     try {
         const user = await authAdapter.register(credentials)
+        dispatch(resetBattle())
         dispatch(fetchProfile())
         dispatch(fetchFavorites())
         return user
@@ -52,6 +55,7 @@ export const registerUser = createAsyncThunk<
 
 export const logoutUser = createAsyncThunk<void>('auth/logout', async (_, { dispatch }) => {
     await authAdapter.logout()
+    dispatch(resetBattle())
     dispatch(fetchProfile())
     dispatch(fetchFavorites())
 })

@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import type { MatchState, PlayTurnOutput, TurnResult } from '@rick-and-morty/shared'
 import { battleAdapter } from '@/adapters'
+import { fetchProfile } from './progressionSlice'
 
 export interface BattleState {
     match: MatchState | null
@@ -24,14 +25,21 @@ export const startBattleMatch = createAsyncThunk<MatchState, string | undefined>
 export const playBattleTurn = createAsyncThunk<
     PlayTurnOutput,
     { matchId: string; cardId: number }
->(
-    'battle/playTurn',
-    async ({ matchId, cardId }) => battleAdapter.playTurn(matchId, cardId)
-)
+>('battle/playTurn', async ({ matchId, cardId }, { dispatch }) => {
+    const result = await battleAdapter.playTurn(matchId, cardId)
+    if (result.match.status === 'finished') {
+        dispatch(fetchProfile())
+    }
+    return result
+})
 
 export const surrenderBattleMatch = createAsyncThunk<MatchState, string>(
     'battle/surrenderMatch',
-    async (matchId) => battleAdapter.surrenderMatch(matchId)
+    async (matchId, { dispatch }) => {
+        const finished = await battleAdapter.surrenderMatch(matchId)
+        dispatch(fetchProfile())
+        return finished
+    }
 )
 
 const battleSlice = createSlice({
