@@ -5,7 +5,7 @@ import { authAdapter, favoritesAdapter, progressionAdapter } from '@/adapters'
 import authReducer, { loginUser, logoutUser } from '@/redux/slices/authSlice'
 import battleReducer from '@/redux/slices/battleSlice'
 import favoritesReducer from '@/redux/slices/favoritesSlice'
-import progressionReducer from '@/redux/slices/progressionSlice'
+import progressionReducer, { openPack } from '@/redux/slices/progressionSlice'
 
 function createTestStore() {
     return configureStore({
@@ -33,6 +33,13 @@ describe('authSlice account sync', () => {
         })
         const logoutSpy = vi.spyOn(authAdapter, 'logout').mockResolvedValue()
         const getProfileSpy = vi.spyOn(progressionAdapter, 'getProfile').mockResolvedValue(profile)
+        const openPackSpy = vi.spyOn(progressionAdapter, 'openPack').mockResolvedValue({
+            profile,
+            pulledCardIds: [1, 2, 3, 4, 5],
+            newCardIds: [5],
+            duplicateCardIds: [1, 2, 3, 4],
+            duplicateRefund: 40
+        })
         const getFavoritesSpy = vi.spyOn(favoritesAdapter, 'getAll').mockResolvedValue([])
 
         const store = createTestStore()
@@ -44,9 +51,14 @@ describe('authSlice account sync', () => {
         expect(getProfileSpy).toHaveBeenCalledTimes(1)
         expect(getFavoritesSpy).toHaveBeenCalledTimes(1)
 
+        await store.dispatch(openPack())
+        expect(openPackSpy).toHaveBeenCalledTimes(1)
+        expect(store.getState().progression.lastPackResult).not.toBeNull()
+
         await store.dispatch(logoutUser())
         expect(logoutSpy).toHaveBeenCalledTimes(1)
         expect(store.getState().auth.user).toBeNull()
+        expect(store.getState().progression.lastPackResult).toBeNull()
         expect(getProfileSpy).toHaveBeenCalledTimes(2)
         expect(getFavoritesSpy).toHaveBeenCalledTimes(2)
     })

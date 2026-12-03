@@ -55,6 +55,14 @@ export default defineConfig({
                     ) {
                         return 'vendor-motion'
                     }
+                    if (
+                        id.includes('/firebase/') ||
+                        id.includes('/@firebase/') ||
+                        id.includes('\\firebase\\') ||
+                        id.includes('\\@firebase\\')
+                    ) {
+                        return 'vendor-firebase'
+                    }
                 }
             }
         }

@@ -3,7 +3,7 @@ import type { AuthUser, LoginCredentials, RegisterCredentials } from '@rick-and-
 import { authAdapter } from '@/adapters'
 import { resetBattle } from './battleSlice'
 import { fetchFavorites } from './favoritesSlice'
-import { fetchProfile } from './progressionSlice'
+import { clearLastPackResult, fetchProfile } from './progressionSlice'
 
 export interface AuthState {
     user: AuthUser | null
@@ -28,6 +28,7 @@ export const loginUser = createAsyncThunk<AuthUser, LoginCredentials, { rejectVa
         try {
             const user = await authAdapter.login(credentials)
             dispatch(resetBattle())
+            dispatch(clearLastPackResult())
             dispatch(fetchProfile())
             dispatch(fetchFavorites())
             return user
@@ -45,6 +46,7 @@ export const registerUser = createAsyncThunk<
     try {
         const user = await authAdapter.register(credentials)
         dispatch(resetBattle())
+        dispatch(clearLastPackResult())
         dispatch(fetchProfile())
         dispatch(fetchFavorites())
         return user
@@ -62,6 +64,7 @@ export const loginWithGoogle = createAsyncThunk<AuthUser, void, { rejectValue: s
         try {
             const user = await authAdapter.loginWithGoogle()
             dispatch(resetBattle())
+            dispatch(clearLastPackResult())
             dispatch(fetchProfile())
             dispatch(fetchFavorites())
             return user
@@ -74,6 +77,7 @@ export const loginWithGoogle = createAsyncThunk<AuthUser, void, { rejectValue: s
 export const logoutUser = createAsyncThunk<void>('auth/logout', async (_, { dispatch }) => {
     await authAdapter.logout()
     dispatch(resetBattle())
+    dispatch(clearLastPackResult())
     dispatch(fetchProfile())
     dispatch(fetchFavorites())
 })
