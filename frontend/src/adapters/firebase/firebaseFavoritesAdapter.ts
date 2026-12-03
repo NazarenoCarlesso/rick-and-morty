@@ -9,12 +9,10 @@ import {
     setDoc
 } from 'firebase/firestore'
 import {
-    filterAndSortFavorites,
     hasFavorite,
     normalizeFavorite,
     type Favorite,
-    type FavoritesAdapter,
-    type FavoritesFilter
+    type FavoritesAdapter
 } from '@rick-and-morty/shared'
 import { getFirebaseServices } from './firebaseClient'
 
@@ -37,11 +35,10 @@ export function createFirebaseFavoritesAdapter({
     }
 
     return {
-        async getAll(filters: FavoritesFilter = {}): Promise<Favorite[]> {
+        async getAll(): Promise<Favorite[]> {
             const uid = await getAuthenticatedUid()
-            if (!uid) return fallback.getAll(filters)
-            const all = await loadAllForUser(uid)
-            return filterAndSortFavorites(all, filters)
+            if (!uid) return fallback.getAll()
+            return loadAllForUser(uid)
         },
 
         async add(character: Favorite): Promise<Favorite> {
@@ -63,18 +60,13 @@ export function createFirebaseFavoritesAdapter({
             return normalized
         },
 
-        async remove(id: number | string): Promise<Favorite | null> {
+        async remove(id: number): Promise<number> {
             const uid = await getAuthenticatedUid()
             if (!uid) return fallback.remove(id)
 
-            const numericId = Number(id)
-            const existing = await loadAllForUser(uid)
-            const target = existing.find((item) => item.id === numericId) ?? null
-            if (!target) return null
-
             const { db } = getFirebaseServices()
-            await deleteDoc(doc(db, 'profiles', uid, 'favorites', String(numericId)))
-            return target
+            await deleteDoc(doc(db, 'profiles', uid, 'favorites', String(id)))
+            return id
         }
     }
 }

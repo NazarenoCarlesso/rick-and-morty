@@ -1,6 +1,5 @@
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
 import {
-    OPPONENT_PRESETS,
     applyMatchResult,
     createInitialProfile,
     openPortalPack,
@@ -10,11 +9,12 @@ import {
     type MatchRewardResult,
     type MatchWinner,
     type OpenPackResult,
-    type OpponentPreset,
     type PlayerProfile
 } from '@rick-and-morty/shared'
-import type { LocalProgressionAdapter } from '../progression/localProgressionAdapter'
+import type { createLocalProgressionAdapter } from '../progression/localProgressionAdapter'
 import { getFirebaseServices } from './firebaseClient'
+
+type LocalProgressionAdapter = ReturnType<typeof createLocalProgressionAdapter>
 
 interface FirestoreProfileDoc {
     displayName?: string
@@ -105,13 +105,6 @@ export function createFirebaseProgressionAdapter({
             const uid = await getAuthenticatedUid()
             if (!uid) return fallback.getProfile()
             return loadFirestoreProfile(uid)
-        },
-
-        async getOpponentPresets(): Promise<OpponentPreset[]> {
-            return OPPONENT_PRESETS.map((preset) => ({
-                ...preset,
-                cardIds: [...preset.cardIds]
-            }))
         },
 
         async openPack(): Promise<OpenPackResult> {
