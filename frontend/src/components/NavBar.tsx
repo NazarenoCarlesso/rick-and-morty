@@ -1,13 +1,19 @@
 import { NavLink } from 'react-router'
-import { useAppSelector } from '@/redux'
+import { logoutUser, useAppDispatch, useAppSelector } from '@/redux'
 import { cn } from '@/utils'
-import { BoltIcon, LocalFireDepartmentIcon, WaterDropIcon } from './Icons'
+import { BoltIcon, LocalFireDepartmentIcon, PersonIcon, WaterDropIcon } from './Icons'
 
 export default function NavBar() {
+    const dispatch = useAppDispatch()
     const profile = useAppSelector((state) => state.progression.profile)
+    const user = useAppSelector((state) => state.auth.user)
     const portalFluid = profile?.portalFluid ?? 100
     const streak = profile?.stats.currentStreak ?? 0
     const isHotStreak = streak >= 5
+
+    const handleLogout = (): void => {
+        dispatch(logoutUser())
+    }
 
     return (
         <header className="site-header">
@@ -42,6 +48,21 @@ export default function NavBar() {
                                 <BoltIcon className="hud-icon-bolt" />
                             )}
                             <span>{streak} {streak === 1 ? 'WIN' : 'WINS'}</span>
+                        </NavLink>
+                    )}
+                    {user ? (
+                        <button
+                            type="button"
+                            className="hud-pf-pill"
+                            title={`Signed in as ${user.displayName} — click to sign out`}
+                            onClick={handleLogout}
+                        >
+                            <PersonIcon size={15} />
+                            <span>{user.displayName}</span>
+                        </button>
+                    ) : (
+                        <NavLink className="site-nav-link" to="/signin">
+                            Sign in
                         </NavLink>
                     )}
                 </div>

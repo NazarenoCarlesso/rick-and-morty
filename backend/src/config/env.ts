@@ -33,6 +33,18 @@ function parseDatabaseUrl(rawUrl: string | undefined, fallback: string): string 
     }
 }
 
+function parseAuthSecret(rawSecret: string | undefined, isProduction: boolean): string {
+    if (rawSecret && rawSecret.trim().length > 0) {
+        return rawSecret.trim()
+    }
+    if (isProduction) {
+        throw new Error('AUTH_SECRET environment variable is required in production')
+    }
+    return 'dev-portal-secret-change-in-production'
+}
+
+const isProduction = process.env.NODE_ENV === 'production'
+
 export const env = Object.freeze({
     port: parsePort(process.env.PORT, 3000),
     rickAndMortyApiUrl: parseUrl(
@@ -41,6 +53,8 @@ export const env = Object.freeze({
         'RICK_AND_MORTY_API_URL'
     ),
     corsOrigin: process.env.CORS_ORIGIN || '*',
+    authSecret: parseAuthSecret(process.env.AUTH_SECRET, isProduction),
+    isProduction,
     databaseUrl: parseDatabaseUrl(
         process.env.DATABASE_URL,
         'postgresql://rick:morty@localhost:5432/rick_and_morty'

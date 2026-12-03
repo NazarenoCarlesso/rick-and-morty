@@ -49,9 +49,62 @@
 }
 
 .signin-subtitle {
-  margin: 8px 0 26px;
+  margin: 8px 0 20px;
   color: #9fd8b4;
   font-size: 16px
+}
+
+.signin-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 22px;
+  padding: 4px;
+  border-radius: 99px;
+  border: 1px solid rgba(57, 255, 136, 0.22);
+  background: rgba(3, 18, 10, 0.65);
+}
+
+.signin-tab {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: #8cc9a4;
+  font: 700 12px 'Space Grotesk', sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.signin-tab.is-active {
+  background: rgba(57, 255, 136, 0.18);
+  color: #7dff9f;
+}
+
+.signin-alert {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 119, 119, 0.4);
+  background: rgba(255, 75, 75, 0.12);
+  color: #ff9f9f;
+  font-size: 13px;
+  text-align: center;
+}
+
+.signin-guest-link {
+  display: block;
+  text-align: center;
+  color: #8cc9a4;
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.signin-guest-link:hover {
+  color: #39ff88;
 }
 
 .signin-form {

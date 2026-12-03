@@ -2,8 +2,8 @@ import { eq } from 'drizzle-orm'
 import { createInitialProfile, type PlayerProfile } from '@rick-and-morty/shared'
 import { db } from '../db/client.js'
 import { profilesTable } from '../db/schema.js'
+import { DEFAULT_USER_ID, usersRepository } from './users.repository.js'
 
-const DEFAULT_PROFILE_ID = 'default'
 const LEGACY_STARTER_KEY = '1,2,3,4,5,47,242,331'
 
 function toProfile(row: typeof profilesTable.$inferSelect): PlayerProfile {
@@ -22,33 +22,45 @@ function toProfile(row: typeof profilesTable.$inferSelect): PlayerProfile {
 }
 
 export const progressionRepository = {
-    async get(): Promise<PlayerProfile> {
+    async get(userId: string = DEFAULT_USER_ID): Promise<PlayerProfile> {
         const [existing] = await db
             .select()
             .from(profilesTable)
-            .where(eq(profilesTable.id, DEFAULT_PROFILE_ID))
+            .where(eq(profilesTable.id, userId))
             .limit(1)
 
         if (existing) {
             const loaded = toProfile(existing)
             if (loaded.activeDeckIds.join(',') === LEGACY_STARTER_KEY) {
                 const initial = createInitialProfile()
-                return this.save({
-                    ...loaded,
-                    ownedCardIds: [...new Set([...initial.ownedCardIds, ...loaded.ownedCardIds])],
-                    activeDeckIds: [...initial.activeDeckIds]
-                })
+                return this.save(
+                    {
+                        ...loaded,
+                        ownedCardIds: [
+                            ...new Set([...initial.ownedCardIds, ...loaded.ownedCardIds])
+                        ],
+                        activeDeckIds: [...initial.activeDeckIds]
+                    },
+                    userId
+                )
             }
             return loaded
         }
 
         const initial = createInitialProfile()
-        return this.save(initial)
+        return this.save(initial, userId)
     },
 
-    async save(nextProfile: PlayerProfile): Promise<PlayerProfile> {
+    async save(
+        nextProfile: PlayerProfile,
+        userId: string = DEFAULT_USER_ID
+    ): Promise<PlayerProfile> {
+        if (userId === DEFAULT_USER_ID) {
+            await usersRepository.ensureDefaultUser()
+        }
+
         const values = {
-            id: DEFAULT_PROFILE_ID,
+            id: userId,
             portalFluid: nextProfile.portalFluid,
             ownedCardIds: [...nextProfile.ownedCardIds],
             activeDeckIds: [...nextProfile.activeDeckIds],

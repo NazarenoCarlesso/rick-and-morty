@@ -11,10 +11,12 @@ servers:
 
 tags:
   - name: Health
+  - name: Auth
   - name: Characters
   - name: Favorites
   - name: Progression
   - name: Battle
+  - name: Leaderboard
 
 paths:
   /health:
@@ -40,6 +42,135 @@ paths:
       responses:
         '200':
           description: Paginated character response from upstream API
+
+  /characters/search:
+    get:
+      tags: [Characters]
+      summary: Search characters by name or numeric ID (1–826) with TTL cache
+      parameters:
+        - name: q
+          in: query
+          description: Character name (min 2 chars) or numeric ID (1–826)
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 8
+      responses:
+        '200':
+          description: Matching characters (empty array when no matches)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Character'
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new user account and set HttpOnly session cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, displayName]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 6 }
+                displayName: { type: string, minLength: 2 }
+      responses:
+        '201':
+          description: Registered user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUser'
+        '400':
+          description: Validation error
+        '409':
+          description: Email already registered
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate an existing user and set HttpOnly session cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200':
+          description: Authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUser'
+        '401':
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Clear the current HttpOnly session cookie
+      responses:
+        '204':
+          description: Session cleared
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Return the currently authenticated user or null
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Authenticated user or null
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthUser'
+                  - type: 'null'
+
+  /leaderboard:
+    get:
+      tags: [Leaderboard]
+      summary: Get ranked global leaderboard of registered players
+      parameters:
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [wins, bestStreak, portalFluid, winRate]
+            default: wins
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Ranked leaderboard entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LeaderboardEntry'
 
   /character/{id}:
     get:
@@ -433,3 +564,28 @@ components:
         winner:
           type: [string, 'null']
           enum: [player, opponent, draw, null]
+    AuthUser:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string, format: email }
+        displayName: { type: string }
+        avatarUrl: { type: [string, 'null'] }
+    LeaderboardEntry:
+      type: object
+      properties:
+        rank: { type: integer }
+        userId: { type: string }
+        displayName: { type: string }
+        avatarUrl: { type: [string, 'null'] }
+        wins: { type: integer }
+        losses: { type: integer }
+        draws: { type: integer }
+        winRate: { type: integer }
+        bestStreak: { type: integer }
+        portalFluid: { type: integer }
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: rm_session

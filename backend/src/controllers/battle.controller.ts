@@ -10,7 +10,7 @@ export const createMatchHandler = async (
         typeof req.body?.opponentPresetId === 'string' ? req.body.opponentPresetId : undefined
 
     try {
-        const match = await battleService.startMatch(opponentPresetId)
+        const match = await battleService.startMatch(opponentPresetId, req.userId)
         if (!match) {
             res.status(404).json({ error: `Opponent preset "${opponentPresetId}" not found` })
             return
@@ -27,7 +27,7 @@ export const getMatchHandler = async (
     next: NextFunction
 ): Promise<void> => {
     try {
-        const match = await battleService.getMatchById(String(req.params.id))
+        const match = await battleService.getMatchById(String(req.params.id), req.userId)
         if (!match) {
             res.status(404).json({ error: 'Match not found' })
             return
@@ -50,7 +50,11 @@ export const playTurnHandler = async (
     }
 
     try {
-        const result = await battleService.playMatchTurn(String(req.params.id), cardId)
+        const result = await battleService.playMatchTurn(
+            String(req.params.id),
+            cardId,
+            req.userId
+        )
         if (!result) {
             res.status(404).json({ error: 'Match not found' })
             return
@@ -67,7 +71,7 @@ export const surrenderMatchHandler = async (
     next: NextFunction
 ): Promise<void> => {
     try {
-        const match = await battleService.surrenderMatch(String(req.params.id))
+        const match = await battleService.surrenderMatch(String(req.params.id), req.userId)
         if (!match) {
             res.status(404).json({ error: 'Match not found' })
             return

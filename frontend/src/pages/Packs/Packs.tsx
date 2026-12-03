@@ -5,7 +5,8 @@ import {
     DUPLICATE_CARD_REFUND,
     PORTAL_PACK_COST,
     PORTAL_PACK_SIZE,
-    type GameCard as GameCardType
+    type GameCard as GameCardType,
+    type OpenPackResult
 } from '@rick-and-morty/shared'
 import { resolveGameCards } from '@/adapters'
 import { PageHeader, type PageHeaderRule } from '@/components'
@@ -31,7 +32,10 @@ export default function Packs() {
     const { profile, lastPackResult, error } = useAppSelector((state) => state.progression)
 
     const [opening, setOpening] = useState(false)
-    const [revealedCards, setRevealedCards] = useState<GameCardType[]>([])
+    const [revealed, setRevealed] = useState<{
+        packResult: OpenPackResult
+        cards: GameCardType[]
+    } | null>(null)
     const [shaking, setShaking] = useState(false)
 
     const portalFluid = profile?.portalFluid ?? 0
@@ -44,7 +48,7 @@ export default function Packs() {
 
     useEffect(() => {
         if (!lastPackResult) {
-            setRevealedCards([])
+            setRevealed(null)
             return
         }
 
@@ -52,10 +56,10 @@ export default function Packs() {
 
         resolveGameCards(lastPackResult.pulledCardIds)
             .then((cards) => {
-                if (!cancelled) setRevealedCards(cards)
+                if (!cancelled) setRevealed({ packResult: lastPackResult, cards })
             })
             .catch(() => {
-                if (!cancelled) setRevealedCards([])
+                if (!cancelled) setRevealed(null)
             })
 
         return () => {
@@ -125,8 +129,8 @@ export default function Packs() {
                     </div>
                 )}
 
-                {lastPackResult && revealedCards.length > 0 && (
-                    <PackRevealGrid cards={revealedCards} packResult={lastPackResult} />
+                {revealed && revealed.cards.length > 0 && (
+                    <PackRevealGrid cards={revealed.cards} packResult={revealed.packResult} />
                 )}
             </div>
         </main>
