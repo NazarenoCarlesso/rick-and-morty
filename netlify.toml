@@ -4,7 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  VITE_DATA_SOURCE = "static"
+  VITE_DATA_SOURCE = "firebase"
   VITE_RICK_AND_MORTY_API_URL = "https://rickandmortyapi.com"
   VITE_APP_ENV = "prd"
 
