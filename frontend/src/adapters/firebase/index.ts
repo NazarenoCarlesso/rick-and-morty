@@ -1,4 +1,5 @@
 export { getFirebaseServices, hasFirebaseConfig, type FirebaseServices } from './firebaseClient'
 export { createFirebaseAuthAdapter } from './firebaseAuthAdapter'
 export { createFirebaseFavoritesAdapter } from './firebaseFavoritesAdapter'
+export { createFirebaseLeaderboardAdapter } from './firebaseLeaderboardAdapter'
 export { createFirebaseProgressionAdapter } from './firebaseProgressionAdapter'

@@ -5,6 +5,7 @@ export {
     type UseCharacterSearchOptions
 } from './useCharacterSearch'
 export { useDeckBuilder, type DeckFeedback } from './useDeckBuilder'
+export { useLeaderboard, type LeaderboardState } from './useLeaderboard'
 export {
     useFavoritesVault,
     type FavoritesFilterActions,
