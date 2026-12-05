@@ -1,5 +1,6 @@
 import { collection, getDocs } from 'firebase/firestore'
 import {
+    STARTER_DECK_IDS,
     computeWinRate,
     normalizeLeaderboardLimit,
     type LeaderboardAdapter,
@@ -16,6 +17,7 @@ interface FirestoreProfileDoc {
     draws?: number
     bestStreak?: number
     portalFluid?: number
+    activeDeckIds?: number[]
 }
 
 function compareByWins(
@@ -54,7 +56,11 @@ export function createFirebaseLeaderboardAdapter(): LeaderboardAdapter {
                     draws,
                     winRate: computeWinRate(wins, losses, draws),
                     bestStreak: typeof data.bestStreak === 'number' ? data.bestStreak : 0,
-                    portalFluid: typeof data.portalFluid === 'number' ? data.portalFluid : 0
+                    portalFluid: typeof data.portalFluid === 'number' ? data.portalFluid : 0,
+                    activeDeckIds:
+                        Array.isArray(data.activeDeckIds) && data.activeDeckIds.length === 8
+                            ? [...data.activeDeckIds]
+                            : [...STARTER_DECK_IDS]
                 }
             })
 

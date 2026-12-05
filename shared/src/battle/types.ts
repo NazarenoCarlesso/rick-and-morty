@@ -76,8 +76,13 @@ export interface PlayTurnOutput {
     turnResult: TurnResult
 }
 
+export interface CustomOpponentChallenge {
+    opponentName: string
+    opponentDeckIds: number[]
+}
+
 export interface BattleAdapter {
-    createMatch(opponentPresetId?: string): Promise<MatchState>
+    createMatch(opponent?: string | CustomOpponentChallenge): Promise<MatchState>
     playTurn(matchId: string, cardId: number): Promise<PlayTurnOutput>
     surrenderMatch(matchId: string): Promise<MatchState>
 }

@@ -11,6 +11,7 @@ export interface LeaderboardEntry {
     winRate: number
     bestStreak: number
     portalFluid: number
+    activeDeckIds: number[]
 }
 
 export interface LeaderboardAdapter {

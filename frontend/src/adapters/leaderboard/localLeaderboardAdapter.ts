@@ -1,4 +1,6 @@
 import {
+    OPPONENT_PRESETS,
+    STARTER_DECK_IDS,
     computeWinRate,
     normalizeLeaderboardLimit,
     type LeaderboardAdapter,
@@ -16,7 +18,8 @@ const DEMO_PLAYERS: readonly Omit<LeaderboardEntry, 'rank' | 'winRate'>[] = [
         losses: 3,
         draws: 1,
         bestStreak: 7,
-        portalFluid: 940
+        portalFluid: 940,
+        activeDeckIds: [...(OPPONENT_PRESETS[0]?.cardIds ?? STARTER_DECK_IDS)]
     },
     {
         userId: 'demo-rick-c137',
@@ -26,7 +29,8 @@ const DEMO_PLAYERS: readonly Omit<LeaderboardEntry, 'rank' | 'winRate'>[] = [
         losses: 5,
         draws: 0,
         bestStreak: 5,
-        portalFluid: 720
+        portalFluid: 720,
+        activeDeckIds: [...STARTER_DECK_IDS]
     },
     {
         userId: 'demo-birdperson',
@@ -36,7 +40,8 @@ const DEMO_PLAYERS: readonly Omit<LeaderboardEntry, 'rank' | 'winRate'>[] = [
         losses: 4,
         draws: 2,
         bestStreak: 4,
-        portalFluid: 580
+        portalFluid: 580,
+        activeDeckIds: [...(OPPONENT_PRESETS[1]?.cardIds ?? STARTER_DECK_IDS)]
     },
     {
         userId: 'demo-squanchy',
@@ -46,7 +51,8 @@ const DEMO_PLAYERS: readonly Omit<LeaderboardEntry, 'rank' | 'winRate'>[] = [
         losses: 6,
         draws: 1,
         bestStreak: 3,
-        portalFluid: 360
+        portalFluid: 360,
+        activeDeckIds: [...(OPPONENT_PRESETS[2]?.cardIds ?? STARTER_DECK_IDS)]
     }
 ]
 
@@ -93,7 +99,8 @@ export function createLocalLeaderboardAdapter({
                         profile.stats.draws
                     ),
                     bestStreak: profile.stats.bestStreak,
-                    portalFluid: profile.portalFluid
+                    portalFluid: profile.portalFluid,
+                    activeDeckIds: [...profile.activeDeckIds]
                 })
             }
 

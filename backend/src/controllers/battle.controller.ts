@@ -8,9 +8,27 @@ export const createMatchHandler = async (
 ): Promise<void> => {
     const opponentPresetId =
         typeof req.body?.opponentPresetId === 'string' ? req.body.opponentPresetId : undefined
+    const rawOpponentDeckIds = req.body?.opponentDeckIds
+    const rawOpponentName = req.body?.opponentName
+
+    const customChallenge =
+        Array.isArray(rawOpponentDeckIds) &&
+        rawOpponentDeckIds.length > 0 &&
+        rawOpponentDeckIds.every((id) => Number.isInteger(Number(id)))
+            ? {
+                  opponentName:
+                      typeof rawOpponentName === 'string' && rawOpponentName.trim()
+                          ? rawOpponentName.trim()
+                          : 'Multiverse Rival',
+                  opponentDeckIds: rawOpponentDeckIds.map(Number)
+              }
+            : undefined
 
     try {
-        const match = await battleService.startMatch(opponentPresetId, req.userId)
+        const match = await battleService.startMatch(
+            customChallenge ?? opponentPresetId,
+            req.userId
+        )
         if (!match) {
             res.status(404).json({ error: `Opponent preset "${opponentPresetId}" not found` })
             return

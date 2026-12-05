@@ -1,7 +1,15 @@
-import { Link } from 'react-router'
-import { PageHeader, PersonIcon, ReplayIcon, type PageHeaderRule } from '@/components'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import type { LeaderboardEntry } from '@rick-and-morty/shared'
+import {
+    CrossedSwordsIcon,
+    PageHeader,
+    PersonIcon,
+    ReplayIcon,
+    type PageHeaderRule
+} from '@/components'
 import { useLeaderboard } from '@/hooks'
-import { useAppSelector } from '@/redux'
+import { startBattleMatch, useAppDispatch, useAppSelector } from '@/redux'
 import { cn } from '@/utils'
 import '@/styles/pages/leaderboard.css'
 import LeaderboardPodium from './LeaderboardPodium'
@@ -12,10 +20,31 @@ const LEADERBOARD_RULES: PageHeaderRule[] = [
 ]
 
 export default function Leaderboard() {
+    const navigate = useNavigate()
+    const dispatch = useAppDispatch()
     const currentUser = useAppSelector((state) => state.auth.user)
     const { entries, loading, error, refresh } = useLeaderboard()
+    const [challengingId, setChallengingId] = useState<string | null>(null)
 
     const currentUserId = currentUser?.id ?? null
+
+    const handleChallenge = async (entry: LeaderboardEntry): Promise<void> => {
+        if (challengingId || entry.activeDeckIds.length === 0) return
+        setChallengingId(entry.userId)
+        try {
+            const action = await dispatch(
+                startBattleMatch({
+                    opponentName: entry.displayName,
+                    opponentDeckIds: entry.activeDeckIds
+                })
+            )
+            if (startBattleMatch.fulfilled.match(action)) {
+                navigate('/battle')
+            }
+        } finally {
+            setChallengingId(null)
+        }
+    }
 
     return (
         <main className="r lb-page">
@@ -77,6 +106,9 @@ export default function Leaderboard() {
                                             <th scope="col">Win Rate</th>
                                             <th scope="col">Best Streak</th>
                                             <th scope="col">Portal Fluid</th>
+                                            <th scope="col" className="lb-col-action-head">
+                                                Duel
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -124,6 +156,33 @@ export default function Leaderboard() {
                                                     <td className="lb-col-num">{entry.bestStreak}</td>
                                                     <td className="lb-col-pf">
                                                         {entry.portalFluid} PF
+                                                    </td>
+                                                    <td className="lb-col-action">
+                                                        {!isMe && entry.activeDeckIds.length > 0 ? (
+                                                            <button
+                                                                type="button"
+                                                                className={cn(
+                                                                    'btn g lb-challenge-btn',
+                                                                    challengingId === entry.userId &&
+                                                                        'is-loading'
+                                                                )}
+                                                                disabled={
+                                                                    challengingId === entry.userId
+                                                                }
+                                                                onClick={() => handleChallenge(entry)}
+                                                            >
+                                                                <CrossedSwordsIcon size={13} />
+                                                                <span>
+                                                                    {challengingId === entry.userId
+                                                                        ? 'Starting...'
+                                                                        : 'Challenge'}
+                                                                </span>
+                                                            </button>
+                                                        ) : (
+                                                            <span className="lb-action-muted">
+                                                                —
+                                                            </span>
+                                                        )}
                                                     </td>
                                                 </tr>
                                             )

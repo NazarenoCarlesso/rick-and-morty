@@ -1,4 +1,4 @@
-import type { SyntheticEvent } from 'react'
+import { useEffect, useState, type SyntheticEvent } from 'react'
 import {
     MAX_TURNS,
     OPPONENT_PRESETS,
@@ -49,8 +49,22 @@ export interface BattleLobbyProps {
 }
 
 export default function BattleLobby({ loading, error, onStartMatch }: BattleLobbyProps) {
-    const startButtonLabel = loading ? 'Opening...' : 'Start Duel'
-    const handleRandomMatch = (): void => onStartMatch(undefined)
+    const [startingTarget, setStartingTarget] = useState<string | null>(null)
+
+    useEffect(() => {
+        if (!loading) {
+            setStartingTarget(null)
+        }
+    }, [loading])
+
+    const handleStart = (target: string, presetId?: string): void => {
+        if (loading) return
+        setStartingTarget(target)
+        onStartMatch(presetId)
+    }
+
+    const handleRandomMatch = (): void => handleStart('random', undefined)
+    const isRandomLoading = loading && startingTarget === 'random'
 
     return (
         <main className="r battle-page">
@@ -69,16 +83,17 @@ export default function BattleLobby({ loading, error, onStartMatch }: BattleLobb
 
                 <section className="battle-presets-grid" aria-label="Rival presets">
                     {OPPONENT_PRESETS.map((preset) => {
-                        const handleSelectPreset = (): void => onStartMatch(preset.id)
+                        const isPresetLoading = loading && startingTarget === preset.id
+                        const handleSelectPreset = (): void => handleStart(preset.id, preset.id)
                         const startAction = (
                             <button
                                 type="button"
                                 className="btn home-card-button"
-                                disabled={loading}
+                                disabled={isPresetLoading}
                                 onClick={handleSelectPreset}
                             >
                                 <CrossedSwordsIcon size={15} />
-                                <span>{startButtonLabel}</span>
+                                <span>{isPresetLoading ? 'Opening...' : 'Start Duel'}</span>
                             </button>
                         )
 
@@ -102,10 +117,10 @@ export default function BattleLobby({ loading, error, onStartMatch }: BattleLobb
                     <button
                         type="button"
                         className="btn g"
-                        disabled={loading}
+                        disabled={isRandomLoading}
                         onClick={handleRandomMatch}
                     >
-                        Random Multiverse Rival
+                        {isRandomLoading ? 'Opening...' : 'Random Multiverse Rival'}
                     </button>
                 </div>
             </div>

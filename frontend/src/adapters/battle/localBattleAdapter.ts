@@ -4,6 +4,7 @@ import {
     playTurn as playDomainTurn,
     surrenderMatch as surrenderDomainMatch,
     type BattleAdapter,
+    type CustomOpponentChallenge,
     type GameCard,
     type MatchState,
     type PlayTurnOutput,
@@ -22,19 +23,29 @@ export function createLocalBattleAdapter({
     const matches = new Map<string, MatchState>()
 
     return {
-        async createMatch(opponentPresetId?: string): Promise<MatchState> {
-            const preset = opponentPresetId
-                ? OPPONENT_PRESETS.find((p) => p.id === opponentPresetId)
-                : OPPONENT_PRESETS[Math.floor(Math.random() * OPPONENT_PRESETS.length)]
+        async createMatch(opponent?: string | CustomOpponentChallenge): Promise<MatchState> {
+            let opponentName: string
+            let opponentCardIds: number[]
 
-            if (!preset) {
-                throw new Error(`Opponent preset "${opponentPresetId}" not found`)
+            if (opponent && typeof opponent === 'object') {
+                opponentName = opponent.opponentName.trim() || 'Multiverse Rival'
+                opponentCardIds = [...opponent.opponentDeckIds]
+            } else {
+                const preset = opponent
+                    ? OPPONENT_PRESETS.find((p) => p.id === opponent)
+                    : OPPONENT_PRESETS[Math.floor(Math.random() * OPPONENT_PRESETS.length)]
+
+                if (!preset) {
+                    throw new Error(`Opponent preset "${opponent}" not found`)
+                }
+                opponentName = preset.name
+                opponentCardIds = [...preset.cardIds]
             }
 
             const profile = await progression.getProfile()
             const [playerDeck, opponentDeck] = await Promise.all([
                 resolveCards(profile.activeDeckIds),
-                resolveCards([...preset.cardIds])
+                resolveCards(opponentCardIds)
             ])
 
             const id =
@@ -46,7 +57,7 @@ export function createLocalBattleAdapter({
                 id,
                 playerDeck,
                 opponentDeck,
-                opponentName: preset.name
+                opponentName
             })
             matches.set(match.id, match)
             return match
