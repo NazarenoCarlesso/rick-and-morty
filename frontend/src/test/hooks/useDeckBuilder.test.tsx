@@ -81,7 +81,9 @@ describe('useDeckBuilder', () => {
         expect(result.current.draftCards.some((c) => c.id === 50)).toBe(true)
 
         // Save squad
-        act(() => result.current.saveDeck())
+        await act(async () => {
+            await result.current.saveDeck()
+        })
         await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1))
         await waitFor(() => expect(result.current.feedback?.type).toBe('ok'))
     })
