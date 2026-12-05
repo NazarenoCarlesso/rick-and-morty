@@ -52,6 +52,7 @@ export default function NavBar() {
                     <NavLink className="site-nav-link" to="/battle">Battle</NavLink>
                     <NavLink className="site-nav-link" to="/deck">Deck</NavLink>
                     <NavLink className="site-nav-link" to="/packs">Packs</NavLink>
+                    <NavLink className="site-nav-link" to="/leaderboard">Ranking</NavLink>
                     <NavLink className="site-nav-link" to="/favorites">Favorites</NavLink>
                     <NavLink className="site-nav-link" to="/about">About</NavLink>
                 </div>

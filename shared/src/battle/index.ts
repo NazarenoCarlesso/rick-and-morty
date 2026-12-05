@@ -30,6 +30,7 @@ export type {
     TurnResult,
     MatchState,
     CreateMatchInput,
+    CustomOpponentChallenge,
     PlayTurnOutput,
     BattleAdapter
 } from './types.js'

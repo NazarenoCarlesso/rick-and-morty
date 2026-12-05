@@ -4,6 +4,7 @@ import {
     createMatch,
     playTurn,
     surrenderMatch,
+    type CustomOpponentChallenge,
     type MatchRewardBreakdown,
     type MatchState,
     type OpponentPreset,
@@ -28,21 +29,34 @@ function resolveOpponentPreset(presetId?: string): OpponentPreset | undefined {
 }
 
 export const battleService = {
-    async startMatch(opponentPresetId?: string, userId?: string): Promise<MatchState | null> {
-        const preset = resolveOpponentPreset(opponentPresetId)
-        if (!preset) return null
+    async startMatch(
+        opponent?: string | CustomOpponentChallenge,
+        userId?: string
+    ): Promise<MatchState | null> {
+        let opponentName: string
+        let opponentCardIds: readonly number[]
+
+        if (opponent && typeof opponent === 'object') {
+            opponentName = opponent.opponentName.trim() || 'Multiverse Rival'
+            opponentCardIds = opponent.opponentDeckIds
+        } else {
+            const preset = resolveOpponentPreset(opponent)
+            if (!preset) return null
+            opponentName = preset.name
+            opponentCardIds = preset.cardIds
+        }
 
         const profile = await progressionService.getProfile(userId)
         const [playerDeck, opponentDeck] = await Promise.all([
             getGameCardsByIds(profile.activeDeckIds),
-            getGameCardsByIds(preset.cardIds)
+            getGameCardsByIds(opponentCardIds)
         ])
 
         const match = createMatch({
             id: crypto.randomUUID(),
             playerDeck,
             opponentDeck,
-            opponentName: preset.name
+            opponentName
         })
 
         return battleRepository.save(match, userId)

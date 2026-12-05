@@ -1,5 +1,10 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
-import type { MatchState, PlayTurnOutput, TurnResult } from '@rick-and-morty/shared'
+import type {
+    CustomOpponentChallenge,
+    MatchState,
+    PlayTurnOutput,
+    TurnResult
+} from '@rick-and-morty/shared'
 import { battleAdapter } from '@/adapters'
 import { fetchProfile } from './progressionSlice'
 
@@ -17,10 +22,10 @@ const initialState: BattleState = {
     error: null
 }
 
-export const startBattleMatch = createAsyncThunk<MatchState, string | undefined>(
-    'battle/startMatch',
-    async (opponentPresetId) => battleAdapter.createMatch(opponentPresetId)
-)
+export const startBattleMatch = createAsyncThunk<
+    MatchState,
+    string | CustomOpponentChallenge | undefined
+>('battle/startMatch', async (opponent) => battleAdapter.createMatch(opponent))
 
 export const playBattleTurn = createAsyncThunk<
     PlayTurnOutput,

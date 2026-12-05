@@ -37,7 +37,8 @@ export const leaderboardRepository = {
                 losses: profilesTable.losses,
                 draws: profilesTable.draws,
                 bestStreak: profilesTable.bestStreak,
-                portalFluid: profilesTable.portalFluid
+                portalFluid: profilesTable.portalFluid,
+                activeDeckIds: profilesTable.activeDeckIds
             })
             .from(profilesTable)
             .innerJoin(usersTable, eq(profilesTable.id, usersTable.id))
@@ -53,7 +54,8 @@ export const leaderboardRepository = {
                 draws: row.draws,
                 winRate: computeWinRate(row.wins, row.losses, row.draws),
                 bestStreak: row.bestStreak,
-                portalFluid: row.portalFluid
+                portalFluid: row.portalFluid,
+                activeDeckIds: [...row.activeDeckIds]
             }))
             .sort((a, b) => compareEntries(a, b, sortBy))
             .slice(0, maxItems)

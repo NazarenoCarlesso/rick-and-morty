@@ -4,6 +4,7 @@ import type {
     CharactersAdapter,
     FavoritesAdapter,
     GameCard,
+    LeaderboardAdapter,
     ProgressionAdapter
 } from '@rick-and-morty/shared'
 import { createHttpClient } from './httpClient'
@@ -20,9 +21,12 @@ import {
 } from './progression/localProgressionAdapter'
 import { createHttpBattleAdapter } from './battle/httpBattleAdapter'
 import { createLocalBattleAdapter } from './battle/localBattleAdapter'
+import { createHttpLeaderboardAdapter } from './leaderboard/httpLeaderboardAdapter'
+import { createLocalLeaderboardAdapter } from './leaderboard/localLeaderboardAdapter'
 import {
     createFirebaseAuthAdapter,
     createFirebaseFavoritesAdapter,
+    createFirebaseLeaderboardAdapter,
     createFirebaseProgressionAdapter,
     hasFirebaseConfig
 } from './firebase'
@@ -36,6 +40,7 @@ export interface AppAdapters {
     characters: CharactersAdapter
     progression: ProgressionAdapter
     battle: BattleAdapter
+    leaderboard: LeaderboardAdapter
     resolveGameCards: (cardIds: number[]) => Promise<GameCard[]>
 }
 
@@ -67,6 +72,7 @@ export function createAdapters({
             characters,
             progression: createHttpProgressionAdapter(httpClient),
             battle: createHttpBattleAdapter(httpClient),
+            leaderboard: createHttpLeaderboardAdapter(httpClient),
             resolveGameCards
         }
     }
@@ -90,6 +96,7 @@ export function createAdapters({
             characters,
             progression,
             battle,
+            leaderboard: createFirebaseLeaderboardAdapter(),
             resolveGameCards
         }
     }
@@ -112,6 +119,7 @@ export function createAdapters({
         characters,
         progression: localProgression,
         battle,
+        leaderboard: createLocalLeaderboardAdapter({ progression: localProgression }),
         resolveGameCards
     }
 }
@@ -122,6 +130,7 @@ export const favoritesAdapter = adapters.favorites
 export const charactersAdapter = adapters.characters
 export const progressionAdapter = adapters.progression
 export const battleAdapter = adapters.battle
+export const leaderboardAdapter = adapters.leaderboard
 export const resolveGameCards = adapters.resolveGameCards
 
 export function getCharacterAvatarUrl(id: number): string {

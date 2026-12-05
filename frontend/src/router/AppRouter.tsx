@@ -7,6 +7,7 @@ const Battle = lazy(() => import('@/pages/Battle'))
 const Deck = lazy(() => import('@/pages/Deck'))
 const Packs = lazy(() => import('@/pages/Packs'))
 const Favorites = lazy(() => import('@/pages/Favorites'))
+const Leaderboard = lazy(() => import('@/pages/Leaderboard'))
 const About = lazy(() => import('@/pages/About'))
 const Detail = lazy(() => import('@/pages/Detail'))
 const SignIn = lazy(() => import('@/pages/SignIn'))
@@ -26,6 +27,7 @@ export default function AppRouter({ location }: AppRouterProps) {
                 <Route path="/deck" element={<Deck />} />
                 <Route path="/packs" element={<Packs />} />
                 <Route path="/favorites" element={<Favorites />} />
+                <Route path="/leaderboard" element={<Leaderboard />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/detail/:id" element={<Detail />} />
                 <Route path="/signin" element={<SignIn />} />

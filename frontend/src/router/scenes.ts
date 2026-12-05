@@ -7,6 +7,7 @@ const ROUTE_SCENES: Record<string, AmbientScene> = {
     deck: 'deck',
     packs: 'packs',
     favorites: 'favorites',
+    leaderboard: 'battle',
     detail: 'detail',
     about: 'about'
 }
