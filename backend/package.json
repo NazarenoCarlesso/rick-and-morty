@@ -27,6 +27,7 @@
     "dotenv": "^16.6.1",
     "drizzle-orm": "^0.45.4",
     "express": "^4.22.3",
+    "express-rate-limit": "^8.7.5",
     "pg": "^8.14.1"
   },
   "devDependencies": {
