@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import type { LeaderboardEntry } from '@rick-and-morty/shared'
 import {
     CrossedSwordsIcon,
@@ -13,15 +14,21 @@ import { startBattleMatch, useAppDispatch, useAppSelector } from '@/redux'
 import { cn } from '@/utils'
 import '@/styles/pages/leaderboard.css'
 import LeaderboardPodium from './LeaderboardPodium'
+import LeaderboardSkeleton from './LeaderboardSkeleton'
 
 const LEADERBOARD_RULES: PageHeaderRule[] = [
     { label: 'Ranked By', value: 'Total Wins', color: '#39ff88' },
     { label: 'Tiebreaker', value: 'Best Streak · Portal Fluid', color: '#7dd3fc' }
 ]
 
+const TABLE_INITIAL = { opacity: 0, y: 14 } as const
+const TABLE_ANIMATE = { opacity: 1, y: 0 } as const
+const TABLE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
+
 export default function Leaderboard() {
     const navigate = useNavigate()
     const dispatch = useAppDispatch()
+    const shouldReduceMotion = Boolean(useReducedMotion())
     const currentUser = useAppSelector((state) => state.auth.user)
     const { entries, loading, error, refresh } = useLeaderboard()
     const [challengingId, setChallengingId] = useState<string | null>(null)
@@ -57,7 +64,9 @@ export default function Leaderboard() {
 
                 <div className="lb-toolbar">
                     <span className="lb-count">
-                        {entries.length} {entries.length === 1 ? 'Ranked Player' : 'Ranked Players'}
+                        {loading && entries.length === 0
+                            ? 'Loading standings...'
+                            : `${entries.length} ${entries.length === 1 ? 'Ranked Player' : 'Ranked Players'}`}
                     </span>
                     <button
                         type="button"
@@ -70,31 +79,62 @@ export default function Leaderboard() {
                     </button>
                 </div>
 
-                {loading && entries.length === 0 ? (
-                    <section className="glass lb-state-box" aria-live="polite">
-                        <p className="lb-state-text">Loading multiverse standings...</p>
-                    </section>
-                ) : error ? (
-                    <section className="glass lb-state-box" role="alert">
-                        <p className="lb-state-text lb-state-error">{error}</p>
-                        <button type="button" className="btn" onClick={refresh}>
-                            Try again
-                        </button>
-                    </section>
-                ) : entries.length === 0 ? (
-                    <section className="glass lb-state-box">
-                        <p className="lb-state-text">
-                            No ranked players yet. Play a battle to claim #1!
-                        </p>
-                        <Link className="btn" to="/battle">
-                            Enter Arena
-                        </Link>
-                    </section>
-                ) : (
-                    <>
-                        <LeaderboardPodium entries={entries} currentUserId={currentUserId} />
+                <AnimatePresence mode="wait" initial={false}>
+                    {loading && entries.length === 0 ? (
+                        <LeaderboardSkeleton key="lb-skeleton" />
+                    ) : error ? (
+                        <m.section
+                            key="lb-error"
+                            className="glass lb-state-box"
+                            role="alert"
+                            initial={shouldReduceMotion ? false : TABLE_INITIAL}
+                            animate={TABLE_ANIMATE}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.18 }}
+                        >
+                            <p className="lb-state-text lb-state-error">{error}</p>
+                            <button type="button" className="btn" onClick={refresh}>
+                                Try again
+                            </button>
+                        </m.section>
+                    ) : entries.length === 0 ? (
+                        <m.section
+                            key="lb-empty"
+                            className="glass lb-state-box"
+                            initial={shouldReduceMotion ? false : TABLE_INITIAL}
+                            animate={TABLE_ANIMATE}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.18 }}
+                        >
+                            <p className="lb-state-text">
+                                No ranked players yet. Play a battle to claim #1!
+                            </p>
+                            <Link className="btn" to="/battle">
+                                Enter Arena
+                            </Link>
+                        </m.section>
+                    ) : (
+                        <m.div
+                            key="lb-content"
+                            className="lb-content-stack"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.18 }}
+                        >
+                            <LeaderboardPodium entries={entries} currentUserId={currentUserId} />
 
-                        <section className="glass lb-table-card" aria-label="Full standings">
+                            <m.section
+                                className="glass lb-table-card"
+                                aria-label="Full standings"
+                                initial={shouldReduceMotion ? false : TABLE_INITIAL}
+                                animate={TABLE_ANIMATE}
+                                transition={{
+                                    duration: shouldReduceMotion ? 0 : 0.28,
+                                    delay: shouldReduceMotion ? 0 : 0.14,
+                                    ease: TABLE_EASE
+                                }}
+                            >
                             <div className="lb-table-scroll">
                                 <table className="lb-table">
                                     <thead>
@@ -190,9 +230,10 @@ export default function Leaderboard() {
                                     </tbody>
                                 </table>
                             </div>
-                        </section>
-                    </>
+                        </m.section>
+                    </m.div>
                 )}
+                </AnimatePresence>
             </div>
         </main>
     )

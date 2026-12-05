@@ -1,4 +1,4 @@
-import { m, useReducedMotion, type Variants } from 'motion/react'
+import { m, useReducedMotion } from 'motion/react'
 import type { LeaderboardEntry } from '@rick-and-morty/shared'
 import { PersonIcon } from '@/components'
 import { cn } from '@/utils'
@@ -8,14 +8,9 @@ export interface LeaderboardPodiumProps {
     currentUserId: string | null
 }
 
-const PODIUM_VARIANTS: Variants = {
-    hidden: { opacity: 0, y: 16 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
-    }
-}
+const CARD_INITIAL = { opacity: 0, y: 14 } as const
+const CARD_ANIMATE = { opacity: 1, y: 0 } as const
+const CARD_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const MEDAL_LABELS: Record<number, string> = {
     1: '1ST · CHAMPION',
@@ -24,29 +19,30 @@ const MEDAL_LABELS: Record<number, string> = {
 }
 
 export default function LeaderboardPodium({ entries, currentUserId }: LeaderboardPodiumProps) {
-    const shouldReduceMotion = useReducedMotion()
+    const shouldReduceMotion = Boolean(useReducedMotion())
     const topThree = entries.slice(0, 3)
 
     if (topThree.length === 0) return null
 
     return (
-        <m.section
-            className="lb-podium"
-            aria-label="Top 3 players"
-            variants={PODIUM_VARIANTS}
-            initial={shouldReduceMotion ? false : 'hidden'}
-            animate="visible"
-        >
-            {topThree.map((entry) => {
+        <section className="lb-podium" aria-label="Top 3 players">
+            {topThree.map((entry, index) => {
                 const isMe = currentUserId !== null && entry.userId === currentUserId
                 return (
-                    <article
+                    <m.article
                         key={entry.userId}
                         className={cn(
                             'glass lb-podium-card',
                             `lb-rank-${entry.rank}`,
                             isMe && 'is-me'
                         )}
+                        initial={shouldReduceMotion ? false : CARD_INITIAL}
+                        animate={CARD_ANIMATE}
+                        transition={{
+                            duration: shouldReduceMotion ? 0 : 0.26,
+                            delay: shouldReduceMotion ? 0 : index * 0.06,
+                            ease: CARD_EASE
+                        }}
                     >
                         <div className="lb-podium-top">
                             <span className="lb-medal-badge">
@@ -85,9 +81,9 @@ export default function LeaderboardPodium({ entries, currentUserId }: Leaderboar
                             <span>·</span>
                             <span>{entry.portalFluid} PF</span>
                         </div>
-                    </article>
+                    </m.article>
                 )
             })}
-        </m.section>
+        </section>
     )
 }
