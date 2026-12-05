@@ -9,9 +9,6 @@ import type {
 import { createHttpClient } from './httpClient'
 import { createHttpAuthAdapter } from './auth/httpAuthAdapter'
 import { createStaticAuthAdapter } from './auth/staticAuthAdapter'
-import { createFirebaseAuthAdapter } from './firebase/firebaseAuthAdapter'
-import { createFirebaseFavoritesAdapter } from './firebase/firebaseFavoritesAdapter'
-import { createFirebaseProgressionAdapter } from './firebase/firebaseProgressionAdapter'
 import { createHttpFavoritesAdapter } from './favorites/httpFavoritesAdapter'
 import { createLocalFavoritesAdapter } from './favorites/localFavoritesAdapter'
 import { createHttpCharactersAdapter } from './characters/httpCharactersAdapter'
@@ -23,6 +20,12 @@ import {
 } from './progression/localProgressionAdapter'
 import { createHttpBattleAdapter } from './battle/httpBattleAdapter'
 import { createLocalBattleAdapter } from './battle/localBattleAdapter'
+import {
+    createFirebaseAuthAdapter,
+    createFirebaseFavoritesAdapter,
+    createFirebaseProgressionAdapter,
+    hasFirebaseConfig
+} from './firebase'
 
 export type DataSourceMode = 'api' | 'static' | 'firebase'
 
@@ -45,8 +48,14 @@ const PUBLIC_API_URL = import.meta.env.VITE_RICK_AND_MORTY_API_URL || 'https://r
 export function createAdapters({
     dataSource = DATA_SOURCE,
     baseUrl = API_BASE_URL,
-    publicApiUrl = PUBLIC_API_URL
-}: { dataSource?: DataSourceMode; baseUrl?: string; publicApiUrl?: string } = {}): AppAdapters {
+    publicApiUrl = PUBLIC_API_URL,
+    firebaseConfigured = hasFirebaseConfig()
+}: {
+    dataSource?: DataSourceMode
+    baseUrl?: string
+    publicApiUrl?: string
+    firebaseConfigured?: boolean
+} = {}): AppAdapters {
     if (dataSource === 'api') {
         const httpClient = createHttpClient(baseUrl, { credentials: 'include' })
         const characters = createHttpCharactersAdapter(httpClient)
@@ -68,7 +77,7 @@ export function createAdapters({
     const localProgression = createLocalProgressionAdapter({ resolveCards: resolveGameCards })
     const localFavorites = createLocalFavoritesAdapter()
 
-    if (dataSource === 'firebase') {
+    if (dataSource === 'firebase' && firebaseConfigured) {
         const progression = createFirebaseProgressionAdapter({
             fallback: localProgression,
             resolveCards: resolveGameCards
@@ -83,6 +92,12 @@ export function createAdapters({
             battle,
             resolveGameCards
         }
+    }
+
+    if (dataSource === 'firebase' && !firebaseConfigured) {
+        console.warn(
+            'VITE_DATA_SOURCE=firebase is set, but VITE_FIREBASE_* variables are missing. Falling back to static mode.'
+        )
     }
 
     const battle = createLocalBattleAdapter({

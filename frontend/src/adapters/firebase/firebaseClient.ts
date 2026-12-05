@@ -10,6 +10,15 @@ export interface FirebaseServices {
 
 let cachedServices: FirebaseServices | null = null
 
+export function hasFirebaseConfig(): boolean {
+    return Boolean(
+        import.meta.env.VITE_FIREBASE_API_KEY &&
+            import.meta.env.VITE_FIREBASE_AUTH_DOMAIN &&
+            import.meta.env.VITE_FIREBASE_PROJECT_ID &&
+            import.meta.env.VITE_FIREBASE_APP_ID
+    )
+}
+
 export function getFirebaseServices(): FirebaseServices {
     if (cachedServices) return cachedServices
 
