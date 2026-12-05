@@ -4,7 +4,8 @@ import { progressionRepository } from '../repositories/progression.repository.js
 import { usersRepository, type UserRecord } from '../repositories/users.repository.js'
 import { hashPassword, verifyPassword } from '../utils/authCrypto.js'
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+\.[^\s@]+$/
+const MAX_EMAIL_LENGTH = 254
 const MIN_PASSWORD_LENGTH = 6
 const MIN_DISPLAY_NAME_LENGTH = 2
 
@@ -36,7 +37,7 @@ export async function registerUser(input: {
     const password = typeof input.password === 'string' ? input.password : ''
     const displayName = typeof input.displayName === 'string' ? input.displayName.trim() : ''
 
-    if (!EMAIL_PATTERN.test(email)) {
+    if (email.length > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.test(email)) {
         throw new AuthServiceError('Invalid email address', 400)
     }
     if (password.length < MIN_PASSWORD_LENGTH) {

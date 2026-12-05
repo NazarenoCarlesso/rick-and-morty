@@ -43,6 +43,17 @@ function parseAuthSecret(rawSecret: string | undefined, isProduction: boolean): 
     return 'dev-portal-secret-change-in-production'
 }
 
+function parseCorsOrigins(rawOrigin: string | undefined): string[] {
+    const raw = rawOrigin?.trim()
+    if (!raw || raw === '*') {
+        return ['http://localhost:5173']
+    }
+    return raw
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean)
+}
+
 const isProduction = process.env.NODE_ENV === 'production'
 
 export const env = Object.freeze({
@@ -52,7 +63,7 @@ export const env = Object.freeze({
         'https://rickandmortyapi.com',
         'RICK_AND_MORTY_API_URL'
     ),
-    corsOrigin: process.env.CORS_ORIGIN || '*',
+    corsOrigins: parseCorsOrigins(process.env.CORS_ORIGIN),
     authSecret: parseAuthSecret(process.env.AUTH_SECRET, isProduction),
     isProduction,
     databaseUrl: parseDatabaseUrl(

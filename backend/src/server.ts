@@ -1,5 +1,6 @@
 import express, { type Express } from 'express'
 import cors from 'cors'
+import rateLimit from 'express-rate-limit'
 import { env } from './config/env.js'
 import { httpLogger, logger } from './config/logger.js'
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js'
@@ -23,8 +24,16 @@ class Server {
         this.app.use(httpLogger)
         this.app.use(express.urlencoded({ extended: true, limit: '1mb' }))
         this.app.use(express.json({ limit: '1mb' }))
-        const corsOrigin = env.corsOrigin === '*' ? true : env.corsOrigin
-        this.app.use(cors({ origin: corsOrigin, credentials: true }))
+        this.app.use(cors({ origin: env.corsOrigins, credentials: true }))
+        this.app.use(
+            '/api',
+            rateLimit({
+                windowMs: 15 * 60 * 1000,
+                limit: 300,
+                standardHeaders: 'draft-8',
+                legacyHeaders: false
+            })
+        )
         this.app.use(optionalAuth)
     }
 
