@@ -102,24 +102,38 @@ export function useDeckBuilder() {
         }
     }
 
+    const swapCard = (squadCardId: number, benchCardId: number): void => {
+        setFeedback(null)
+        setDraftIds((current) => {
+            if (current.includes(benchCardId)) return current
+            return current.map((id) => (id === squadCardId ? benchCardId : id))
+        })
+    }
+
+    const discardChanges = (): void => {
+        if (!profile) return
+        setFeedback(null)
+        setDraftIds(profile.activeDeckIds)
+    }
+
     const autoOptimize = (): void => {
         setFeedback(null)
         setDraftIds(autoOptimizeDeck(ownedCards))
     }
 
-    const saveDeck = (): void => {
+    const saveDeck = async (): Promise<boolean> => {
         if (!validation.valid) {
             setFeedback({ type: 'err', text: validation.errors[0] || 'Invalid squad.' })
-            return
+            return false
         }
 
-        void dispatch(saveActiveDeck(draftIds)).then((action) => {
-            if (saveActiveDeck.fulfilled.match(action)) {
-                setFeedback({ type: 'ok', text: 'Battle squad saved and ready for the Arena!' })
-            } else {
-                setFeedback({ type: 'err', text: action.error.message || 'Could not save squad.' })
-            }
-        })
+        const action = await dispatch(saveActiveDeck(draftIds))
+        if (saveActiveDeck.fulfilled.match(action)) {
+            setFeedback({ type: 'ok', text: 'Battle squad saved and ready for the Arena!' })
+            return true
+        }
+        setFeedback({ type: 'err', text: action.error.message || 'Could not save squad.' })
+        return false
     }
 
     return {
@@ -135,6 +149,8 @@ export function useDeckBuilder() {
         setFilterText,
         addCard,
         removeCard,
+        swapCard,
+        discardChanges,
         autoOptimize,
         saveDeck
     }
