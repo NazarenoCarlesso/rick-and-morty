@@ -286,14 +286,6 @@
 }
 
 @media (max-width: 960px) {
-  .site-nav-battler {
-    flex-direction: column;
-    align-items: center;
-  }
-  .site-nav-links {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
   .battle-hud,
   .battle-clash-stage,
   .favorites-vault-stats {
@@ -303,5 +295,16 @@
   .favorites-vault-stats {
     width: 100%;
     justify-items: stretch;
+  }
+}
+
+@media (max-width: 600px) {
+  .about-card,
+  .about-panel {
+    padding: 20px 18px;
+  }
+
+  .about-tech-inspector {
+    min-height: 0;
   }
 }

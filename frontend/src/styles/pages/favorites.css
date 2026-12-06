@@ -209,14 +209,8 @@
 .favorites-species-row {
   flex: 1 1 320px;
   min-width: 0;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
   padding: 2px 0;
-}
-
-.favorites-species-row::-webkit-scrollbar {
-  display: none;
 }
 
 .favorites-group-label {
@@ -361,4 +355,61 @@
   color: #a9d9bc;
   font-size: 15px;
   line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .favorites-vault-stats {
+    flex: 1 1 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .favorites-vault-page {
+    padding: 12px 0 44px;
+  }
+
+  .favorites-inner {
+    padding: 0 12px;
+    gap: 12px;
+  }
+
+  .favorites-vault-header {
+    padding: 18px 16px;
+    gap: 16px;
+  }
+
+  .favorites-vault-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .favorites-stat-power {
+    grid-column: 1 / -1;
+  }
+
+  .favorites-filter-bar {
+    padding: 14px 16px;
+  }
+
+  .favorites-search-wrap {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .favorites-selects {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .favorites-species-row {
+    flex: 1 1 100%;
+  }
+
+  .favorites-empty-inline {
+    padding: 20px 16px;
+  }
 }

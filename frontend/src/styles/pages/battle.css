@@ -726,3 +726,163 @@
   justify-content: space-between;
   font-size: 14px;
 }
+
+@media (max-width: 960px) {
+  .battle-hud {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .battle-dimension-card {
+    order: -1;
+    grid-column: 1 / -1;
+  }
+
+  .battle-clash-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: stretch;
+    align-items: stretch;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .battle-resolution-box {
+    order: 3;
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .battle-page {
+    padding: 10px 12px 40px;
+  }
+
+  .battle-inner {
+    gap: 12px;
+  }
+
+  .battle-preset-card {
+    min-height: 0;
+    padding: 20px 18px;
+  }
+
+  .battle-dimension-card {
+    padding: 12px 14px;
+    gap: 4px;
+  }
+
+  .battle-dimension-name {
+    font-size: 16px;
+  }
+
+  .battle-dimension-rule {
+    font-size: 12px;
+  }
+
+  .battle-next-dim {
+    font-size: 10px;
+    padding: 3px 10px;
+  }
+
+  .battle-hp-card {
+    padding: 10px 12px;
+    gap: 6px;
+    border-radius: 14px;
+  }
+
+  .battle-hp-top {
+    font-size: 11.5px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .battle-hp-bar {
+    height: 8px;
+  }
+
+  .battle-syn-tag {
+    font-size: 9.5px;
+    padding: 2px 6px;
+  }
+
+  .battle-clash-placeholder {
+    width: 100%;
+    height: 116px;
+    padding: 10px;
+    font-size: 11.5px;
+  }
+
+  .battle-clash-card-wrap {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .battle-clash-card-wrap > :not(.battle-outcome-pill) {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .battle-resolution-box {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+
+  .battle-vs-row {
+    font-size: 19px;
+    gap: 10px;
+  }
+
+  .battle-breakdown-line {
+    font-size: 11px;
+  }
+
+  .battle-damage-banner {
+    margin-top: 2px;
+    font-size: 15px;
+  }
+
+  .battle-hand-header {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .battle-hand-section h3 {
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+
+  .battle-surrender-btn {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+
+  .battle-hand-grid {
+    padding: 16px 12px 20px;
+    margin: -8px -12px 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .battle-modal {
+    padding: 22px 18px;
+  }
+
+  .battle-reward-box {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+  }
+
+  .battle-reward-values {
+    align-items: center;
+  }
+
+  .battle-modal .btn {
+    width: 100%;
+  }
+}

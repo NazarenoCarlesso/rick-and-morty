@@ -126,7 +126,7 @@ export const es: TranslationDictionary = {
         title: 'Sobres del Portal',
         opening: 'Abriendo Portal...',
         openPack: 'Abrir Sobre ({cost} PF)',
-        earnPf: 'Ganar Portal Fluid en Batalla ({current}/{cost} PF)',
+        earnPf: 'Ganar PF en Batalla ({current}/{cost})',
         ruleCost: 'Costo',
         ruleContains: 'Contiene',
         ruleContainsVal: '{size} Cartas (1 Destacada Garantizada)',
