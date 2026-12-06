@@ -285,19 +285,6 @@
   }
 }
 
-@media (max-width: 960px) {
-  .battle-hud,
-  .battle-clash-stage,
-  .favorites-vault-stats {
-    grid-template-columns: 1fr;
-    justify-items: center;
-  }
-  .favorites-vault-stats {
-    width: 100%;
-    justify-items: stretch;
-  }
-}
-
 @media (max-width: 600px) {
   .about-card,
   .about-panel {

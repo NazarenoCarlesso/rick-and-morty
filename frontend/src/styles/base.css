@@ -1,8 +1,6 @@
 html {
   scrollbar-gutter: stable;
   background-color: #030d08;
-  background-image: radial-gradient(60% 50% at 75% 0%, #0b4a29 0, transparent 70%);
-  background-attachment: fixed;
 }
 
 body {
@@ -13,8 +11,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: #030d08;
-  background-image: radial-gradient(60% 50% at 75% 0%, #0b4a29 0, transparent 70%);
-  background-attachment: fixed;
   color: #00a507;
 }
 
