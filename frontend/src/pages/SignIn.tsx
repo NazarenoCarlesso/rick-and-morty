@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { CloseIcon } from '@/components'
 import { authAdapter } from '@/adapters'
+import { interpolate, useTranslation } from '@/i18n'
 import {
     clearAuthError,
     loginUser,
@@ -80,6 +81,7 @@ function EyeIcon({ visible }: { visible: boolean }) {
 export default function SignIn() {
     const navigate = useNavigate()
     const dispatch = useAppDispatch()
+    const { locale, toggleLocale, t } = useTranslation()
     const shouldReduceMotion = Boolean(useReducedMotion())
     const authStatus = useAppSelector((state) => state.auth.status)
     const authError = useAppSelector((state) => state.auth.error)
@@ -97,7 +99,12 @@ export default function SignIn() {
     const isRegister = mode === 'register'
     const isSubmitting = authStatus === 'loading'
     const supportsGoogle = typeof authAdapter.loginWithGoogle === 'function'
-    const errors = validate(user)
+    const errors = validate(user, {
+        emailRequired: t.signin.errEmailRequired,
+        emailInvalid: t.signin.errEmailInvalid,
+        minChars: (min) => interpolate(t.signin.errMinChars, { min }),
+        maxChars: (max) => interpolate(t.signin.errMaxChars, { max })
+    })
 
     useEffect(() => {
         if (!authError) return
@@ -110,9 +117,9 @@ export default function SignIn() {
     const trimmedDisplayName = displayName.trim()
     const displayNameError =
         isRegister && trimmedDisplayName.length < MIN_DISPLAY_NAME_LENGTH
-            ? `Must be at least ${MIN_DISPLAY_NAME_LENGTH} characters`
+            ? interpolate(t.signin.errMinChars, { min: MIN_DISPLAY_NAME_LENGTH })
             : isRegister && trimmedDisplayName.length > MAX_DISPLAY_NAME_LENGTH
-              ? `Must be ${MAX_DISPLAY_NAME_LENGTH} characters or shorter`
+              ? interpolate(t.signin.errMaxChars, { max: MAX_DISPLAY_NAME_LENGTH })
               : null
 
     const showUsernameError = touched.username && errors.username.length > 0
@@ -211,6 +218,14 @@ export default function SignIn() {
             </AnimatePresence>
 
             <section className="glass signin-card in" aria-labelledby="signin-title">
+                <button
+                    type="button"
+                    className="nav-lang-btn signin-lang-btn"
+                    aria-label={locale === 'en' ? 'Switch to Spanish' : 'Cambiar a Inglés'}
+                    onClick={toggleLocale}
+                >
+                    {locale.toUpperCase()}
+                </button>
                 <header className="signin-header">
                     <h1 id="signin-title" className="wm signin-title">Rick and Morty</h1>
                     <p className="signin-subtitle">
@@ -225,9 +240,7 @@ export default function SignIn() {
                                     shouldReduceMotion ? { duration: 0 } : TEXT_SWAP_TRANSITION
                                 }
                             >
-                                {isRegister
-                                    ? 'Create your multiverse account'
-                                    : 'Sign in to your deck'}
+                                {isRegister ? t.signin.subtitleRegister : t.signin.subtitleLogin}
                             </m.span>
                         </AnimatePresence>
                     </p>
@@ -241,7 +254,7 @@ export default function SignIn() {
                         className={cn('signin-tab', !isRegister && 'is-active')}
                         onClick={() => switchMode('login')}
                     >
-                        Sign in
+                        {t.signin.tabLogin}
                     </button>
                     <button
                         type="button"
@@ -250,7 +263,7 @@ export default function SignIn() {
                         className={cn('signin-tab', isRegister && 'is-active')}
                         onClick={() => switchMode('register')}
                     >
-                        Create account
+                        {t.signin.tabRegister}
                     </button>
                 </div>
 
@@ -269,7 +282,7 @@ export default function SignIn() {
                             >
                                 <div className="signin-field">
                                     <div className="signin-field-head">
-                                        <label htmlFor="displayName">Display name</label>
+                                        <label htmlFor="displayName">{t.signin.displayName}</label>
                                         {showDisplayNameError && (
                                             <span
                                                 id="displayname-errors"
@@ -302,7 +315,7 @@ export default function SignIn() {
 
                     <div className="signin-field">
                         <div className="signin-field-head">
-                            <label htmlFor="username">Email</label>
+                            <label htmlFor="username">{t.signin.email}</label>
                             {showUsernameError && (
                                 <span id="username-errors" className="signin-error-inline">
                                     {errors.username[0]}
@@ -327,7 +340,7 @@ export default function SignIn() {
 
                     <div className="signin-field">
                         <div className="signin-field-head">
-                            <label htmlFor="password">Password</label>
+                            <label htmlFor="password">{t.signin.password}</label>
                             {showPasswordError && (
                                 <span id="password-errors" className="signin-error-inline">
                                     {errors.password[0]}
@@ -341,7 +354,7 @@ export default function SignIn() {
                                 type={showPassword ? 'text' : 'password'}
                                 autoComplete={isRegister ? 'new-password' : 'current-password'}
                                 maxLength={MAX_PASSWORD_LENGTH}
-                                placeholder="At least 6 characters"
+                                placeholder={t.signin.passwordPlaceholder}
                                 value={user.password}
                                 onChange={handleChange}
                                 onBlur={() => markTouched('password')}
@@ -379,10 +392,10 @@ export default function SignIn() {
                                 }
                             >
                                 {isSubmitting
-                                    ? 'Connecting...'
+                                    ? t.signin.connecting
                                     : isRegister
-                                      ? 'Create account'
-                                      : 'Sign in'}
+                                      ? t.signin.submitRegister
+                                      : t.signin.submitLogin}
                             </m.span>
                         </AnimatePresence>
                     </button>
@@ -390,7 +403,7 @@ export default function SignIn() {
                     {supportsGoogle && (
                         <>
                             <div className="signin-divider" aria-hidden="true">
-                                <span>or</span>
+                                <span>{t.signin.or}</span>
                             </div>
                             <button
                                 type="button"
@@ -399,13 +412,13 @@ export default function SignIn() {
                                 onClick={handleGoogleSignIn}
                             >
                                 <GoogleMark />
-                                <span>Continue with Google</span>
+                                <span>{t.signin.google}</span>
                             </button>
                         </>
                     )}
 
                     <Link className="signin-guest-link" to="/">
-                        Continue as Guest
+                        {t.signin.guest}
                     </Link>
                 </form>
             </section>

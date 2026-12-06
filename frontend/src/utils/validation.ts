@@ -16,22 +16,39 @@ export interface ValidationErrors {
     password: string[]
 }
 
-export default function validate({ username, password }: Credentials): ValidationErrors {
+export interface ValidationMessages {
+    emailRequired: string
+    emailInvalid: string
+    minChars: (min: number) => string
+    maxChars: (max: number) => string
+}
+
+const DEFAULT_MESSAGES: ValidationMessages = {
+    emailRequired: 'Email is required',
+    emailInvalid: 'Must be a valid email',
+    minChars: (min) => `Must be at least ${min} characters`,
+    maxChars: (max) => `Must be ${max} characters or shorter`
+}
+
+export default function validate(
+    { username, password }: Credentials,
+    messages: ValidationMessages = DEFAULT_MESSAGES
+): ValidationErrors {
     const errors: ValidationErrors = { username: [], password: [] }
     const trimmedEmail = username.trim()
 
     if (!trimmedEmail) {
-        errors.username.push('Email is required')
+        errors.username.push(messages.emailRequired)
     } else if (trimmedEmail.length > MAX_EMAIL_LENGTH) {
-        errors.username.push(`Must be ${MAX_EMAIL_LENGTH} characters or shorter`)
+        errors.username.push(messages.maxChars(MAX_EMAIL_LENGTH))
     } else if (!EMAIL_REGEX.test(trimmedEmail)) {
-        errors.username.push('Must be a valid email')
+        errors.username.push(messages.emailInvalid)
     }
 
     if (password.length < MIN_PASSWORD_LENGTH) {
-        errors.password.push(`Must be at least ${MIN_PASSWORD_LENGTH} characters`)
+        errors.password.push(messages.minChars(MIN_PASSWORD_LENGTH))
     } else if (password.length > MAX_PASSWORD_LENGTH) {
-        errors.password.push(`Must be ${MAX_PASSWORD_LENGTH} characters or shorter`)
+        errors.password.push(messages.maxChars(MAX_PASSWORD_LENGTH))
     }
 
     return errors

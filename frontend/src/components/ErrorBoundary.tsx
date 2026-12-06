@@ -1,7 +1,31 @@
 import { Component, type ReactNode } from 'react'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/utils'
 import styles from '@/styles/components/ErrorBoundary.module.css'
 import { ReplayIcon } from './Icons'
+
+function ErrorFallback({ onReload }: { onReload: () => void }) {
+    const { t } = useTranslation()
+
+    return (
+        <main className={cn('r', styles.wrapper)}>
+            <section className={cn('glass about-card-hud', styles.card)} role="alert">
+                <p className={styles.eyebrow}>{t.errorBoundary.eyebrow}</p>
+                <h1 className={styles.title}>{t.errorBoundary.title}</h1>
+                <p className={styles.description}>{t.errorBoundary.description}</p>
+                <div className={styles.actions}>
+                    <button type="button" className="btn" onClick={onReload}>
+                        <ReplayIcon size={18} />
+                        <span>{t.errorBoundary.reloadPage}</span>
+                    </button>
+                    <a className="btn g" href="/">
+                        {t.errorBoundary.returnHome}
+                    </a>
+                </div>
+            </section>
+        </main>
+    )
+}
 
 export interface ErrorBoundaryProps {
     children: ReactNode
@@ -27,26 +51,6 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
             return this.props.children
         }
 
-        return (
-            <main className={cn('r', styles.wrapper)}>
-                <section className={cn('glass about-card-hud', styles.card)} role="alert">
-                    <p className={styles.eyebrow}>Portal Malfunction</p>
-                    <h1 className={styles.title}>Something went wrong</h1>
-                    <p className={styles.description}>
-                        This dimension failed to load. Reload the page to re-stabilize the portal
-                        connection.
-                    </p>
-                    <div className={styles.actions}>
-                        <button type="button" className="btn" onClick={this.handleReload}>
-                            <ReplayIcon size={18} />
-                            <span>Reload Page</span>
-                        </button>
-                        <a className="btn g" href="/">
-                            Return Home
-                        </a>
-                    </div>
-                </section>
-            </main>
-        )
+        return <ErrorFallback onReload={this.handleReload} />
     }
 }

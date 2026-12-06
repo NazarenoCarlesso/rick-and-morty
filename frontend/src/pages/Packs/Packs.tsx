@@ -10,24 +10,16 @@ import {
 } from '@rick-and-morty/shared'
 import { resolveGameCards } from '@/adapters'
 import { PageHeader, type PageHeaderRule } from '@/components'
+import { interpolate, useTranslation } from '@/i18n'
 import { openPack, useAppDispatch, useAppSelector } from '@/redux'
 import { cn } from '@/utils'
 import '@/styles/pages/packs.css'
 import PackCapsule from './PackCapsule'
 import PackRevealGrid from './PackRevealGrid'
 
-const PACK_RULES: PageHeaderRule[] = [
-    { label: 'Cost', value: `${PORTAL_PACK_COST} PF`, color: '#39ff88' },
-    {
-        label: 'Contains',
-        value: `${PORTAL_PACK_SIZE} Cards (1 Featured Guaranteed)`,
-        color: '#bef264'
-    },
-    { label: 'Duplicate Bonus', value: `+${DUPLICATE_CARD_REFUND} PF Refund`, color: '#7dd3fc' }
-]
-
 export default function Packs() {
     const dispatch = useAppDispatch()
+    const { t } = useTranslation()
     const shouldReduceMotion = useReducedMotion()
     const { profile, lastPackResult, error } = useAppSelector((state) => state.progression)
 
@@ -43,8 +35,8 @@ export default function Packs() {
     const missingPf = Math.max(0, PORTAL_PACK_COST - portalFluid)
     const openButtonClassName = cn('btn', !canAfford && 'btn-locked')
     const openButtonLabel = opening
-        ? 'Opening Portal...'
-        : `Open Portal Pack (${PORTAL_PACK_COST} PF)`
+        ? t.packs.opening
+        : interpolate(t.packs.openPack, { cost: PORTAL_PACK_COST })
 
     useEffect(() => {
         if (!lastPackResult) {
@@ -87,13 +79,27 @@ export default function Packs() {
         setShaking(false)
     }
 
+    const packRules: PageHeaderRule[] = [
+        { label: t.packs.ruleCost, value: `${PORTAL_PACK_COST} PF`, color: '#39ff88' },
+        {
+            label: t.packs.ruleContains,
+            value: interpolate(t.packs.ruleContainsVal, { size: PORTAL_PACK_SIZE }),
+            color: '#bef264'
+        },
+        {
+            label: t.packs.ruleDuplicate,
+            value: interpolate(t.packs.ruleDuplicateVal, { refund: DUPLICATE_CARD_REFUND }),
+            color: '#7dd3fc'
+        }
+    ]
+
     return (
         <main className="r packs-page">
             <div className="packs-inner">
                 <PageHeader
-                    eyebrow="Citadel Multiverse Dispenser"
-                    title="Portal Booster Packs"
-                    rules={PACK_RULES}
+                    eyebrow={t.packs.eyebrow}
+                    title={t.packs.title}
+                    rules={packRules}
                 />
 
                 <PackCapsule
@@ -118,7 +124,10 @@ export default function Packs() {
 
                     {!canAfford && (
                         <Link className="btn g" to="/battle">
-                            Earn Portal Fluid in Battle ({portalFluid}/{PORTAL_PACK_COST} PF)
+                            {interpolate(t.packs.earnPf, {
+                                current: portalFluid,
+                                cost: PORTAL_PACK_COST
+                            })}
                         </Link>
                     )}
                 </div>

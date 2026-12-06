@@ -1,6 +1,7 @@
 import { useParams } from 'react-router'
 import { deriveGameCard } from '@rick-and-morty/shared'
 import { useCharacterDetail } from '@/hooks'
+import { useTranslation } from '@/i18n'
 import { toggleFav, useAppDispatch, useAppSelector } from '@/redux'
 import '@/styles/pages/detail.css'
 import DetailDossier from './DetailDossier'
@@ -8,6 +9,7 @@ import DetailPortraitNav from './DetailPortraitNav'
 
 export default function Detail() {
     const { id } = useParams<{ id: string }>()
+    const { t } = useTranslation()
     const dispatch = useAppDispatch()
     const { character, error, previousId, nextId } = useCharacterDetail(id)
 
@@ -33,7 +35,7 @@ export default function Detail() {
                 </p>
             ) : !character || !gameCard ? (
                 <p className="detail-message" role="status">
-                    Loading character dossier...
+                    {t.detail.loading}
                 </p>
             ) : (
                 <div className="detail-content">

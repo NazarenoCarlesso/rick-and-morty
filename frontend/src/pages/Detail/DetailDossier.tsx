@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { m, useReducedMotion, type Transition } from 'motion/react'
 import type { CharacterDetail, GameCard as GameCardType } from '@rick-and-morty/shared'
 import { FavoriteBorderIcon, FavoriteIcon } from '@/components'
+import { interpolate, useTranslation } from '@/i18n'
 import { cn } from '@/utils'
 import DetailCombatProfile from './DetailCombatProfile'
 
@@ -27,6 +28,7 @@ export default function DetailDossier({
     isFav,
     onToggleFavorite
 }: DetailDossierProps) {
+    const { t } = useTranslation()
     const shouldReduceMotion = Boolean(useReducedMotion())
     const [isLongName, setIsLongName] = useState(false)
     const nameRef = useRef<HTMLHeadingElement>(null)
@@ -54,9 +56,9 @@ export default function DetailDossier({
                 transition={dossierTransition}
             >
                 <div className="detail-header-row">
-                    <p className="detail-eyebrow">Character Combat Dossier</p>
+                    <p className="detail-eyebrow">{t.detail.eyebrow}</p>
                     <span className={`detail-rarity-badge detail-rarity-${gameCard.rarity}`}>
-                        {gameCard.rarity} card
+                        {interpolate(t.detail.rarityCard, { rarity: gameCard.rarity })}
                     </span>
                 </div>
 
@@ -74,22 +76,22 @@ export default function DetailDossier({
                     <span>{character.gender}</span>
                     <span>{character.species}</span>
                     <span className={`detail-status-${character.status.toLowerCase()}`}>
-                        Status: {character.status}
+                        {t.detail.statusPrefix} {character.status}
                     </span>
                 </div>
 
                 <dl className="detail-facts">
                     <div>
-                        <dt>Type</dt>
-                        <dd>{character.type || 'Unknown'}</dd>
+                        <dt>{t.detail.type}</dt>
+                        <dd>{character.type || t.detail.unknown}</dd>
                     </div>
                     <div>
-                        <dt>Last known location</dt>
-                        <dd>{character.location?.name || 'Unknown'}</dd>
+                        <dt>{t.detail.lastKnownLocation}</dt>
+                        <dd>{character.location?.name || t.detail.unknown}</dd>
                     </div>
                     <div>
-                        <dt>Origin</dt>
-                        <dd>{character.origin?.name || 'Unknown'}</dd>
+                        <dt>{t.detail.origin}</dt>
+                        <dd>{character.origin?.name || t.detail.unknown}</dd>
                     </div>
                 </dl>
 
@@ -101,14 +103,14 @@ export default function DetailDossier({
 
                 <div className="detail-actions">
                     <Link className="btn detail-primary-cta" to={isOwned ? '/deck' : '/packs'}>
-                        {isOwned ? 'Manage in Deck' : 'Unlock in Portal Packs'}
+                        {isOwned ? t.detail.manageInDeck : t.detail.unlockInPacks}
                     </Link>
                     <button
                         type="button"
                         className={favButtonClassName}
                         onClick={onToggleFavorite}
                     >
-                        <span>{isFav ? 'Favorited' : 'Favorite'}</span>
+                        <span>{isFav ? t.detail.favorited : t.detail.favorite}</span>
                         <m.span
                             key={isFav ? 'fav-on' : 'fav-off'}
                             style={{ display: 'inline-flex', alignItems: 'center' }}

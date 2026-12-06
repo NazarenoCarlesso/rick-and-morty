@@ -10,16 +10,12 @@ import {
     type PageHeaderRule
 } from '@/components'
 import { useLeaderboard } from '@/hooks'
+import { useTranslation } from '@/i18n'
 import { startBattleMatch, useAppDispatch, useAppSelector } from '@/redux'
 import { cn } from '@/utils'
 import '@/styles/pages/leaderboard.css'
 import LeaderboardPodium from './LeaderboardPodium'
 import LeaderboardSkeleton from './LeaderboardSkeleton'
-
-const LEADERBOARD_RULES: PageHeaderRule[] = [
-    { label: 'Ranked By', value: 'Total Wins', color: '#39ff88' },
-    { label: 'Tiebreaker', value: 'Best Streak · Portal Fluid', color: '#7dd3fc' }
-]
 
 const TABLE_INITIAL = { opacity: 0, y: 14 } as const
 const TABLE_ANIMATE = { opacity: 1, y: 0 } as const
@@ -28,12 +24,22 @@ const TABLE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 export default function Leaderboard() {
     const navigate = useNavigate()
     const dispatch = useAppDispatch()
+    const { t } = useTranslation()
     const shouldReduceMotion = Boolean(useReducedMotion())
     const currentUser = useAppSelector((state) => state.auth.user)
     const { entries, loading, error, refresh } = useLeaderboard()
     const [challengingId, setChallengingId] = useState<string | null>(null)
 
     const currentUserId = currentUser?.id ?? null
+
+    const leaderboardRules: PageHeaderRule[] = [
+        { label: t.leaderboard.ruleRankedBy, value: t.leaderboard.ruleRankedByVal, color: '#39ff88' },
+        {
+            label: t.leaderboard.ruleTiebreaker,
+            value: t.leaderboard.ruleTiebreakerVal,
+            color: '#7dd3fc'
+        }
+    ]
 
     const handleChallenge = async (entry: LeaderboardEntry): Promise<void> => {
         if (challengingId || entry.activeDeckIds.length === 0) return
@@ -57,16 +63,16 @@ export default function Leaderboard() {
         <main className="r lb-page">
             <div className="lb-inner">
                 <PageHeader
-                    eyebrow="Citadel Hall of Fame"
-                    title="Multiverse Ranking"
-                    rules={LEADERBOARD_RULES}
+                    eyebrow={t.leaderboard.eyebrow}
+                    title={t.leaderboard.title}
+                    rules={leaderboardRules}
                 />
 
                 <div className="lb-toolbar">
                     <span className="lb-count">
                         {loading && entries.length === 0
-                            ? 'Loading standings...'
-                            : `${entries.length} ${entries.length === 1 ? 'Ranked Player' : 'Ranked Players'}`}
+                            ? t.leaderboard.loadingStandings
+                            : `${entries.length} ${entries.length === 1 ? t.leaderboard.rankedPlayer : t.leaderboard.rankedPlayers}`}
                     </span>
                     <button
                         type="button"
@@ -75,7 +81,7 @@ export default function Leaderboard() {
                         onClick={refresh}
                     >
                         <ReplayIcon size={15} />
-                        <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
+                        <span>{loading ? t.leaderboard.refreshing : t.leaderboard.refresh}</span>
                     </button>
                 </div>
 
@@ -140,14 +146,14 @@ export default function Leaderboard() {
                                     <thead>
                                         <tr>
                                             <th scope="col">#</th>
-                                            <th scope="col">Player</th>
-                                            <th scope="col">Wins</th>
-                                            <th scope="col">W / L / D</th>
-                                            <th scope="col">Win Rate</th>
-                                            <th scope="col">Best Streak</th>
-                                            <th scope="col">Portal Fluid</th>
+                                            <th scope="col">{t.leaderboard.colPlayer}</th>
+                                            <th scope="col">{t.leaderboard.colWins}</th>
+                                            <th scope="col">{t.leaderboard.colRecord}</th>
+                                            <th scope="col">{t.leaderboard.colWinRate}</th>
+                                            <th scope="col">{t.leaderboard.colBestStreak}</th>
+                                            <th scope="col">{t.leaderboard.colPortalFluid}</th>
                                             <th scope="col" className="lb-col-action-head">
-                                                Duel
+                                                {t.leaderboard.colDuel}
                                             </th>
                                         </tr>
                                     </thead>
@@ -185,7 +191,9 @@ export default function Leaderboard() {
                                                             {entry.displayName}
                                                         </span>
                                                         {isMe && (
-                                                            <span className="lb-you-badge">YOU</span>
+                                                            <span className="lb-you-badge">
+                                                                {t.leaderboard.you}
+                                                            </span>
                                                         )}
                                                     </td>
                                                     <td className="lb-col-wins">{entry.wins}</td>
@@ -214,8 +222,8 @@ export default function Leaderboard() {
                                                                 <CrossedSwordsIcon size={13} />
                                                                 <span>
                                                                     {challengingId === entry.userId
-                                                                        ? 'Starting...'
-                                                                        : 'Challenge'}
+                                                                        ? t.leaderboard.starting
+                                                                        : t.leaderboard.challenge}
                                                                 </span>
                                                             </button>
                                                         ) : (

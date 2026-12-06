@@ -10,6 +10,7 @@ import {
     type Transition
 } from 'motion/react'
 import { ErrorBoundary, NavBar, Watermark } from '@/components'
+import { I18nProvider } from '@/i18n'
 import { fetchCurrentUser, fetchFavorites, fetchProfile, useAppDispatch } from '@/redux'
 import { AppRouter, getAmbientScene } from '@/router'
 import { cn } from '@/utils'
@@ -40,8 +41,9 @@ export default function App() {
     }
 
     return (
-        <LazyMotion features={domAnimation} strict>
-            <MotionConfig reducedMotion="user">
+        <I18nProvider>
+            <LazyMotion features={domAnimation} strict>
+                <MotionConfig reducedMotion="user">
                 <div className={shellClass}>
                     {!isSignIn && (
                         <div className="ambient-bg" data-scene={ambientScene} aria-hidden="true">
@@ -69,7 +71,8 @@ export default function App() {
                     </AnimatePresence>
                     <Watermark />
                 </div>
-            </MotionConfig>
-        </LazyMotion>
+                </MotionConfig>
+            </LazyMotion>
+        </I18nProvider>
     )
 }

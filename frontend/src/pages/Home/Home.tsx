@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { m, useReducedMotion, type Variants } from 'motion/react'
 import { DECK_SIZE, PORTAL_PACK_COST } from '@rick-and-morty/shared'
 import { BoosterPackIcon, CrossedSwordsIcon, FeatureCard, StyleIcon } from '@/components'
+import { useTranslation } from '@/i18n'
 import { useAppSelector } from '@/redux'
 import '@/styles/pages/home.css'
 import HomeHero from './HomeHero'
@@ -28,6 +29,7 @@ function renderModeIcon(icon: HomeModeIcon) {
 }
 
 export default function Home() {
+    const { t } = useTranslation()
     const shouldReduceMotion = useReducedMotion()
     const profile = useAppSelector((state) => state.progression.profile)
 
@@ -36,7 +38,7 @@ export default function Home() {
     const portalFluid = profile?.portalFluid ?? PORTAL_PACK_COST
     const packsReady = Math.floor(portalFluid / PORTAL_PACK_COST)
 
-    const modeCards = getHomeModeCards({ deckCount, ownedCount, portalFluid, packsReady })
+    const modeCards = getHomeModeCards({ deckCount, ownedCount, portalFluid, packsReady }, t)
 
     return (
         <main className="r home-page">

@@ -1,18 +1,27 @@
 import { useState } from 'react'
 import { m, useReducedMotion, type Transition } from 'motion/react'
 import { adapters } from '@/adapters'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/utils'
 import AboutHudCard from './AboutHudCard'
-import { ENGINEERING_HIGHLIGHTS, TECH_STACK } from './aboutData'
+import { TECH_STACK } from './aboutData'
 
 const INSPECTOR_INITIAL = { opacity: 0 } as const
 const INSPECTOR_ANIMATE = { opacity: 1 } as const
 
 export default function ArchitecturePanel() {
+    const { t } = useTranslation()
     const shouldReduceMotion = useReducedMotion()
     const [activeTech, setActiveTech] = useState(TECH_STACK[0])
 
-    const modeLabel = adapters.mode === 'api' ? 'Fullstack API Mode' : 'Static Demo Mode'
+    const modeLabel = adapters.mode === 'api' ? t.about.modeApi : t.about.modeStatic
+    const activeRole =
+        t.about.techRoles[activeTech.name as keyof typeof t.about.techRoles] ?? activeTech.role
+    const highlights = [
+        { label: t.about.highlight1Label, detail: t.about.highlight1Detail },
+        { label: t.about.highlight2Label, detail: t.about.highlight2Detail },
+        { label: t.about.highlight3Label, detail: t.about.highlight3Detail }
+    ]
     const inspectorInitial = shouldReduceMotion ? false : INSPECTOR_INITIAL
     const inspectorTransition: Transition = { duration: shouldReduceMotion ? 0 : 0.16 }
 
@@ -25,8 +34,8 @@ export default function ArchitecturePanel() {
 
     return (
         <AboutHudCard
-            indexLabel="04 / ENGINEERING"
-            title="Architecture & Stack"
+            indexLabel={t.about.engIndex}
+            title={t.about.engTitle}
             variant="panel"
             headerRight={modePill}
         >
@@ -59,12 +68,12 @@ export default function ArchitecturePanel() {
                     animate={INSPECTOR_ANIMATE}
                     transition={inspectorTransition}
                 >
-                    <strong>{activeTech.name}:</strong> {activeTech.role}
+                    <strong>{activeTech.name}:</strong> {activeRole}
                 </m.div>
             </div>
 
             <ul className="about-highlights">
-                {ENGINEERING_HIGHLIGHTS.map((item) => (
+                {highlights.map((item) => (
                     <li key={item.label}>
                         <strong>{item.label}</strong> {item.detail}
                     </li>

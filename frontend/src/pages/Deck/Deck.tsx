@@ -4,6 +4,7 @@ import { AnimatePresence, m, useReducedMotion, type Transition } from 'motion/re
 import { DECK_SIZE } from '@rick-and-morty/shared'
 import { GameCard, PortalCarousel } from '@/components'
 import { useDeckBuilder } from '@/hooks'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/utils'
 import '@/styles/pages/deck.css'
 import DeckCollection from './DeckCollection'
@@ -23,6 +24,7 @@ export interface DraggedDeckCard {
 export default function Deck() {
     const navigate = useNavigate()
     const location = useLocation()
+    const { t } = useTranslation()
     const shouldReduceMotion = Boolean(useReducedMotion())
     const deck = useDeckBuilder()
 
@@ -165,12 +167,12 @@ export default function Deck() {
                 ? {
                       className: 'deck-feedback deck-feedback-neutral',
                       role: undefined,
-                      text: 'Unsaved squad changes — click Save Squad to confirm your battle deck.'
+                      text: t.deck.unsavedBanner
                   }
                 : {
                       className: 'deck-feedback deck-feedback-neutral',
                       role: undefined,
-                      text: 'Squad ready — drag cards between your squad and bench, or drop onto a card to swap.'
+                      text: t.deck.readyBanner
                   }
 
     return (

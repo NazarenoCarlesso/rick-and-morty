@@ -38,6 +38,15 @@
   border-radius: 22px
 }
 
+.signin-lang-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  height: 30px;
+  min-width: 34px;
+  font-size: 11px;
+}
+
 .signin-header {
   text-align: center
 }

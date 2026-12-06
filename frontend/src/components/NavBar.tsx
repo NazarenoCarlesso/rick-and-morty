@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router'
+import { useTranslation } from '@/i18n'
 import { logoutUser, useAppDispatch, useAppSelector } from '@/redux'
 import { cn } from '@/utils'
 import {
@@ -12,6 +13,7 @@ import {
 
 export default function NavBar() {
     const dispatch = useAppDispatch()
+    const { locale, toggleLocale, t } = useTranslation()
     const profile = useAppSelector((state) => state.progression.profile)
     const user = useAppSelector((state) => state.auth.user)
     const [menuOpen, setMenuOpen] = useState(false)
@@ -48,13 +50,13 @@ export default function NavBar() {
         <header className="site-header">
             <nav className="site-nav site-nav-battler" aria-label="Main navigation">
                 <div className="site-nav-links">
-                    <NavLink className="site-nav-link" to="/" end>Home</NavLink>
-                    <NavLink className="site-nav-link" to="/battle">Battle</NavLink>
-                    <NavLink className="site-nav-link" to="/deck">Deck</NavLink>
-                    <NavLink className="site-nav-link" to="/packs">Packs</NavLink>
-                    <NavLink className="site-nav-link" to="/leaderboard">Ranking</NavLink>
-                    <NavLink className="site-nav-link" to="/favorites">Favorites</NavLink>
-                    <NavLink className="site-nav-link" to="/about">About</NavLink>
+                    <NavLink className="site-nav-link" to="/" end>{t.nav.home}</NavLink>
+                    <NavLink className="site-nav-link" to="/battle">{t.nav.battle}</NavLink>
+                    <NavLink className="site-nav-link" to="/deck">{t.nav.deck}</NavLink>
+                    <NavLink className="site-nav-link" to="/packs">{t.nav.packs}</NavLink>
+                    <NavLink className="site-nav-link" to="/leaderboard">{t.nav.ranking}</NavLink>
+                    <NavLink className="site-nav-link" to="/favorites">{t.nav.favorites}</NavLink>
+                    <NavLink className="site-nav-link" to="/about">{t.nav.about}</NavLink>
                 </div>
 
                 <NavLink className="wm site-nav-logo" to="/">Rick and Morty</NavLink>
@@ -78,10 +80,20 @@ export default function NavBar() {
                                 ) : (
                                     <BoltIcon className="hud-icon-bolt" />
                                 )}
-                                <span>{streak} {streak === 1 ? 'WIN' : 'WINS'}</span>
+                                <span>{streak} {streak === 1 ? t.nav.win : t.nav.wins}</span>
                             </NavLink>
                         )}
                     </div>
+
+                    <button
+                        type="button"
+                        className="nav-lang-btn"
+                        aria-label={locale === 'en' ? 'Switch to Spanish' : 'Cambiar a Inglés'}
+                        title={locale === 'en' ? 'Switch to Spanish' : 'Cambiar a Inglés'}
+                        onClick={toggleLocale}
+                    >
+                        {locale.toUpperCase()}
+                    </button>
 
                     <div className="site-nav-account" ref={accountRef}>
                         {user ? (
@@ -134,7 +146,7 @@ export default function NavBar() {
                                             className="nav-user-menu-signout"
                                             onClick={handleLogout}
                                         >
-                                            Sign out
+                                            {t.nav.signOut}
                                         </button>
                                     </div>
                                 )}
@@ -142,7 +154,7 @@ export default function NavBar() {
                         ) : (
                             <NavLink className="nav-signin-btn" to="/signin">
                                 <PersonIcon size={14} />
-                                <span>Sign in</span>
+                                <span>{t.nav.signIn}</span>
                             </NavLink>
                         )}
                     </div>

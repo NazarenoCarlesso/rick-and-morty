@@ -10,10 +10,12 @@ import { parseCharacterSearchQuery, type Character } from '@rick-and-morty/share
 import { charactersAdapter } from '@/adapters'
 import { CloseIcon, CrossedSwordsIcon, SearchIcon } from '@/components'
 import { useCharacterSearch } from '@/hooks'
+import { interpolate, useTranslation } from '@/i18n'
 import { cn } from '@/utils'
 
 export default function HomeHero() {
     const navigate = useNavigate()
+    const { t } = useTranslation()
     const searchBoxRef = useRef<HTMLDivElement>(null)
     const inputRef = useRef<HTMLInputElement>(null)
     const {
@@ -141,23 +143,20 @@ export default function HomeHero() {
             <div className="home-hero-copy home-hero-copy-battler">
                 <p className="home-eyebrow home-eyebrow-live">
                     <span className="home-eyebrow-dot" aria-hidden="true" />
-                    The multiverse, indexed &amp; weaponized
+                    {t.home.eyebrow}
                 </p>
                 <h1>
-                    Find every <span className="wm">Rick</span>,
+                    {t.home.titleLine1Prefix} <span className="wm">Rick</span>,
                     <br />
-                    every <span className="wm">Morty</span>.
+                    {t.home.titleLine2Prefix} <span className="wm">Morty</span>.
                 </h1>
-                <p className="home-subtitle">
-                    Collect iconic variants, activate species &amp; origin synergies, and duel
-                    across shifting dimensions for Portal Fluid stakes.
-                </p>
+                <p className="home-subtitle">{t.home.subtitle}</p>
 
                 <div className="home-hero-controls">
                     <div className="home-search-wrapper" ref={searchBoxRef}>
                         <form className="home-search home-search-compact" onSubmit={handleSubmit}>
                             <label className="sr-only" htmlFor="character-search">
-                                Search character by name or ID
+                                {t.home.searchLabel}
                             </label>
                             <SearchIcon className="home-search-icon" />
                             <input
@@ -170,7 +169,7 @@ export default function HomeHero() {
                                 aria-controls="character-search-listbox"
                                 aria-activedescendant={activeDescendantId}
                                 autoComplete="off"
-                                placeholder="Search name or ID..."
+                                placeholder={t.home.searchPlaceholder}
                                 value={query}
                                 onChange={handleChange}
                                 onFocus={handleFocus}
@@ -187,7 +186,7 @@ export default function HomeHero() {
                                 </button>
                             ) : null}
                             <button className="btn home-search-button" type="submit">
-                                Inspect
+                                {t.home.inspect}
                             </button>
                         </form>
 
@@ -200,14 +199,14 @@ export default function HomeHero() {
                             >
                                 <div className="home-search-dropdown-inner">
                                     {loading ? (
-                                        <p className="home-search-status">Searching multiverse...</p>
+                                        <p className="home-search-status">{t.home.searching}</p>
                                     ) : error ? (
                                         <p className="home-search-status home-search-status-error">
                                             {error}
                                         </p>
                                     ) : results.length === 0 ? (
                                         <p className="home-search-status">
-                                            No characters found for &ldquo;{query.trim()}&rdquo;
+                                            {interpolate(t.home.noResults, { query: query.trim() })}
                                         </p>
                                     ) : (
                                         results.map((character, index) => (
@@ -249,10 +248,10 @@ export default function HomeHero() {
 
                     <Link className="btn home-hero-cta" to="/battle">
                         <CrossedSwordsIcon size={15} />
-                        Play Battle
+                        {t.home.playBattle}
                     </Link>
                     <Link className="btn g home-hero-cta" to="/deck">
-                        Deck
+                        {t.home.deck}
                     </Link>
                 </div>
             </div>

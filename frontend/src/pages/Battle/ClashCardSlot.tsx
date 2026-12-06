@@ -1,6 +1,7 @@
 import { m, type Transition } from 'motion/react'
 import type { TurnResult } from '@rick-and-morty/shared'
 import { GameCard } from '@/components'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/utils'
 
 const CLASH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
@@ -18,6 +19,7 @@ export default function ClashCardSlot({
     placeholderText,
     shouldReduceMotion
 }: ClashCardSlotProps) {
+    const { t } = useTranslation()
     const isPlayer = side === 'player'
 
     if (!turnResult) {
@@ -32,7 +34,9 @@ export default function ClashCardSlot({
 
         return (
             <div className={placeholderClass}>
-                <span className={tagClass}>{isPlayer ? 'Your Play' : 'Rival Play'}</span>
+                <span className={tagClass}>
+                    {isPlayer ? t.battle.yourPlay : t.battle.rivalPlay}
+                </span>
                 <p>{placeholderText}</p>
             </div>
         )
@@ -71,7 +75,9 @@ export default function ClashCardSlot({
             transition={cardTransition}
         >
             {turnResult.winner !== 'draw' && (
-                <span className={outcomePillClass}>{isWinner ? 'Winner' : 'Defeated'}</span>
+                <span className={outcomePillClass}>
+                    {isWinner ? t.battle.winner : t.battle.defeated}
+                </span>
             )}
             <GameCard card={card} glowVariant={side} linkToDetail={false} />
         </m.div>
