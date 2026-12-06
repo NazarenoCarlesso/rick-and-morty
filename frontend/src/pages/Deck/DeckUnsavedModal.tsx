@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
+import { useTranslation } from '@/i18n'
 
 export interface DeckUnsavedModalProps {
     open: boolean
@@ -23,6 +24,7 @@ export default function DeckUnsavedModal({
     onDiscard,
     onSaveAndLeave
 }: DeckUnsavedModalProps) {
+    const { t } = useTranslation()
     const shouldReduceMotion = Boolean(useReducedMotion())
 
     useEffect(() => {
@@ -57,22 +59,19 @@ export default function DeckUnsavedModal({
                         onClick={(event) => event.stopPropagation()}
                     >
                         <h2 id="deck-unsaved-title" className="deck-modal-title">
-                            Unsaved Squad Changes
+                            {t.deck.modalTitle}
                         </h2>
-                        <p className="deck-modal-text">
-                            You have modified your active battle squad without saving. What would
-                            you like to do?
-                        </p>
+                        <p className="deck-modal-text">{t.deck.modalText}</p>
                         <div className="deck-modal-actions">
                             <button type="button" className="btn g" onClick={onStay}>
-                                Stay
+                                {t.deck.stay}
                             </button>
                             <button
                                 type="button"
                                 className="btn g deck-modal-discard"
                                 onClick={onDiscard}
                             >
-                                Discard &amp; Leave
+                                {t.deck.discardAndLeave}
                             </button>
                             {canSave && (
                                 <button
@@ -81,7 +80,7 @@ export default function DeckUnsavedModal({
                                     disabled={saving}
                                     onClick={onSaveAndLeave}
                                 >
-                                    {saving ? 'Saving...' : 'Save & Leave'}
+                                    {saving ? t.deck.saving : t.deck.saveAndLeave}
                                 </button>
                             )}
                         </div>

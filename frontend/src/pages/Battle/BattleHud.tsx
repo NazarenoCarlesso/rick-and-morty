@@ -7,6 +7,7 @@ import {
     type MatchState
 } from '@rick-and-morty/shared'
 import { PublicIcon } from '@/components'
+import { interpolate, useTranslation } from '@/i18n'
 import HpCard from './HpCard'
 
 export interface BattleHudProps {
@@ -14,6 +15,7 @@ export interface BattleHudProps {
 }
 
 export default function BattleHud({ match }: BattleHudProps) {
+    const { t } = useTranslation()
     const shouldReduceMotion = Boolean(useReducedMotion())
     const activeDimension = getActiveDimension(match)
     const nextDimension = getNextDimension(match)
@@ -24,7 +26,7 @@ export default function BattleHud({ match }: BattleHudProps) {
         <section className="battle-hud" aria-label="Battle status">
             <HpCard
                 side="player"
-                label="YOU (Active Squad)"
+                label={t.battle.youActiveSquad}
                 hp={match.playerHp}
                 synergies={match.playerSynergies}
                 carryOverBonus={match.playerCarryOverBonus}
@@ -33,27 +35,29 @@ export default function BattleHud({ match }: BattleHudProps) {
 
             <div className="glass battle-dimension-card">
                 <span className="battle-turn-label">
-                    Turn {match.currentTurn} / {MAX_TURNS}
+                    {interpolate(t.battle.turnOf, { turn: match.currentTurn, max: MAX_TURNS })}
                 </span>
                 <h2 className="battle-dimension-name">
                     <PublicIcon size={20} />
                     <span>{activeDimension.name}</span>
                 </h2>
                 <p className="battle-dimension-rule">
-                    <span className="battle-rule-prefix">Active Rule:</span>{' '}
+                    <span className="battle-rule-prefix">{t.battle.activeRule}</span>{' '}
                     <strong>{activeDimension.description}</strong>
                 </p>
                 {nextDimension && (
                     <span className="battle-next-dim">
-                        NEXT: {nextDimension.name} (in {turnsUntilRotation} turn
-                        {turnsUntilRotation > 1 ? 's' : ''})
+                        {interpolate(
+                            turnsUntilRotation > 1 ? t.battle.nextDimPlural : t.battle.nextDim,
+                            { name: nextDimension.name, turns: turnsUntilRotation }
+                        )}
                     </span>
                 )}
             </div>
 
             <HpCard
                 side="opponent"
-                label={`RIVAL: ${match.opponentName}`}
+                label={interpolate(t.battle.rivalPrefix, { name: match.opponentName })}
                 hp={match.opponentHp}
                 synergies={match.opponentSynergies}
                 shouldReduceMotion={shouldReduceMotion}

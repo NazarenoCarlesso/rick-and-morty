@@ -6,6 +6,7 @@ import {
     type MatchState
 } from '@rick-and-morty/shared'
 import { SaveIcon } from '@/components'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/utils'
 
 const SYNERGY_INITIAL = { opacity: 0, scale: 0.9 } as const
@@ -28,6 +29,7 @@ export default function DeckHud({
     canSave,
     onSave
 }: DeckHudProps) {
+    const { t } = useTranslation()
     const shouldReduceMotion = Boolean(useReducedMotion())
     const isOverBudget = validation.totalCost > MAX_DECK_COST
     const energyPct = Math.min(100, Math.round((validation.totalCost / MAX_DECK_COST) * 100))
@@ -45,7 +47,7 @@ export default function DeckHud({
         <section className="glass deck-hud" aria-label="Squad status">
             <div className="deck-hud-metrics">
                 <div className="deck-metric deck-metric-squad">
-                    <span className="deck-metric-label">Squad Size</span>
+                    <span className="deck-metric-label">{t.deck.squadSize}</span>
                     <span className={squadValueClass}>
                         {squadSize} / {DECK_SIZE}
                     </span>
@@ -54,7 +56,7 @@ export default function DeckHud({
                 <span className="deck-hud-divider" aria-hidden="true" />
 
                 <div className="deck-metric deck-metric-energy">
-                    <span className="deck-metric-label">Energy Budget</span>
+                    <span className="deck-metric-label">{t.deck.energyBudget}</span>
                     <span className={energyValueClass}>
                         {validation.totalCost} / {MAX_DECK_COST}
                     </span>
@@ -66,7 +68,7 @@ export default function DeckHud({
                 <span className="deck-hud-divider" aria-hidden="true" />
 
                 <div className="deck-metric deck-synergies-block">
-                    <span className="deck-metric-label">Active Synergies</span>
+                    <span className="deck-metric-label">{t.deck.activeSynergies}</span>
                     <div className="deck-synergies" aria-label="Active synergies">
                         <AnimatePresence initial={false} mode="popLayout">
                             {synergies.length > 0 ? (
@@ -91,7 +93,7 @@ export default function DeckHud({
                                 ))
                             ) : (
                                 <span key="empty-synergies" className="home-card-meta">
-                                    Match 2+ same species or origin to activate
+                                    {t.deck.emptySynergies}
                                 </span>
                             )}
                         </AnimatePresence>
@@ -106,7 +108,7 @@ export default function DeckHud({
                 onClick={onSave}
             >
                 <SaveIcon size={20} />
-                <span>Save Squad</span>
+                <span>{t.deck.saveSquad}</span>
             </button>
         </section>
     )

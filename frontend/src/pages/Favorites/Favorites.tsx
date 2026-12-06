@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { AnimatePresence, m, useReducedMotion, type Transition } from 'motion/react'
 import { GameCard, PortalCarousel } from '@/components'
 import { useFavoritesVault } from '@/hooks'
+import { useTranslation } from '@/i18n'
 import '@/styles/pages/favorites.css'
 import FavoritesFilterBar from './FavoritesFilterBar'
 import FavoritesHeader from './FavoritesHeader'
@@ -15,6 +16,7 @@ const EMPTY_ANIMATE = { opacity: 1 } as const
 const EMPTY_EXIT = { opacity: 0 } as const
 
 export default function Favorites() {
+    const { t } = useTranslation()
     const shouldReduceMotion = Boolean(useReducedMotion())
     const vault = useFavoritesVault()
 
@@ -28,9 +30,7 @@ export default function Favorites() {
     }
 
     const emptyMessage =
-        vault.totalCount === 0
-            ? 'Your Multiverse Vault is empty. Favorite characters from any dossier to pin them here.'
-            : 'No favorites match the current filters.'
+        vault.totalCount === 0 ? t.favorites.emptyVault : t.favorites.emptyFiltered
 
     return (
         <main className="r favorites-vault-page">
@@ -81,7 +81,7 @@ export default function Favorites() {
                             <p>{emptyMessage}</p>
                             {vault.totalCount === 0 ? (
                                 <Link className="btn" to="/detail/1">
-                                    Explore Characters
+                                    {t.favorites.exploreCharacters}
                                 </Link>
                             ) : (
                                 <button
@@ -89,7 +89,7 @@ export default function Favorites() {
                                     className="btn g"
                                     onClick={vault.filterActions.resetFilters}
                                 >
-                                    Reset Filters
+                                    {t.favorites.resetFilters}
                                 </button>
                             )}
                         </m.div>

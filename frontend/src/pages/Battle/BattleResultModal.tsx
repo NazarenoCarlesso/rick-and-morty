@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { m, useReducedMotion, type Transition } from 'motion/react'
 import { calculateMatchReward, type MatchState } from '@rick-and-morty/shared'
 import { BoltIcon, LocalFireDepartmentIcon, ReplayIcon } from '@/components'
+import { interpolate, useTranslation } from '@/i18n'
 import { cn } from '@/utils'
 
 const MODAL_INITIAL = { opacity: 0, scale: 0.94 } as const
@@ -23,6 +24,7 @@ export default function BattleResultModal({
     currentStreak,
     onReset
 }: BattleResultModalProps) {
+    const { t } = useTranslation()
     const shouldReduceMotion = Boolean(useReducedMotion())
     const outcome = match.winner ?? 'draw'
     const isHotStreak = currentStreak >= 5
@@ -33,10 +35,10 @@ export default function BattleResultModal({
 
     const endReasonLabel =
         match.endReason === 'ko'
-            ? 'KO Finish'
+            ? t.battle.koFinish
             : match.endReason === 'surrender'
-                ? 'Surrendered'
-                : 'Deck Exhausted · Turn 8'
+                ? t.battle.surrendered
+                : t.battle.deckExhausted
 
     const badgeClassName = cn(
         'home-card-badge',
@@ -45,7 +47,11 @@ export default function BattleResultModal({
     )
 
     const outcomeLabel =
-        outcome === 'player' ? 'VICTORY' : outcome === 'opponent' ? 'DEFEAT' : 'DRAW'
+        outcome === 'player'
+            ? t.battle.victory
+            : outcome === 'opponent'
+                ? t.battle.defeat
+                : t.battle.draw
 
     const outcomeAnimationClass =
         outcome === 'player'
@@ -85,7 +91,11 @@ export default function BattleResultModal({
                 </m.h2>
 
                 <p className="home-card-meta" style={{ fontSize: 14 }}>
-                    Final HP: You {match.playerHp} HP vs {match.opponentName} {match.opponentHp} HP
+                    {interpolate(t.battle.finalHp, {
+                        playerHp: match.playerHp,
+                        rival: match.opponentName,
+                        rivalHp: match.opponentHp
+                    })}
                 </p>
 
                 {rewardSummary && (
@@ -95,7 +105,7 @@ export default function BattleResultModal({
                         animate={REWARD_ANIMATE}
                         transition={rewardTransition}
                     >
-                        <span>Match Reward</span>
+                        <span>{t.battle.matchReward}</span>
                         <div className="battle-reward-values">
                             <strong className="battle-reward-base">
                                 +{rewardSummary.baseReward} PF
@@ -114,7 +124,11 @@ export default function BattleResultModal({
                                     ) : (
                                         <BoltIcon className="battle-streak-bonus-icon" />
                                     )}
-                                    <span>+{rewardSummary.streakBonus} PF Streak Bonus</span>
+                                    <span>
+                                        {interpolate(t.battle.streakBonus, {
+                                            bonus: rewardSummary.streakBonus
+                                        })}
+                                    </span>
                                 </span>
                             )}
                         </div>
@@ -124,10 +138,10 @@ export default function BattleResultModal({
                 <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
                     <button type="button" className="btn" onClick={onReset}>
                         <ReplayIcon size={20} />
-                        <span>Play Again</span>
+                        <span>{t.battle.playAgain}</span>
                     </button>
                     <Link className="btn g" to="/packs" onClick={onReset}>
-                        Open Packs
+                        {t.battle.openPacks}
                     </Link>
                 </div>
             </m.div>

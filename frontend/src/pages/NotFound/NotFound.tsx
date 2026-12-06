@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router'
 import { m, useReducedMotion, type Transition } from 'motion/react'
 import { CrossedSwordsIcon } from '@/components'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/utils'
 import styles from '@/styles/pages/NotFound.module.css'
 
@@ -10,6 +11,7 @@ const CARD_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 export default function NotFound() {
     const { pathname } = useLocation()
+    const { t } = useTranslation()
     const shouldReduceMotion = Boolean(useReducedMotion())
 
     const cardTransition: Transition = {
@@ -32,14 +34,11 @@ export default function NotFound() {
                     <span className={cn('wm', styles.code)}>404</span>
                 </div>
 
-                <p className={styles.eyebrow}>Unknown Coordinates</p>
+                <p className={styles.eyebrow}>{t.notFound.eyebrow}</p>
                 <h1 id="not-found-title" className={styles.title}>
-                    Dimension not found
+                    {t.notFound.title}
                 </h1>
-                <p className={styles.description}>
-                    You weren&apos;t supposed to jump here. Return to the home portal before the
-                    Citadel notices.
-                </p>
+                <p className={styles.description}>{t.notFound.description}</p>
 
                 <code className={styles.pathPill} title={pathname}>
                     {pathname}
@@ -47,11 +46,11 @@ export default function NotFound() {
 
                 <div className={styles.actions}>
                     <Link className="btn" to="/">
-                        Return Home
+                        {t.notFound.returnHome}
                     </Link>
                     <Link className="btn g" to="/battle">
                         <CrossedSwordsIcon size={15} />
-                        <span>Enter Arena</span>
+                        <span>{t.notFound.enterArena}</span>
                     </Link>
                 </div>
             </m.section>

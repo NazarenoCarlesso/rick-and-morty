@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { DECK_SIZE, type GameCard as GameCardType } from '@rick-and-morty/shared'
 import { AutoFixHighIcon, CloseIcon, GameCard } from '@/components'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/utils'
 
 export interface DeckCollectionProps {
@@ -42,6 +43,7 @@ export default function DeckCollection({
     onBenchDragLeave,
     onBenchDrop
 }: DeckCollectionProps) {
+    const { t } = useTranslation()
     const shouldReduceMotion = Boolean(useReducedMotion())
 
     const handleFilterInput = (event: ChangeEvent<HTMLInputElement>): void => {
@@ -51,9 +53,7 @@ export default function DeckCollection({
     const handleClearFilter = (): void => onFilterChange('')
 
     const emptyMessage =
-        ownedCount <= DECK_SIZE
-            ? 'All your unlocked cards are currently in your active squad. Open Portal Packs to expand your collection!'
-            : 'No bench cards match that filter.'
+        ownedCount <= DECK_SIZE ? t.deck.emptyAllInSquad : t.deck.emptyNoMatch
 
     return (
         <section
@@ -72,7 +72,7 @@ export default function DeckCollection({
                     <input
                         type="search"
                         className="deck-filter-input"
-                        placeholder="Filter collection by name, species, rarity, trait..."
+                        placeholder={t.deck.filterPlaceholder}
                         value={filterText}
                         onChange={handleFilterInput}
                     />
@@ -91,10 +91,10 @@ export default function DeckCollection({
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                     <button type="button" className="btn g" onClick={onAutoOptimize}>
                         <AutoFixHighIcon size={20} />
-                        <span>Auto-Optimize</span>
+                        <span>{t.deck.autoOptimize}</span>
                     </button>
                     <Link className="btn" to="/packs">
-                        Open Portal Packs
+                        {t.deck.openPacks}
                     </Link>
                 </div>
             </div>

@@ -1,5 +1,16 @@
 import { m, useReducedMotion, type Transition } from 'motion/react'
+import {
+    DECK_SIZE,
+    DUPLICATE_CARD_REFUND,
+    MAX_DECK_COST,
+    MAX_TURNS,
+    PORTAL_PACK_COST,
+    PORTAL_PACK_SIZE,
+    STARTING_HP,
+    TURNS_PER_DIMENSION
+} from '@rick-and-morty/shared'
 import { GitHubIcon, NorthEastIcon, PageHeader, StarIcon } from '@/components'
+import { interpolate, useTranslation } from '@/i18n'
 import { cn } from '@/utils'
 import '@/styles/pages/about.css'
 import AboutHudCard from './AboutHudCard'
@@ -23,7 +34,62 @@ function renderActionIcon(icon: OverviewActionIcon) {
 }
 
 export default function About() {
+    const { t } = useTranslation()
     const shouldReduceMotion = useReducedMotion()
+
+    const overviewCards = [
+        {
+            ...OVERVIEW_CARDS[0],
+            indexLabel: t.about.card1Index,
+            title: t.about.card1Title,
+            description: t.about.card1Desc,
+            action: { ...OVERVIEW_CARDS[0].action, label: t.about.card1Cta }
+        },
+        {
+            ...OVERVIEW_CARDS[1],
+            indexLabel: t.about.card2Index,
+            title: t.about.card2Title,
+            description: t.about.card2Desc,
+            action: { ...OVERVIEW_CARDS[1].action, label: t.about.card2Cta }
+        },
+        {
+            ...OVERVIEW_CARDS[2],
+            indexLabel: t.about.card3Index,
+            title: t.about.card3Title,
+            description: t.about.card3Desc,
+            action: { ...OVERVIEW_CARDS[2].action, label: t.about.card3Cta }
+        }
+    ]
+
+    const quickRules = [
+        {
+            ...QUICK_RULES[0],
+            title: interpolate(t.about.rule1Title, { deckSize: DECK_SIZE, maxCost: MAX_DECK_COST }),
+            description: interpolate(t.about.rule1Desc, {
+                deckSize: DECK_SIZE,
+                maxCost: MAX_DECK_COST
+            })
+        },
+        {
+            ...QUICK_RULES[1],
+            title: t.about.rule2Title,
+            description: t.about.rule2Desc
+        },
+        {
+            ...QUICK_RULES[2],
+            title: interpolate(t.about.rule3Title, { hp: STARTING_HP, turns: MAX_TURNS }),
+            description: interpolate(t.about.rule3Desc, { dimTurns: TURNS_PER_DIMENSION })
+        },
+        {
+            ...QUICK_RULES[3],
+            title: t.about.rule4Title,
+            description: interpolate(t.about.rule4Desc, {
+                cost: PORTAL_PACK_COST,
+                size: PORTAL_PACK_SIZE,
+                refund: DUPLICATE_CARD_REFUND
+            })
+        }
+    ]
 
     const overviewInitial = shouldReduceMotion ? false : OVERVIEW_INITIAL
     const overviewTransition: Transition = {
@@ -43,9 +109,9 @@ export default function About() {
             <div className="about-content">
                 <PageHeader
                     className="about-heading"
-                    eyebrow="Across the multiverse"
-                    title="About this universe"
-                    subtitle="A fullstack TypeScript Multiverse Card Battler built on the Rick & Morty API, engineered with clean domain architecture and interactive UI."
+                    eyebrow={t.about.eyebrow}
+                    title={t.about.title}
+                    subtitle={t.about.subtitle}
                 />
 
                 <m.section
@@ -55,7 +121,7 @@ export default function About() {
                     animate={SECTION_ANIMATE}
                     transition={overviewTransition}
                 >
-                    {OVERVIEW_CARDS.map((card) => (
+                    {overviewCards.map((card) => (
                         <AboutHudCard
                             key={card.indexLabel}
                             indexLabel={card.indexLabel}
@@ -85,12 +151,12 @@ export default function About() {
                     <ArchitecturePanel />
 
                     <AboutHudCard
-                        indexLabel="05 / QUICK RULES"
-                        title="How to Play"
+                        indexLabel={t.about.rulesIndex}
+                        title={t.about.rulesTitle}
                         variant="panel"
                     >
                         <dl className="about-rules-list">
-                            {QUICK_RULES.map((rule) => (
+                            {quickRules.map((rule) => (
                                 <div key={rule.title}>
                                     <dt className={rule.accentClass}>{rule.title}</dt>
                                     <dd>{rule.description}</dd>

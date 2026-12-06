@@ -1,5 +1,6 @@
 import { m, useReducedMotion, type Transition } from 'motion/react'
 import { getActiveDimension, type MatchState, type TurnResult } from '@rick-and-morty/shared'
+import { interpolate, useTranslation } from '@/i18n'
 import { cn } from '@/utils'
 import ClashCardSlot from './ClashCardSlot'
 import { formatBreakdown } from './battleFormatters'
@@ -14,6 +15,7 @@ export interface BattleClashStageProps {
 }
 
 export default function BattleClashStage({ match, lastTurnResult }: BattleClashStageProps) {
+    const { t } = useTranslation()
     const shouldReduceMotion = Boolean(useReducedMotion())
     const activeDimension = getActiveDimension(match)
 
@@ -29,17 +31,17 @@ export default function BattleClashStage({ match, lastTurnResult }: BattleClashS
     const damageBannerText = !lastTurnResult
         ? ''
         : lastTurnResult.winner === 'player'
-            ? `-${lastTurnResult.damage} HP INFLICTED!`
+            ? interpolate(t.battle.damageInflicted, { dmg: lastTurnResult.damage })
             : lastTurnResult.winner === 'opponent'
-                ? `-${lastTurnResult.damage} HP TAKEN!`
-                : 'CLASH TIED · 0 DAMAGE'
+                ? interpolate(t.battle.damageTaken, { dmg: lastTurnResult.damage })
+                : t.battle.clashTied
 
     return (
         <section className="battle-clash-stage" aria-label="Clash arena">
             <ClashCardSlot
                 side="player"
                 turnResult={lastTurnResult}
-                placeholderText="Select a card from your squad below to launch Turn 1."
+                placeholderText={t.battle.selectCardPlaceholder}
                 shouldReduceMotion={shouldReduceMotion}
             />
 
@@ -47,7 +49,10 @@ export default function BattleClashStage({ match, lastTurnResult }: BattleClashS
                 {lastTurnResult ? (
                     <>
                         <span className="battle-turn-label">
-                            Turn {lastTurnResult.turn} Clash · {lastTurnResult.dimension.name}
+                            {interpolate(t.battle.turnClash, {
+                                turn: lastTurnResult.turn,
+                                dim: lastTurnResult.dimension.name
+                            })}
                         </span>
                         <div className="battle-vs-row">
                             <span className="battle-score-player">
@@ -59,11 +64,11 @@ export default function BattleClashStage({ match, lastTurnResult }: BattleClashS
                             </span>
                         </div>
                         <p className="battle-breakdown-line">
-                            <span className="battle-breakdown-you">You:</span>{' '}
+                            <span className="battle-breakdown-you">{t.battle.youLabel}</span>{' '}
                             {formatBreakdown(lastTurnResult.playerBreakdown)}
                         </p>
                         <p className="battle-breakdown-line">
-                            <span className="battle-breakdown-rival">Rival:</span>{' '}
+                            <span className="battle-breakdown-rival">{t.battle.rivalLabel}</span>{' '}
                             {formatBreakdown(lastTurnResult.opponentBreakdown)}
                         </p>
                         <m.p
@@ -78,13 +83,11 @@ export default function BattleClashStage({ match, lastTurnResult }: BattleClashS
                     </>
                 ) : (
                     <>
-                        <span className="battle-turn-label">Portal Arena Ready</span>
+                        <span className="battle-turn-label">{t.battle.portalArenaReady}</span>
                         <p className="battle-breakdown-line">
-                            Active Rule: <strong>{activeDimension.description}</strong>
+                            {t.battle.activeRule} <strong>{activeDimension.description}</strong>
                         </p>
-                        <p className="battle-breakdown-line">
-                            Play your strongest counter to deal direct HP damage.
-                        </p>
+                        <p className="battle-breakdown-line">{t.battle.playStrongestCounter}</p>
                     </>
                 )}
             </div>
@@ -92,7 +95,9 @@ export default function BattleClashStage({ match, lastTurnResult }: BattleClashS
             <ClashCardSlot
                 side="opponent"
                 turnResult={lastTurnResult}
-                placeholderText={`${match.opponentName} is choosing a counter card...`}
+                placeholderText={interpolate(t.battle.rivalChoosingPlaceholder, {
+                    name: match.opponentName
+                })}
                 shouldReduceMotion={shouldReduceMotion}
             />
         </section>

@@ -1,6 +1,7 @@
 import type { ChangeEvent } from 'react'
 import { CloseIcon, PortalSelect, SearchIcon } from '@/components'
 import type { FavoritesFilterActions, FavoritesFiltersView } from '@/hooks'
+import { useTranslation } from '@/i18n'
 import { capitalize, cn } from '@/utils'
 import {
     GENDER_OPTIONS,
@@ -16,6 +17,7 @@ export interface FavoritesFilterBarProps {
 }
 
 export default function FavoritesFilterBar({ filters, actions }: FavoritesFilterBarProps) {
+    const { t } = useTranslation()
     const {
         totalCount,
         filter,
@@ -44,7 +46,7 @@ export default function FavoritesFilterBar({ filters, actions }: FavoritesFilter
                     <input
                         type="search"
                         className="favorites-search-input"
-                        placeholder="Search favorites by name, origin or trait..."
+                        placeholder={t.favorites.searchPlaceholder}
                         value={searchText}
                         onChange={handleSearchInput}
                     />
@@ -62,21 +64,21 @@ export default function FavoritesFilterBar({ filters, actions }: FavoritesFilter
 
                 <div className="favorites-selects">
                     <PortalSelect
-                        label="Order"
+                        label={t.favorites.order}
                         value={orderChoice}
                         options={ORDER_OPTIONS}
                         width={186}
                         onChange={handleOrderSelect}
                     />
                     <PortalSelect
-                        label="Gender"
+                        label={t.favorites.gender}
                         value={filter.gender}
                         options={GENDER_OPTIONS}
                         width={136}
                         onChange={actions.setGender}
                     />
                     <PortalSelect
-                        label="Status"
+                        label={t.favorites.status}
                         value={filter.status}
                         options={STATUS_OPTIONS}
                         width={126}
@@ -91,7 +93,7 @@ export default function FavoritesFilterBar({ filters, actions }: FavoritesFilter
                     role="group"
                     aria-label="Filter by species"
                 >
-                    <span className="favorites-group-label">Species:</span>
+                    <span className="favorites-group-label">{t.favorites.species}</span>
                     <button
                         type="button"
                         className={cn(
@@ -100,7 +102,7 @@ export default function FavoritesFilterBar({ filters, actions }: FavoritesFilter
                         )}
                         onClick={handleAllSpecies}
                     >
-                        All ({totalCount})
+                        {t.favorites.all} ({totalCount})
                     </button>
                     {speciesChips.map(([species, count]) => (
                         <button
@@ -118,7 +120,7 @@ export default function FavoritesFilterBar({ filters, actions }: FavoritesFilter
                 </div>
 
                 <div className="favorites-pill-group" role="group" aria-label="Filter by rarity">
-                    <span className="favorites-group-label">Rarity:</span>
+                    <span className="favorites-group-label">{t.favorites.rarity}</span>
                     <button
                         type="button"
                         className={cn(
@@ -127,7 +129,7 @@ export default function FavoritesFilterBar({ filters, actions }: FavoritesFilter
                         )}
                         onClick={handleAllRarity}
                     >
-                        All
+                        {t.favorites.all}
                     </button>
                     {RARITY_ORDER.map((rarity) => (
                         <button
@@ -151,7 +153,7 @@ export default function FavoritesFilterBar({ filters, actions }: FavoritesFilter
                     disabled={!hasActiveFilters}
                     onClick={actions.resetFilters}
                 >
-                    Reset Filters
+                    {t.favorites.resetFilters}
                 </button>
             </div>
         </section>

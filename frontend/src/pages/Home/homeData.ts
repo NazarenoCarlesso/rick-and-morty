@@ -8,6 +8,7 @@ import {
 } from '@rick-and-morty/shared'
 
 import type { FeatureBadgeVariant } from '@/components'
+import { en, interpolate, type TranslationDictionary } from '@/i18n'
 
 export type HomeModeIcon = 'battle' | 'deck' | 'packs'
 
@@ -30,50 +31,60 @@ export interface HomeStats {
     packsReady: number
 }
 
-export function getHomeModeCards({
-    deckCount,
-    ownedCount,
-    portalFluid,
-    packsReady
-}: HomeStats): HomeModeCard[] {
+export function getHomeModeCards(
+    { deckCount, ownedCount, portalFluid, packsReady }: HomeStats,
+    t: TranslationDictionary = en
+): HomeModeCard[] {
     const packsMeta =
         packsReady > 0
-            ? `${packsReady} Pack${packsReady > 1 ? 's' : ''} Ready`
+            ? interpolate(
+                  packsReady > 1 ? t.home.packsMetaReadyPlural : t.home.packsMetaReady,
+                  { count: packsReady }
+              )
             : `${portalFluid} / ${PORTAL_PACK_COST} PF`
 
     return [
         {
             id: 'battle',
             icon: 'battle',
-            badge: `${STARTING_HP} HP · ${MAX_TURNS} TURNS`,
+            badge: interpolate(t.home.arenaBadge, { hp: STARTING_HP, turns: MAX_TURNS }),
             badgeVariant: 'danger',
-            title: 'Multiverse Arena',
-            description:
-                'Clash across rotating dimensions. Deal direct HP damage using species synergies, origin bonds, and tactical traits.',
-            meta: '3 Rival Presets',
-            ctaLabel: 'Enter Arena',
+            title: t.home.arenaTitle,
+            description: t.home.arenaDesc,
+            meta: interpolate(t.home.arenaMeta, { count: 3 }),
+            ctaLabel: t.home.arenaCta,
             ctaTo: '/battle'
         },
         {
             id: 'deck',
             icon: 'deck',
-            badge: `${deckCount}/${DECK_SIZE} CARDS · ${MAX_DECK_COST} MAX ENERGY`,
+            badge: interpolate(t.home.deckBadge, {
+                deckCount,
+                deckSize: DECK_SIZE,
+                maxCost: MAX_DECK_COST
+            }),
             badgeVariant: 'default',
-            title: 'Deck Architect',
-            description: `Build an ${DECK_SIZE}-card squad within a ${MAX_DECK_COST} Energy budget. Balance Legendary power with low-cost counters.`,
-            meta: `${ownedCount} Owned Cards`,
-            ctaLabel: 'Build Deck',
+            title: t.home.deckTitle,
+            description: interpolate(t.home.deckDesc, {
+                deckSize: DECK_SIZE,
+                maxCost: MAX_DECK_COST
+            }),
+            meta: interpolate(t.home.deckMeta, { count: ownedCount }),
+            ctaLabel: t.home.deckCta,
             ctaTo: '/deck'
         },
         {
             id: 'packs',
             icon: 'packs',
-            badge: `${PORTAL_PACK_COST} PF · ${PORTAL_PACK_SIZE} CARDS`,
+            badge: interpolate(t.home.packsBadge, {
+                cost: PORTAL_PACK_COST,
+                size: PORTAL_PACK_SIZE
+            }),
             badgeVariant: 'gold',
-            title: 'Portal Packs',
-            description: `Crack open interdimensional packs of ${PORTAL_PACK_SIZE} cards with 1 guaranteed featured character. Earn Portal Fluid in battle.`,
+            title: t.home.packsTitle,
+            description: interpolate(t.home.packsDesc, { size: PORTAL_PACK_SIZE }),
             meta: packsMeta,
-            ctaLabel: 'Open Packs',
+            ctaLabel: t.home.packsCta,
             ctaTo: '/packs'
         }
     ]

@@ -1,6 +1,7 @@
 import { m, useReducedMotion } from 'motion/react'
 import type { LeaderboardEntry } from '@rick-and-morty/shared'
 import { PersonIcon } from '@/components'
+import { useTranslation } from '@/i18n'
 import { cn } from '@/utils'
 
 export interface LeaderboardPodiumProps {
@@ -12,17 +13,18 @@ const CARD_INITIAL = { opacity: 0, y: 14 } as const
 const CARD_ANIMATE = { opacity: 1, y: 0 } as const
 const CARD_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
-const MEDAL_LABELS: Record<number, string> = {
-    1: '1ST · CHAMPION',
-    2: '2ND · RUNNER-UP',
-    3: '3RD · CONTENDER'
-}
-
 export default function LeaderboardPodium({ entries, currentUserId }: LeaderboardPodiumProps) {
+    const { t } = useTranslation()
     const shouldReduceMotion = Boolean(useReducedMotion())
     const topThree = entries.slice(0, 3)
 
     if (topThree.length === 0) return null
+
+    const medalLabels: Record<number, string> = {
+        1: t.leaderboard.medal1,
+        2: t.leaderboard.medal2,
+        3: t.leaderboard.medal3
+    }
 
     return (
         <section className="lb-podium" aria-label="Top 3 players">
@@ -46,9 +48,9 @@ export default function LeaderboardPodium({ entries, currentUserId }: Leaderboar
                     >
                         <div className="lb-podium-top">
                             <span className="lb-medal-badge">
-                                {MEDAL_LABELS[entry.rank] ?? `#${entry.rank}`}
+                                {medalLabels[entry.rank] ?? `#${entry.rank}`}
                             </span>
-                            {isMe && <span className="lb-you-badge">YOU</span>}
+                            {isMe && <span className="lb-you-badge">{t.leaderboard.you}</span>}
                         </div>
 
                         <div className="lb-podium-identity">
@@ -70,14 +72,16 @@ export default function LeaderboardPodium({ entries, currentUserId }: Leaderboar
                         <div className="lb-podium-wins">
                             <span className="lb-podium-wins-value">{entry.wins}</span>
                             <span className="lb-podium-wins-label">
-                                {entry.wins === 1 ? 'WIN' : 'WINS'}
+                                {entry.wins === 1 ? t.nav.win : t.nav.wins}
                             </span>
                         </div>
 
                         <div className="lb-podium-meta">
                             <span>{entry.winRate}% WR</span>
                             <span>·</span>
-                            <span>{entry.bestStreak} Best Streak</span>
+                            <span>
+                                {entry.bestStreak} {t.leaderboard.colBestStreak}
+                            </span>
                             <span>·</span>
                             <span>{entry.portalFluid} PF</span>
                         </div>

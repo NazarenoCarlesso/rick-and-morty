@@ -1,6 +1,7 @@
 import type { KeyboardEvent, MouseEvent } from 'react'
 import { PORTAL_PACK_COST, PORTAL_PACK_SIZE } from '@rick-and-morty/shared'
 import { SparkleStarIcon } from '@/components'
+import { interpolate, useTranslation } from '@/i18n'
 import { applyTilt3D, cn, resetTilt3D } from '@/utils'
 
 export interface PackCapsuleProps {
@@ -20,6 +21,7 @@ export default function PackCapsule({
     onOpen,
     onShakeEnd
 }: PackCapsuleProps) {
+    const { t } = useTranslation()
     const capsuleClassName = cn(
         'pack-capsule',
         canAfford && !opening && 'pack-capsule-ready',
@@ -56,8 +58,10 @@ export default function PackCapsule({
             <div className="pack-sheen" aria-hidden="true" />
 
             <div className="pack-capsule-top">
-                <span className="pack-series-label">Series 1</span>
-                <span className="pack-cards-label">{PORTAL_PACK_SIZE} Cards</span>
+                <span className="pack-series-label">{t.packs.series}</span>
+                <span className="pack-cards-label">
+                    {interpolate(t.packs.cards, { size: PORTAL_PACK_SIZE })}
+                </span>
             </div>
 
             <div className="pack-vortex-area" aria-hidden="true">
@@ -75,10 +79,10 @@ export default function PackCapsule({
 
             <div className="pack-titles">
                 <div className="pack-title">PORTAL PACK</div>
-                <div className="pack-subtitle">Multiverse Edition</div>
+                <div className="pack-subtitle">{t.packs.edition}</div>
             </div>
 
-            <span className="pack-guaranteed-badge">1 Guaranteed Featured</span>
+            <span className="pack-guaranteed-badge">{t.packs.guaranteed}</span>
         </div>
     )
 }

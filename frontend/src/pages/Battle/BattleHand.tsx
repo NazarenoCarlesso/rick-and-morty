@@ -1,6 +1,7 @@
 import ScrollContainer from 'react-indiana-drag-scroll'
 import type { MatchState } from '@rick-and-morty/shared'
 import { FlagIcon, GameCard } from '@/components'
+import { interpolate, useTranslation } from '@/i18n'
 
 export interface BattleHandProps {
     match: MatchState
@@ -17,27 +18,28 @@ export default function BattleHand({
     onPlayCard,
     onSurrender
 }: BattleHandProps) {
+    const { t } = useTranslation()
     const playedTurnByCardId = new Map(
         match.turns.map((turn) => [turn.playerCard.id, turn.turn])
     )
     const headerStatus = isFinished
-        ? 'Match Complete'
-        : `Select a card for Turn ${match.currentTurn}`
+        ? t.battle.matchComplete
+        : interpolate(t.battle.selectCardTurn, { turn: match.currentTurn })
 
     return (
         <section className="battle-hand-section" aria-label="Your battle squad">
             <div className="battle-hand-header">
-                <h3>Your Battle Squad ({headerStatus})</h3>
+                <h3>{interpolate(t.battle.yourBattleSquad, { status: headerStatus })}</h3>
                 {!isFinished && (
                     <button
                         type="button"
                         className="battle-surrender-btn"
                         disabled={loading}
                         onClick={onSurrender}
-                        title="Forfeit this match (0 PF reward)"
+                        title={t.battle.surrenderTitle}
                     >
                         <FlagIcon className="battle-surrender-icon" />
-                        <span>Surrender</span>
+                        <span>{t.battle.surrender}</span>
                     </button>
                 )}
             </div>
@@ -54,7 +56,11 @@ export default function BattleHand({
                             card={card}
                             compact
                             linkToDetail={false}
-                            playedLabel={usedOnTurn ? `Played T${usedOnTurn}` : undefined}
+                            playedLabel={
+                                usedOnTurn
+                                    ? interpolate(t.battle.playedTurn, { turn: usedOnTurn })
+                                    : undefined
+                            }
                             onClick={handleClick}
                         />
                     )
