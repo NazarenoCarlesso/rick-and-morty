@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import { useTranslation } from '@/i18n'
 import { logoutUser, useAppDispatch, useAppSelector } from '@/redux'
 import { cn } from '@/utils'
@@ -16,22 +16,36 @@ export default function NavBar() {
     const { locale, toggleLocale, t } = useTranslation()
     const profile = useAppSelector((state) => state.progression.profile)
     const user = useAppSelector((state) => state.auth.user)
+    const { pathname } = useLocation()
     const [menuOpen, setMenuOpen] = useState(false)
+    const [mobileOpen, setMobileOpen] = useState(false)
     const accountRef = useRef<HTMLDivElement>(null)
+    const headerRef = useRef<HTMLElement>(null)
 
     const portalFluid = profile?.portalFluid ?? 100
     const streak = profile?.stats.currentStreak ?? 0
     const isHotStreak = streak >= 5
 
     useEffect(() => {
-        if (!menuOpen) return
+        setMobileOpen(false)
+    }, [pathname])
+
+    useEffect(() => {
+        if (!menuOpen && !mobileOpen) return
         const handleOutsideClick = (event: MouseEvent): void => {
-            if (accountRef.current && !accountRef.current.contains(event.target as Node)) {
+            const target = event.target as Node
+            if (menuOpen && accountRef.current && !accountRef.current.contains(target)) {
                 setMenuOpen(false)
+            }
+            if (mobileOpen && headerRef.current && !headerRef.current.contains(target)) {
+                setMobileOpen(false)
             }
         }
         const handleKeyDown = (event: KeyboardEvent): void => {
-            if (event.key === 'Escape') setMenuOpen(false)
+            if (event.key === 'Escape') {
+                setMenuOpen(false)
+                setMobileOpen(false)
+            }
         }
         document.addEventListener('mousedown', handleOutsideClick)
         document.addEventListener('keydown', handleKeyDown)
@@ -39,7 +53,7 @@ export default function NavBar() {
             document.removeEventListener('mousedown', handleOutsideClick)
             document.removeEventListener('keydown', handleKeyDown)
         }
-    }, [menuOpen])
+    }, [menuOpen, mobileOpen])
 
     const handleLogout = (): void => {
         setMenuOpen(false)
@@ -47,8 +61,10 @@ export default function NavBar() {
     }
 
     return (
-        <header className="site-header">
+        <header className="site-header" ref={headerRef}>
             <nav className="site-nav site-nav-battler" aria-label="Main navigation">
+                <NavLink className="wm site-nav-logo" to="/">Rick and Morty</NavLink>
+
                 <div className="site-nav-links">
                     <NavLink className="site-nav-link" to="/" end>{t.nav.home}</NavLink>
                     <NavLink className="site-nav-link" to="/battle">{t.nav.battle}</NavLink>
@@ -58,8 +74,6 @@ export default function NavBar() {
                     <NavLink className="site-nav-link" to="/favorites">{t.nav.favorites}</NavLink>
                     <NavLink className="site-nav-link" to="/about">{t.nav.about}</NavLink>
                 </div>
-
-                <NavLink className="wm site-nav-logo" to="/">Rick and Morty</NavLink>
 
                 <div className="site-nav-right">
                     <div className="site-nav-hud" aria-label="Player resources">
@@ -158,8 +172,33 @@ export default function NavBar() {
                             </NavLink>
                         )}
                     </div>
+
+                    <button
+                        type="button"
+                        className={cn('nav-mobile-toggle', mobileOpen && 'is-open')}
+                        aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                        aria-expanded={mobileOpen}
+                        aria-controls="mobile-nav-drawer"
+                        onClick={() => setMobileOpen((open) => !open)}
+                    >
+                        <span className="nav-mobile-bar" aria-hidden="true" />
+                        <span className="nav-mobile-bar" aria-hidden="true" />
+                        <span className="nav-mobile-bar" aria-hidden="true" />
+                    </button>
                 </div>
             </nav>
+
+            {mobileOpen && (
+                <div id="mobile-nav-drawer" className="nav-mobile-drawer">
+                    <NavLink className="nav-mobile-link" to="/" end>{t.nav.home}</NavLink>
+                    <NavLink className="nav-mobile-link" to="/battle">{t.nav.battle}</NavLink>
+                    <NavLink className="nav-mobile-link" to="/deck">{t.nav.deck}</NavLink>
+                    <NavLink className="nav-mobile-link" to="/packs">{t.nav.packs}</NavLink>
+                    <NavLink className="nav-mobile-link" to="/leaderboard">{t.nav.ranking}</NavLink>
+                    <NavLink className="nav-mobile-link" to="/favorites">{t.nav.favorites}</NavLink>
+                    <NavLink className="nav-mobile-link" to="/about">{t.nav.about}</NavLink>
+                </div>
+            )}
         </header>
     )
 }

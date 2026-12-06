@@ -156,7 +156,7 @@
   }
 
   .deck-cards {
-    --deck-edge-fade: clamp(60px, calc(95px - 3vw), 80px);
+    --deck-edge-fade: 32px;
     min-height: 350px;
     gap: 18px;
     margin: 8px 3vw 18px
@@ -180,7 +180,7 @@
   }
 
   .deck-cards {
-    --deck-edge-fade: clamp(42px, calc(62px - 3vw), 56px);
+    --deck-edge-fade: 20px;
     min-height: 340px;
     gap: 16px;
     margin: 8px 3vw 18px
@@ -198,7 +198,12 @@
 
 .portal-carousel-band .deck-portal {
   top: 50%;
-  margin-top: -197px;
+  margin-top: 0;
+  transform: translateY(-50%);
+}
+
+.portal-carousel-band .deck-portal-right {
+  transform: translateY(-50%) scaleX(-1);
 }
 
 .portal-carousel-track {
@@ -210,4 +215,24 @@
 
 .portal-carousel-track:active {
   cursor: grabbing;
+}
+
+@media (max-width: 760px) {
+  .portal-carousel-band .deck-portal {
+    height: 330px;
+  }
+
+  .portal-carousel-track {
+    padding: 20px 36px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .portal-carousel-band .deck-portal {
+    height: 310px;
+  }
+
+  .portal-carousel-track {
+    padding: 16px 24px 20px;
+  }
 }

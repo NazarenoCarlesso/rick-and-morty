@@ -488,3 +488,35 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 600px) {
+  .r.lb-page {
+    padding: 12px 12px 44px;
+  }
+
+  .lb-inner {
+    gap: 16px;
+  }
+
+  .lb-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .lb-podium-card {
+    padding: 18px;
+  }
+
+  .lb-table-scroll {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .lb-table th,
+  .lb-table td {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .lb-row-name {
+    max-width: 130px;
+  }
+}

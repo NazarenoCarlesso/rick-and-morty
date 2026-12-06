@@ -584,3 +584,62 @@
 .detail-step-next:hover {
   transform: translateX(3px);
 }
+
+@media (max-width: 900px) {
+  .detail-content {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    max-width: 620px;
+  }
+
+  .detail-portrait-nav {
+    gap: 14px;
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 540px) {
+  .r.detail-page {
+    padding: 16px 12px 36px;
+  }
+
+  .detail-info {
+    padding: 20px 16px;
+  }
+
+  .detail-header-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .detail-name-slot {
+    min-height: 0;
+  }
+
+  .detail-name-slot h1 {
+    font-size: clamp(26px, 7.5vw, 34px);
+  }
+
+  .detail-combat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .detail-stat-tile {
+    padding: 10px 6px;
+  }
+
+  .detail-stat-tile strong {
+    font-size: 16px;
+  }
+
+  .detail-primary-cta,
+  .detail-fav-btn {
+    flex: 1 1 100%;
+  }
+
+  .detail-portrait-frame {
+    flex-basis: 220px;
+    height: 250px;
+  }
+}

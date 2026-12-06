@@ -333,3 +333,72 @@
   background: rgba(239, 68, 68, 0.16);
   color: #fee2e2;
 }
+
+@media (max-width: 720px) {
+  .deck-architect-page {
+    padding: 12px 0 44px;
+  }
+
+  .deck-architect-inner {
+    padding: 0 14px;
+    gap: 14px;
+  }
+
+  .deck-hud {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 16px 18px;
+  }
+
+  .deck-hud-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .deck-metric-squad,
+  .deck-metric-energy {
+    min-width: 0;
+  }
+
+  .deck-synergies-block {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .deck-energy-bar {
+    width: 100%;
+  }
+
+  .deck-save-btn {
+    width: 100%;
+  }
+
+  .deck-filter-wrap {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .deck-collection-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .deck-modal-card {
+    padding: 22px 18px;
+  }
+
+  .deck-modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .deck-modal-actions .btn {
+    width: 100%;
+    min-height: 42px;
+  }
+}

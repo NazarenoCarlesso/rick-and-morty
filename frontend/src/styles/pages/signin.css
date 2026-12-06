@@ -325,16 +325,25 @@
 }
 
 @media(max-width:480px) {
+  .r.signin-page {
+    padding: 16px 12px;
+  }
+
   .signin-card {
-    padding: 30px 22px
+    padding: 40px 20px 26px;
   }
 
   .signin-title {
-    font-size: 30px
+    font-size: 28px;
+  }
+
+  .signin-field-head {
+    flex-wrap: wrap;
+    gap: 4px 8px;
   }
 
   .signin-portal {
     width: 24rem;
-    height: 24rem
+    height: 24rem;
   }
 }

@@ -47,7 +47,19 @@
 }
 
 @media (max-width: 600px) {
+    .eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.14em;
+    }
+
     .subtitle {
-        font-size: 15px;
+        font-size: 14px;
+    }
+
+    .rulesPill {
+        border-radius: 16px;
+        padding: 10px 14px;
+        gap: 6px 10px;
+        font-size: 12px;
     }
 }
